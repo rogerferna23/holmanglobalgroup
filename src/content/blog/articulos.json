@@ -1,5 +1,61 @@
 [
   {
+    "slug": "como-crear-un-habito-que-si-dure",
+    "titulo": "¿Cómo crear un hábito que sí dure? Tres claves sencillas y qué hacer si lo dejas",
+    "descripcion": "Cómo integrar un hábito nuevo a tu vida: la ley de la sustitución, preparar el entorno, ponerle horario, la técnica Pomodoro, las rachas y qué hacer cuando lo sueltas a mitad de camino. Nace del episodio de ECOS Podcast «¿Cómo crear un hábito que sí dure?».",
+    "fecha": "2026-11-30",
+    "autor": "Holman Orjuela",
+    "lectura": 6,
+    "imagen": "/podcast/habitos.jpg",
+    "imagenAlt": "Holman Orjuela e Ingrid en ECOS Podcast: ¿Cómo crear un hábito que sí dure?",
+    "youtube": "TDFFbI8URjw",
+    "bloques": [
+      { "t": "lead", "x": "Empezar un hábito es fácil. Lo difícil es sostenerlo: la primera semana vas con todo y a la siguiente ya lo soltaste. La buena noticia es que eso no significa que fallaste." },
+      { "t": "p", "x": "De esto hablamos con Ingrid en un [episodio de ECOS Podcast](/podcast). Aquí te dejo lo más útil de la conversación: cómo dejé un hábito que me costó mucho, tres claves para integrar uno nuevo y qué hacer cuando lo dejas a mitad de camino." },
+
+      { "t": "h2", "x": "El hábito que más me costó dejar" },
+      { "t": "p", "x": "Cuando era muy joven pasé uno o dos años en los que el contexto familiar estaba un poco desorganizado, y me enganché con un videojuego. Me quitaba muchísimo tiempo y me costó bastante dejarlo." },
+
+      { "t": "h2", "x": "La ley de la sustitución: no quites, reemplaza" },
+      { "t": "p", "x": "Quitar algo de raíz suele ser muy difícil. Lo que se hace mucho en coaching y en psicología es reemplazarlo. A mí siempre me ha gustado el deporte, así que en vez de estar en los videojuegos empecé a jugar fútbol, básquet y a montar tabla. Toda esa energía se fue a algo que me hacía bien." },
+      { "t": "p", "x": "Si tienes un hábito que no te favorece, pregúntate qué cosa buena, y que de verdad te guste, puede ocupar ese tiempo y esa energía." },
+
+      { "t": "h2", "x": "Tres claves para integrar un hábito nuevo" },
+      { "t": "p", "x": "Pongamos un ejemplo que propuso Ingrid: la lectura. En Latinoamérica no tenemos mucha cultura de lectura, así que no es algo que nos salga natural. En una sesión de coaching uno a uno vamos más profundo, a lo que la persona piensa y a por qué no conecta con ese hábito. Pero hay tres claves generales que le sirven a cualquiera:" },
+      { "t": "lista", "items": [
+        "Prepara el entorno. Cuando no tienes nada listo, el cerebro gasta muchísima energía pensando en todo lo que tiene que hacer antes de empezar, y te cansas antes de arrancar. Deja listos la silla, una buena luz, un cafecito y el libro, para que a la hora solo tengas que sentarte.",
+        "Ponle un horario y empieza de a poquito. Por ejemplo: «todos los días leo de 6:00 a 6:15 de la mañana». Si arrancas con dos horas seguidas, lo más seguro es que te canses y al otro día ya no quieras.",
+        "Usa la técnica Pomodoro. Pomodoro significa tomate en italiano; el nombre viene de los cronómetros de cocina con forma de tomate. Yo la uso en bloques de 25 minutos: 20 de enfoque total y 5 de descanso. El primer día puede ser un solo bloque, y luego vas aumentando. Ayuda a que el cerebro se centre y a que termines lo que empezaste."
+      ] },
+
+      { "t": "h2", "x": "¿Cuánto tarda en formarse un hábito?" },
+      { "t": "p", "x": "Se han dicho muchos números: 7 días, 21, un mes, 90. Para mí, un hábito está formado cuando ya es automático. En el libro «El poder de los hábitos», de Charles Duhigg, hay una historia que me impacta: la de un hombre que perdió la memoria y, aun así, seguía haciendo cada día su recorrido de ida y vuelta sin perderse, porque ese camino ya era un hábito. No podía explicar cómo lo hacía, pero lo hacía." },
+      { "t": "p", "x": "Por eso, más que contar los días, pregúntate cómo hacer para disfrutarlo mientras lo integras. Si a los 21 días todavía te cuesta, no significa que fallaste: sigue haciéndolo por meses, por años, hasta que sea parte de ti." },
+
+      { "t": "h2", "x": "¿Y si lo dejas a mitad de camino?" },
+      { "t": "p", "x": "Es lo que más desanima. Empiezas una semana muy dedicado, lees todos los días, y a la siguiente no leíste nada. Los hábitos no son lineales; tienen sus curvas." },
+      { "t": "cita", "x": "No importa si un día lo dejaste de hacer. Lo importante es que a conciencia digas: hoy puedo hacerlo, así sean 10 minutos." },
+      { "t": "p", "x": "Entre más rápido vuelves a intentarlo, más rápido se integra a tu vida. Esas semanas que hiciste no se pierden: fueron parte del proceso." },
+
+      { "t": "h2", "x": "Rachas y recompensas" },
+      { "t": "p", "x": "Las rachas funcionan muy bien. Yo tengo rachas de varios años en algunas aplicaciones, y también llevo una propia de hacer ejercicio y leer la Biblia cada día, que para mí son dos cosas muy importantes." },
+      { "t": "p", "x": "Ayuda darte una recompensa sana, como una dopamina buena: un cafecito en la tarde después de leer o un batido después del gimnasio. Ingrid lo explicó con la gamificación: el cerebro se activa cuando marcas algo como completado y recibes un punto o una medalla. Los estudios muestran que tendemos a sostener más un hábito cuando hay una recompensa al final." },
+
+      { "t": "h2", "x": "Cuatro hábitos si trabajas por tu cuenta" },
+      { "t": "p", "x": "Ingrid me preguntó qué hábitos necesita alguien que no tiene la rutina de un empleo. Hay muchos, y dependen de cada persona, pero estos cuatro son los que más me sirven:" },
+      { "t": "lista", "items": [
+        "Prospectar y hacer networking: conocer personas nuevas todo el tiempo, porque de ahí salen las alianzas.",
+        "Aprender siempre, incluso de lo que ya sabes, para poder compartirlo y aplicarlo.",
+        "Vender todos los días. Es lo que hace que te conozcan, que tus soluciones ayuden a alguien y que tengas flujo de caja. Y se puede hacer con ética, de forma que la otra persona se sienta valorada y ayudada.",
+        "Meditar, no como poner la mente en blanco, sino como pensar a fondo en lo que aprendes, en lo que quieres y en cómo quieres ayudar a las personas. Eso te da la energía para trabajar en tus proyectos día a día."
+      ] },
+
+      { "t": "h2", "x": "El reto de esta semana" },
+      { "t": "p", "x": "Escoge un hábito que quieras integrar a tu vida y aplica las tres claves: prepara el entorno, ponle un horario y hazlo con la técnica Pomodoro, 20 minutos de acción y 5 de descanso. Cuéntanos en los comentarios del [episodio](/podcast) cuál escogiste." },
+      { "t": "p", "x": "Si quieres ir más profundo con el hábito que te está costando, puedes [agendar una Sesión de Claridad](/agendar) conmigo o con alguien de mi equipo. Y si trabajas por tu cuenta, en la comunidad de [ECOS Business Club](/ecos) tenemos clases de ventas todos los lunes, además de marketing y oratoria." }
+    ]
+  },
+  {
     "slug": "que-te-ensenaron-sobre-el-dinero",
     "titulo": "¿Qué te enseñaron sobre el dinero? Cómo manejarlo cuando trabajas por tu cuenta",
     "descripcion": "Las dos partes del dinero cuando eres independiente: la lógica (vender todos los días, proyectar y trabajar con porcentajes) y la energética (las creencias que heredaste), con técnicas para reprogramar tu mente y libros que ayudan. Nace del episodio de ECOS Podcast «¿Qué te enseñaron sobre el dinero?».",

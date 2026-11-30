@@ -41,6 +41,16 @@ export const PODCAST_PORTADA = "/podcast/portada.jpg";
 
 export const EPISODIOS: Episodio[] = [
   {
+    slug: "habitos",
+    titulo: "¿Cómo crear un hábito que sí dure?",
+    fecha: "2026-11-30",
+    minutos: 24,
+    resumen:
+      "Cómo integrar un hábito nuevo y qué hacer cuando lo sueltas a mitad de camino: la ley de la sustitución, tres claves sencillas (preparar el entorno, ponerle horario y la técnica Pomodoro), cuánto tarda de verdad un hábito, las rachas y las recompensas, y los cuatro hábitos que más le sirven a quien trabaja por su cuenta.",
+    imagen: "/podcast/habitos.jpg",
+    youtube: "TDFFbI8URjw",
+  },
+  {
     slug: "dinero-independiente",
     titulo: "¿Qué te enseñaron sobre el dinero?",
     fecha: "2026-11-26",
