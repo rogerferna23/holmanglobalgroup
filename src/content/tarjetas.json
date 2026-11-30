@@ -21,5 +21,31 @@
       "youtube": "https://www.youtube.com/@holmanglobalgroup",
       "spotify": "https://open.spotify.com/show/3mqFWecXnMMvqYjkpFZ4ZZ"
     }
+  },
+  {
+    "slug": "sol",
+    "nombre": "Sol",
+    "apellido": "Alarcón",
+    "cargo": "Estrategia comercial y crecimiento",
+    "rol": "Directora Comercial",
+    "empresa": "Holman Global Group",
+    "lema": "Creemos que puedes vivir de lo que amas.",
+    "lemaDorado": "Nosotros te mostramos el camino.",
+    "bio": "Lidero el área comercial de HGG: que lo que construyes con nosotros llegue a las personas que lo necesitan, con estrategia, contenido y campañas que traen clientes reales desde el primer mes.",
+    "foto": "/marisol/retrato.webp",
+    "fotoContacto": "/tarjeta/sol-contacto.jpg",
+    "telefono": "+573214813279",
+    "telefonoVisible": "+57 321 481 3279",
+    "whatsapp": "573214813279",
+    "email": "sol@holmanglobalgroup.com",
+    "web": "https://holmanglobalgroup.com",
+    "redes": {
+      "instagram": "https://www.instagram.com/holmanglobalgroup",
+      "youtube": "https://www.youtube.com/@holmanglobalgroup",
+      "spotify": "https://open.spotify.com/show/3mqFWecXnMMvqYjkpFZ4ZZ"
+    },
+    "claridad": "1 a 1 con Holman o alguien de nuestro equipo, para encontrar tu siguiente paso.",
+    "referido": "ECOS36",
+    "tituloContacto": "Directora Comercial"
   }
 ]

@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { CookieBanner } from "@/components/cookie-banner";
 import { InstagramIcon, PodcastIcon, SpotifyIcon, WhatsAppIcon, YoutubeIcon } from "@/components/icons";
 import { trackEvent } from "@/lib/analytics";
+import { guardarReferido, leerReferido } from "@/lib/referido";
 import { CLUB } from "@/lib/routes";
 import { tarjetaDe, urlTarjeta, type Tarjeta as TarjetaDatos } from "@/lib/tarjetas";
 import NoEncontrada from "@/pages/NoEncontrada";
@@ -42,7 +43,9 @@ function TarjetaVista({ t }: { t: TarjetaDatos }) {
 
   useEffect(() => {
     document.title = `${nombre} · ${t.empresa}`;
-  }, [nombre, t.empresa]);
+    // Quien llega por la tarjeta de un embajador sin traer otro código queda con el suyo.
+    if (t.referido && !leerReferido()) guardarReferido(t.referido);
+  }, [nombre, t.empresa, t.referido]);
 
   const evento = (accion: string) => trackEvent("tarjeta_click", { tarjeta: t.slug, accion });
 
@@ -78,7 +81,7 @@ function TarjetaVista({ t }: { t: TarjetaDatos }) {
       <article className="tj-card">
         {/* --- Foto con la curva dorada ---------------------------------- */}
         <header className="tj-hero">
-          <img className="tj-foto" src={t.foto} alt={nombre} width={1086} height={1448} />
+          <img className="tj-foto" src={t.foto} alt={nombre} width={1086} height={1448} style={t.fotoPosicion ? { objectPosition: t.fotoPosicion } : undefined} />
           <div className="tj-hero-sombra" aria-hidden />
           <div className="tj-top">
             <a className="tj-logo" href={`${t.web}/?${UTM}`} aria-label={t.empresa}>
@@ -165,7 +168,7 @@ function TarjetaVista({ t }: { t: TarjetaDatos }) {
             <span className="tj-puerta-texto">
               <em>De regalo</em>
               <strong>Sesión de Claridad</strong>
-              <span>1 a 1 conmigo o con alguien de mi equipo, para encontrar tu siguiente paso.</span>
+              <span>{t.claridad ?? "1 a 1 conmigo o con alguien de mi equipo, para encontrar tu siguiente paso."}</span>
             </span>
             <span className="tj-flecha" aria-hidden>→</span>
           </a>

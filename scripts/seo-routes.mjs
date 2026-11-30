@@ -302,6 +302,19 @@ export const PUBLIC_ROUTES = [
     imageAlt: "Tarjeta digital de Holman Orjuela, Holman Global Group",
   },
   {
+    // Tarjeta digital de Sol, Directora Comercial. Igual que la de Holman.
+    path: "/tarjeta/sol",
+    sitemap: false,
+    noindex: true,
+    priority: "0.1",
+    changefreq: "monthly",
+    title: "Sol Alarcón · Tarjeta digital · Holman Global Group",
+    description:
+      "Directora Comercial de Holman Global Group. Creemos que puedes vivir de lo que amas; nosotros te mostramos el camino. Guarda el contacto o escríbeme por WhatsApp.",
+    image: "/tarjeta/sol-og.jpg",
+    imageAlt: "Tarjeta digital de Sol Alarcón, Holman Global Group",
+  },
+  {
     // El enlace de la bio de Instagram. Fuera del sitemap y con noindex: es una
     // puerta de paso, no una página para buscar en Google.
     path: "/links",

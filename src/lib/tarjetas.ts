@@ -26,6 +26,14 @@ export type Tarjeta = {
   email: string;
   web: string;
   redes: { instagram?: string; youtube?: string; spotify?: string };
+  /** Cargo que queda en el contacto guardado (.vcf); si falta, `cargo`. */
+  tituloContacto?: string;
+  /** Encuadre de la foto del encabezado (CSS object-position). */
+  fotoPosicion?: string;
+  /** Texto bajo «Sesión de Claridad»; si falta, el de Holman. */
+  claridad?: string;
+  /** Código de embajador que se guarda al abrir su tarjeta (si no hay otro). */
+  referido?: string;
 };
 
 export const TARJETAS = data as Tarjeta[];

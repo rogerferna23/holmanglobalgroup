@@ -42,7 +42,7 @@ for (const t of tarjetas) {
     `N:${esc(t.apellido)};${esc(t.nombre)};;;`,
     `FN:${esc(`${t.nombre} ${t.apellido}`)}`,
     `ORG:${esc(t.empresa)}`,
-    `TITLE:${esc(t.cargo)}`,
+    `TITLE:${esc(t.tituloContacto ?? t.cargo)}`,
     `TEL;TYPE=CELL,VOICE:${t.telefono}`,
     `EMAIL;TYPE=INTERNET,WORK:${t.email}`,
     `item1.URL:${SITE}/tarjeta/${t.slug}`,
