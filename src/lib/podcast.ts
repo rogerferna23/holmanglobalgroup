@@ -41,6 +41,16 @@ export const PODCAST_PORTADA = "/podcast/portada.jpg";
 
 export const EPISODIOS: Episodio[] = [
   {
+    slug: "autocuidado",
+    titulo: "¿Cuidarte también es parte de tu negocio?",
+    fecha: "2026-12-03",
+    minutos: 22,
+    resumen:
+      "Por qué el autocuidado también es parte de tu negocio cuando trabajas desde casa: cómo cambia tu energía y tu actitud, la imagen que proyectas a tus clientes, por qué hay personas que se cuidan muchísimo y aun así tienen baja autoestima, y el equilibrio entre cuidarte por fuera y quererte por dentro.",
+    imagen: "/podcast/autocuidado.jpg",
+    youtube: "J3R74VnUIC8",
+  },
+  {
     slug: "habitos",
     titulo: "¿Cómo crear un hábito que sí dure?",
     fecha: "2026-11-30",

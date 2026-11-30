@@ -1,5 +1,56 @@
 [
   {
+    "slug": "por-que-el-autocuidado-es-parte-de-tu-negocio",
+    "titulo": "¿Por qué el autocuidado también es parte de tu negocio? Cuidarte por fuera y quererte por dentro",
+    "descripcion": "Si trabajas desde casa, nadie te obliga a arreglarte. Por qué el autocuidado cambia tu energía, tu actitud y la imagen que das a tus clientes, y por qué cuidarte por fuera no basta si no te quieres por dentro. Nace del episodio de ECOS Podcast «¿Cuidarte también es parte de tu negocio?».",
+    "fecha": "2026-12-03",
+    "autor": "Holman Orjuela",
+    "lectura": 6,
+    "imagen": "/podcast/autocuidado.jpg",
+    "imagenAlt": "Holman Orjuela e Ingrid en ECOS Podcast: ¿Cuidarte también es parte de tu negocio?",
+    "youtube": "J3R74VnUIC8",
+    "bloques": [
+      { "t": "lead", "x": "Cuando trabajas desde casa es muy fácil quedarte en pijama todo el día, sentarte frente al computador recién levantado y dejar el baño para más tarde. Nadie te obliga a arreglarte. Y justo por eso, cuidarte se vuelve una decisión tuya." },
+      { "t": "p", "x": "De esto hablamos con Ingrid en un [episodio de ECOS Podcast](/podcast). Puede parecer que el autocuidado no tiene nada que ver con emprender o con los negocios digitales, pero tiene mucho que ver: así como cuidamos la mente educándonos y creando hábitos, también cuidamos el cuerpo. Aquí te dejo lo más importante de la conversación." },
+
+      { "t": "h2", "x": "Autocuidado y autoestima" },
+      { "t": "p", "x": "El autocuidado ayuda mucho a tener una autoestima sana. Yo lo veo desde dos perspectivas: la imagen que proyectamos, que tiene que ir en consonancia con lo que somos, y cómo nos sentimos por dentro." },
+      { "t": "p", "x": "A mí me encanta ir aprendiendo algo para mi cuidado personal e irlo integrando. Usé brackets para alinear los dientes; un barbero me dio el tip de usar acondicionador, algo que para muchas mujeres es normal pero que los hombres no solemos usar, y se nota la diferencia; y hace un par de meses entré al mundo del skincare. Ya entiendo por qué a tantas personas les gusta. Como me dijo Ingrid, el que lo necesita es el que tiene piel, y todos tenemos piel." },
+
+      { "t": "h2", "x": "La historia de Ingrid con el acné" },
+      { "t": "p", "x": "Ingrid tuvo acné desde los 18 años, cuando lo normal es que aparezca en la adolescencia, y le duró hasta pasados los 30. Probó medicamentos, cremas y cambios en la alimentación. Fue una lucha de muchos años, y en el camino aprendió a cuidar su piel." },
+      { "t": "p", "x": "Hoy no se acuesta sin lavarse bien la cara y aplicarse una crema, y cuando puede se hace faciales. También aprendió que el bienestar físico está muy ligado al interior: si algo se manifiesta por fuera, vale la pena mirar qué hábitos emocionales o de alimentación lo están causando." },
+
+      { "t": "h2", "x": "Cuando la imagen te afecta por dentro" },
+      { "t": "p", "x": "Escuchar a Ingrid me hizo acordar del colegio. Me salió un grano en la nariz de esos que crecen y nunca salen, y me asusté. Me lo tapaba con microporo, esa cinta color piel, hasta que un día se acabó y tuve que ir al colegio con una cinta blanca que se notaba muchísimo. Al final tuve que ir al médico." },
+      { "t": "p", "x": "En un lugar donde uno está esperando que lo acepten, y que se presta para el bullying, eso pesa. Por eso el autocuidado no es solo algo físico: también es algo emocional, algo interno." },
+
+      { "t": "h2", "x": "Si trabajas desde casa, nadie te obliga" },
+      { "t": "p", "x": "Cuando tienes un empleo, te levantas y te arreglas porque tienes que estar en la oficina. Cuando eres independiente, podrías levantarte a cualquier hora, no bañarte en todo el día o no conectarte. Ahí es donde empiezas a hacer las cosas por ti." },
+      { "t": "p", "x": "Yo me levanto a las 5:30, leo la Biblia y me voy al gimnasio. Alguien podría preguntarme por qué tan temprano si tengo todo el día. Lo hago porque me quiero, y porque a las 9 de la mañana ya hice lo más importante del día y siento que lo logré." },
+      { "t": "p", "x": "No tienes que levantarte a las 5:30. Lo importante es que veas qué cosas son importantes para ti: bañarte, arreglarte, hacerte tu skincare." },
+      { "t": "cita", "x": "Eso va a cambiar tu energía y tu actitud, y la actitud es fundamental para los negocios." },
+      { "t": "p", "x": "Como dijo Ingrid, no es lo mismo sentarte a prospectar medio dormido que después de haber leído, entrenado, desayunado bien y haberte bañado. Ahí se activa la parte creativa, las ideas y la confianza para hablar con la gente." },
+
+      { "t": "h2", "x": "La imagen que proyectas a tus clientes" },
+      { "t": "p", "x": "Cuando estás construyendo un negocio digital tienes que hacer networking y hablar con personas, y la percepción que tienen de ti importa. ¿Qué imagen quieres dar cuando hablas con un cliente?" },
+      { "t": "p", "x": "Ingrid lo dijo muy claro: si alguien te vende el sueño de ser independiente pero no tiene tiempo ni para cuidarse, ese sueño deja de ser atractivo. Cómo te cuidas también habla de tu negocio." },
+
+      { "t": "h2", "x": "Se cuidan mucho y aun así tienen baja autoestima" },
+      { "t": "p", "x": "Hay personas que se arreglan muchísimo, incluso de forma excesiva, y aun así no se quieren. Para Ingrid, muchas veces son personas que no han trabajado su mente ni sus traumas, y están maquillando su exterior para ocultar algo que tienen en el interior." },
+      { "t": "p", "x": "Y las máscaras se caen fácil. Si muestras algo que no eres, cuando lleguen clientes por esa imagen no los vas a poder sostener. Por eso hay que trabajar la mentalidad, los patrones y los traumas, y mostrar el autocuidado de manera natural. Los clientes también lo notan al otro lado de la pantalla." },
+
+      { "t": "h2", "x": "El equilibrio entre cuidarte y quererte" },
+      { "t": "p", "x": "A veces ves a alguien muy bonito por fuera que, cuando le preguntas cómo se ve, te dice que se considera feo. Y otras personas no son tan atractivas físicamente, pero como personas lo son muchísimo. Eso también está en la autoestima: en cómo te quieres, te cuidas y te valoras, sin llegar al extremo de querer llamar la atención todo el tiempo." },
+      { "t": "p", "x": "El autocuidado ayuda a la autoestima, pero si no trabajas tu interior se puede volver excesivo e incluso convertirse en egocentrismo. Por eso es importante cuidarte a nivel físico, pero también a nivel interno y espiritual." },
+
+      { "t": "h2", "x": "El reto de esta semana" },
+      { "t": "p", "x": "Antes de hacer algo, piensa en la intención con la que lo haces. Si subes fotos de tu estilo de vida, ¿es para inspirar, motivar y ayudar, o para despertar envidia? Y piensa también en qué tipo de personas vas a terminar atrayendo." },
+      { "t": "p", "x": "El reto es instaurar un hábito de autocuidado que te haga sentir bien. A mí antes me daba pereza lavarme la cara antes de dormir; ahora lo hago y se siente espectacular. Si quieres saber cómo integrarlo, te dejo [cómo crear un hábito que sí dure](/blog/como-crear-un-habito-que-si-dure). Escoge el tuyo y que la intención sea quererte, apreciarte y cuidarte más. Cuéntanos en los comentarios del [episodio](/podcast) cuál escogiste." },
+      { "t": "p", "x": "Si trabajas por tu cuenta, en la comunidad de [ECOS Business Club](/ecos) tenemos clases de ventas, oratoria y marketing cada semana. Y si quieres claridad sobre tu camino, puedes [agendar una Sesión de Claridad](/agendar) conmigo o con alguien de mi equipo." }
+    ]
+  },
+  {
     "slug": "como-crear-un-habito-que-si-dure",
     "titulo": "¿Cómo crear un hábito que sí dure? Tres claves sencillas y qué hacer si lo dejas",
     "descripcion": "Cómo integrar un hábito nuevo a tu vida: la ley de la sustitución, preparar el entorno, ponerle horario, la técnica Pomodoro, las rachas y qué hacer cuando lo sueltas a mitad de camino. Nace del episodio de ECOS Podcast «¿Cómo crear un hábito que sí dure?».",
