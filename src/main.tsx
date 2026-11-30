@@ -19,6 +19,7 @@ import "./styles/redes-panel.css";
 import "./styles/admin-skin.css";
 import "./styles/finanzas.css";
 import "./styles/links.css";
+import "./styles/tarjeta.css";
 import "./styles/sesion-reservada.css";
 import "./styles/masterclass.css";
 import "./styles/academy.css";

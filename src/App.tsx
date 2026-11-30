@@ -55,6 +55,7 @@ const AgendaCancelar = lazy(() => import("@/pages/AgendaCancelar"));
 const AgendaCambiar = lazy(() => import("@/pages/AgendaCambiar"));
 const SesionReservada = lazy(() => import("@/pages/SesionReservada"));
 const Links = lazy(() => import("@/pages/Links"));
+const Tarjeta = lazy(() => import("@/pages/Tarjeta"));
 const Claridad = lazy(() => import("@/pages/Claridad"));
 const Emociones = lazy(() => import("@/pages/Emociones"));
 const Cursos = lazy(() => import("@/pages/Cursos"));
@@ -181,6 +182,8 @@ export default function App() {
         <Route path={SESION_RESERVADA} element={<SesionReservada />} />
         {/* El enlace de la bio de Instagram: página sola, sin menú ni pie. */}
         <Route path="/links" element={<Links />} />
+        <Route path="/tarjeta" element={<Navigate to="/tarjeta/holman" replace />} />
+        <Route path="/tarjeta/:slug" element={<Tarjeta />} />
         <Route path="/claridad" element={<Claridad />} />
         {/* Venta del curso «Gestión de las emociones» (pago en Hotmart). */}
         <Route path="/emociones" element={<Emociones />} />

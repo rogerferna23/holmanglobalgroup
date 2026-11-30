@@ -20,12 +20,14 @@
     "exceljs": "4.4.0",
     "html2canvas-pro": "^2.4.5",
     "jspdf": "^4.2.1",
+    "qrcode": "1.5.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-router-dom": "^7.13.0"
   },
   "devDependencies": {
     "@types/node": "^22.10.5",
+    "@types/qrcode": "1.5.5",
     "@types/react": "^19.0.7",
     "@types/react-dom": "^19.0.3",
     "@vitejs/plugin-react": "^5.1.0",

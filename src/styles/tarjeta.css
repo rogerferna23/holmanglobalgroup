@@ -1,0 +1,410 @@
+/* /tarjeta/:slug — tarjeta digital del equipo. Escribe aquí, no en main.css. */
+
+.tj {
+  --tj-fondo: #0B1016;
+  --tj-ancho: 440px;
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  padding: 0 0 120px;
+  background: radial-gradient(80% 50% at 50% 0%, #1A2029 0%, var(--bg) 70%);
+  color: var(--white);
+}
+
+.tj-card {
+  position: relative;
+  width: 100%;
+  max-width: var(--tj-ancho);
+  background: var(--tj-fondo);
+}
+@media (min-width: 520px) {
+  .tj { padding: 40px 16px 140px; }
+  .tj-card {
+    border-radius: 28px;
+    overflow: hidden;
+    border: 1px solid rgba(240, 184, 0, 0.22);
+    box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.95), 0 0 60px -30px rgba(240, 184, 0, 0.35);
+  }
+}
+
+/* --- Foto ---------------------------------------------------------------- */
+.tj-hero {
+  position: relative;
+  aspect-ratio: 4 / 4.4;
+  overflow: hidden;
+}
+.tj-foto {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 12%;
+  animation: tj-entrar 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes tj-entrar {
+  from { transform: scale(1.06); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.tj-hero-sombra {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(11, 16, 22, 0.55) 0%, transparent 22%, transparent 62%, rgba(11, 16, 22, 0.85) 100%),
+    radial-gradient(60% 40% at 85% 100%, rgba(240, 184, 0, 0.18), transparent);
+}
+.tj-top {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.tj-top-acciones { display: flex; gap: 8px; }
+.tj-logo,
+.tj-redondo {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: rgba(11, 16, 22, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: var(--white);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  transition: border-color 160ms ease, color 160ms ease;
+}
+.tj-logo img { width: 24px; height: 24px; object-fit: contain; }
+.tj-redondo:hover,
+.tj-redondo:focus-visible { border-color: var(--gold); color: var(--gold); }
+.tj-ola {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 70px;
+}
+
+/* --- Identidad ----------------------------------------------------------- */
+.tj-id {
+  position: relative;
+  margin: -6px 24px 0;
+  padding: 0 0 0 16px; /* main.css le da 140px a todo <section> */
+  border-left: 1px solid var(--gold);
+}
+.tj-eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+.tj-nombre {
+  font-family: var(--f-display);
+  font-weight: 400;
+  font-size: clamp(30px, 9vw, 36px);
+  line-height: 1.05;
+}
+.tj-cargo {
+  margin-top: 8px;
+  font-size: 16px;
+  line-height: 1.35;
+  color: var(--white);
+}
+.tj-rol {
+  margin-top: 4px;
+  font-size: 13.5px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+/* --- Acciones rápidas ---------------------------------------------------- */
+.tj-acciones {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 26px 16px 0;
+}
+.tj-accion {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 4px 10px;
+  border-radius: 16px;
+  color: var(--muted);
+  font-size: 12px;
+  text-decoration: none;
+  transition: background 160ms ease, color 160ms ease;
+}
+.tj-accion-icono {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 1px solid var(--gold-line);
+  background: radial-gradient(circle at 30% 25%, rgba(240, 184, 0, 0.18), rgba(240, 184, 0, 0.04));
+  color: var(--gold);
+  transition: transform 160ms ease, border-color 160ms ease;
+}
+.tj-accion:hover,
+.tj-accion:focus-visible { color: var(--white); background: rgba(255, 255, 255, 0.03); }
+.tj-accion:hover .tj-accion-icono,
+.tj-accion:focus-visible .tj-accion-icono { transform: translateY(-2px); border-color: var(--gold); }
+
+/* --- Sobre ----------------------------------------------------------------- */
+.tj-sobre { margin: 22px 24px 0; padding: 0; }
+.tj-lema {
+  font-family: var(--f-display);
+  font-size: 19px;
+  line-height: 1.4;
+}
+.tj-lema span { color: var(--gold); }
+.tj-bio {
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+/* --- Datos ----------------------------------------------------------------- */
+.tj-datos {
+  list-style: none;
+  margin: 24px 16px 0;
+  padding: 4px 0;
+  border-radius: 18px;
+  border: 1px solid var(--hairline);
+  background: rgba(255, 255, 255, 0.02);
+}
+.tj-datos li + li { border-top: 1px solid var(--hairline); }
+.tj-datos a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  color: var(--white);
+  text-decoration: none;
+  font-size: 15px;
+  word-break: break-word;
+}
+.tj-datos svg { flex: none; color: var(--gold); }
+.tj-datos span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tj-datos small {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+}
+.tj-datos a:hover span,
+.tj-datos a:focus-visible span { color: var(--gold); }
+
+/* --- Puertas --------------------------------------------------------------- */
+.tj-puertas {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 22px 16px 0;
+}
+.tj-puerta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--hairline-strong);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--white);
+  text-decoration: none;
+  transition: transform 160ms ease, border-color 160ms ease;
+}
+.tj-puerta:hover,
+.tj-puerta:focus-visible { transform: translateY(-2px); border-color: var(--gold-line); }
+.tj-puerta.is-main {
+  border-color: rgba(240, 184, 0, 0.55);
+  background: linear-gradient(135deg, rgba(240, 184, 0, 0.15), rgba(240, 184, 0, 0.03));
+  box-shadow: 0 0 30px -14px rgba(240, 184, 0, 0.55);
+}
+.tj-puerta-icono {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--bg-3);
+  color: var(--gold);
+  overflow: hidden;
+}
+.tj-puerta-icono img { width: 100%; height: 100%; object-fit: contain; }
+.tj-puerta-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.tj-puerta-texto strong { font-family: var(--f-display); font-weight: 400; font-size: 17px; }
+.tj-puerta-texto span { font-size: 13.5px; line-height: 1.4; color: var(--muted); }
+.tj-puerta-texto em {
+  width: fit-content;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--gold-line);
+  background: rgba(240, 184, 0, 0.1);
+  color: var(--gold);
+  font-style: normal;
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.tj-flecha { color: var(--gold); font-size: 18px; }
+
+/* --- Pie ------------------------------------------------------------------- */
+.tj-pie {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 32px 16px 36px;
+  color: var(--muted-2);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+.tj-redes { display: flex; gap: 12px; }
+.tj-redes a {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--hairline-strong);
+  color: var(--muted);
+  transition: color 160ms ease, border-color 160ms ease;
+}
+.tj-redes a:hover,
+.tj-redes a:focus-visible { color: var(--gold); border-color: var(--gold-line); }
+.tj-elefante { width: 40px; height: 40px; object-fit: contain; opacity: 0.85; margin-top: 8px; }
+
+/* --- Barra fija ------------------------------------------------------------ */
+.tj-barra {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: calc(var(--tj-ancho) + 32px);
+  display: flex;
+  gap: 10px;
+  padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, transparent, rgba(11, 16, 22, 0.92) 35%);
+  z-index: 20;
+}
+.tj-guardar {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 54px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #F7C928, #E0A800);
+  color: #0B1016;
+  font-weight: 600;
+  font-size: 16px;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  box-shadow: 0 12px 28px -12px rgba(240, 184, 0, 0.8);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+.tj-guardar:hover,
+.tj-guardar:focus-visible { transform: translateY(-1px); box-shadow: 0 16px 32px -12px rgba(240, 184, 0, 0.95); }
+.tj-compartir {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 1px solid var(--gold-line);
+  background: rgba(11, 16, 22, 0.8);
+  color: var(--gold);
+  cursor: pointer;
+}
+.tj-aviso {
+  position: fixed;
+  left: 50%;
+  bottom: 96px;
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--bg-3);
+  border: 1px solid var(--gold-line);
+  font-size: 13px;
+  z-index: 21;
+}
+
+/* --- QR -------------------------------------------------------------------- */
+.tj-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(5, 8, 12, 0.82);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  animation: tj-fundir 200ms ease both;
+}
+@keyframes tj-fundir { from { opacity: 0; } to { opacity: 1; } }
+.tj-modal-caja {
+  width: 100%;
+  max-width: 360px;
+  padding: 26px 22px 20px;
+  border-radius: 24px;
+  background: var(--tj-fondo, #0B1016);
+  border: 1px solid rgba(240, 184, 0, 0.3);
+  text-align: center;
+}
+.tj-modal-caja h2 { font-family: var(--f-display); font-weight: 400; font-size: 24px; }
+.tj-qr {
+  position: relative;
+  margin: 18px auto 0;
+  width: min(260px, 100%);
+  aspect-ratio: 1;
+  padding: 16px;
+  border-radius: 18px;
+  background: #FFFFFF;
+}
+.tj-qr-svg, .tj-qr-svg svg { width: 100%; height: 100%; display: block; }
+.tj-qr-cargando { width: 100%; height: 100%; border-radius: 8px; background: #EEE; }
+.tj-qr-logo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 56px;
+  height: 56px;
+  transform: translate(-50%, -50%);
+  padding: 8px;
+  border-radius: 14px;
+  background: #0B1016;
+  object-fit: contain;
+}
+.tj-qr-url { margin-top: 14px; font-size: 13px; color: var(--muted); word-break: break-all; }
+.tj-modal-cerrar {
+  margin-top: 16px;
+  width: 100%;
+  height: 46px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline-strong);
+  background: transparent;
+  color: var(--white);
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tj-foto, .tj-modal { animation: none; }
+}

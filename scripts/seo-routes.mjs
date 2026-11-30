@@ -288,6 +288,20 @@ export const PUBLIC_ROUTES = [
     imageAlt: "Curso Gestión de las emociones — Holman Global Group",
   },
   {
+    // Tarjeta digital de Holman (reemplaza a HiHello). Fuera del sitemap y con
+    // noindex: se comparte en persona (QR) o por WhatsApp, no se busca en Google.
+    path: "/tarjeta/holman",
+    sitemap: false,
+    noindex: true,
+    priority: "0.1",
+    changefreq: "monthly",
+    title: "Holman Orjuela · Tarjeta digital · Holman Global Group",
+    description:
+      "Coach estratégico de marca y negocios. Creemos que puedes vivir de lo que amas; nosotros te mostramos el camino. Guarda el contacto o escríbeme por WhatsApp.",
+    image: "/tarjeta/holman-og.jpg",
+    imageAlt: "Tarjeta digital de Holman Orjuela, Holman Global Group",
+  },
+  {
     // El enlace de la bio de Instagram. Fuera del sitemap y con noindex: es una
     // puerta de paso, no una página para buscar en Google.
     path: "/links",

@@ -1,0 +1,25 @@
+[
+  {
+    "slug": "holman",
+    "nombre": "Holman",
+    "apellido": "Orjuela",
+    "cargo": "Coach estratégico de marca y negocios",
+    "rol": "Fundador",
+    "empresa": "Holman Global Group",
+    "lema": "Creemos que puedes vivir de lo que amas.",
+    "lemaDorado": "Nosotros te mostramos el camino.",
+    "bio": "Acompaño a personas con propósito a convertir lo que saben y lo que aman en un negocio rentable: claridad para decidir, una marca con huella y sistemas que venden por ti.",
+    "foto": "/holman.webp",
+    "fotoContacto": "/tarjeta/holman-contacto.jpg",
+    "telefono": "+573239103261",
+    "telefonoVisible": "+57 323 910 3261",
+    "whatsapp": "573239103261",
+    "email": "soporte@holmanglobalgroup.com",
+    "web": "https://holmanglobalgroup.com",
+    "redes": {
+      "instagram": "https://www.instagram.com/holmanglobalgroup",
+      "youtube": "https://www.youtube.com/@holmanglobalgroup",
+      "spotify": "https://open.spotify.com/show/3mqFWecXnMMvqYjkpFZ4ZZ"
+    }
+  }
+]
