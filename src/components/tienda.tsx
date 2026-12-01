@@ -492,12 +492,14 @@ const PRODUCTS: Product[] = [
 
   // ===== 3b · DELEGASALES (nov 2026, Holman) =====
   // La IA de Roger que crea el contenido y lleva las campañas, con estrategia.
-  // Un solo plan de $200 al mes; se pide por WhatsApp (`customQuote`). La
-  // inversión en anuncios la paga el cliente aparte, directo a su cuenta.
-  // Mockup: escena «delegasales» de scripts/mockups/growth.html, con la guía
-  // de marca de Delega Sales.
+  // 1 dic 2026 (Holman): tres planes como los de Roger (Esencial, Crecimiento
+  // y Pro, por créditos de imagen, video y voz), a precio interno de HGG:
+  // $200 · $350 · $450 al mes. Sin cifras de créditos para no comprometer
+  // nada (folleto: DelegaSales-planes-latam.pdf). Se piden por WhatsApp
+  // (`customQuote`). La inversión en anuncios la paga el cliente aparte.
+  // El mockup va en la vitrina del grupo «ventas».
   {
-    id: "delegasales",
+    id: "delegasales-esencial",
     category: "ventas",
     categoryLabel: "DelegaSales",
     tag: "Mensual",
@@ -505,21 +507,60 @@ const PRODUCTS: Product[] = [
     amountValue: 200,
     customQuote: true,
     unit: "USD / mes",
-    title: "DelegaSales.",
-    subtitle: "Inteligencia artificial que crea tu contenido y lleva tus campañas.",
-    note: "La inversión en anuncios va aparte, directo a tu cuenta",
+    title: "Esencial.",
+    subtitle: "Para estar presente todos los días.",
+    note: "Ideal si estás empezando a publicar con constancia",
     features: [
-      "Estrategia de contenido y de campañas para tu negocio",
-      "Contenido creado con IA cada semana, listo para aprobar",
-      "Tus campañas de anuncios por etapas: te conocen, te recuerdan y te compran",
-      "Resultados a la vista y recomendaciones para vender más",
+      "Todo DelegaSales incluido",
+      "Videos cortos con imágenes, voz y subtítulos",
+      "Imágenes para carruseles y publicaciones",
+      "Material para tus primeros anuncios",
     ],
-    cta: "Quiero DelegaSales",
-    whatsappText: "Hola Holman, quiero información sobre DelegaSales.",
-    visual: {
-      src: "/tienda/growth-delegasales.webp",
-      alt: "DelegaSales con el contenido de la semana creado con IA, la campaña activa y el calendario, y las campañas por etapas en el celular",
-    },
+    cta: "Quiero el Esencial",
+    whatsappText: "Hola Holman, quiero información sobre DelegaSales — plan Esencial.",
+  },
+  {
+    id: "delegasales-crecimiento",
+    category: "ventas",
+    categoryLabel: "DelegaSales",
+    tag: "Mensual",
+    amount: "$350",
+    amountValue: 350,
+    customQuote: true,
+    unit: "USD / mes",
+    title: "Crecimiento.",
+    subtitle: "Para crecer con video y anuncios.",
+    note: "Más créditos que el Esencial, a mejor precio por crédito",
+    highlight: true,
+    features: [
+      "Todo DelegaSales incluido",
+      "Videos cortos con el arranque animado, lo que más retiene",
+      "Clips en movimiento para probar anuncios cada semana",
+      "Imágenes para todo lo demás",
+    ],
+    cta: "Quiero el Crecimiento",
+    whatsappText: "Hola Holman, quiero información sobre DelegaSales — plan Crecimiento.",
+  },
+  {
+    id: "delegasales-pro",
+    category: "ventas",
+    categoryLabel: "DelegaSales",
+    tag: "Mensual",
+    amount: "$450",
+    amountValue: 450,
+    customQuote: true,
+    unit: "USD / mes",
+    title: "Pro.",
+    subtitle: "Para ir a tope con contenido y campañas.",
+    note: "La mayor cantidad de créditos y el mejor precio por crédito",
+    features: [
+      "Todo DelegaSales incluido",
+      "Video animado con frecuencia",
+      "Muchos clips para varias campañas a la vez",
+      "Videos con tu avatar: tu cara y tu voz con IA",
+    ],
+    cta: "Quiero el Pro",
+    whatsappText: "Hola Holman, quiero información sobre DelegaSales — plan Pro.",
   },
 
   // ===== 4 · SOLUCIONES COMPLEMENTARIAS · LLC — 1 color HGG =====
@@ -912,9 +953,21 @@ const GROUPS: Group[] = [
     perfil: "empresa",
     label: "DelegaSales",
     name: "DelegaSales",
-    headline: "Tu contenido y tus campañas, con inteligencia artificial.",
+    headline: "Tu marketing con IA, en un solo lugar.",
     paraTi: "Es para ti si ya vendes y quieres que te encuentren más clientes sin armar un equipo de marketing.",
     portadaAncha: true,
+    vitrina: {
+      img: "/tienda/growth-delegasales.webp",
+      alt: "DelegaSales con el contenido de la semana creado con IA, la campaña activa y el calendario, y las campañas por etapas en el celular",
+      kicker: "Así trabaja DelegaSales en tu negocio",
+      titulo: "Estrategia, campañas y contenido, en una sola herramienta.",
+      pasos: [
+        { nombre: "Asesor con IA", texto: "Te guía en la estrategia de tu negocio." },
+        { nombre: "Campañas", texto: "En Meta, TikTok y Google, con diagnóstico de tus anuncios." },
+        { nombre: "Contenido", texto: "Ideas, plan de contenido, guiones, imágenes, videos y voz con IA, y un calendario para publicar." },
+      ],
+      nota: "Va en todos los planes: lo que cambia es cuántas imágenes, videos y voces con IA creas cada mes. La inversión en anuncios va aparte, directo a tu cuenta.",
+    },
   },
   {
     id: "complementarias",
@@ -1730,10 +1783,10 @@ export function Tienda() {
   const renderGrupo = (items: Product[], experiencias?: string) => {
     // Oct 2026 (Holman): los tres planes de cada etapa del mismo tamaño, uno
     // al lado del otro; el «Más elegido» se distingue por el borde y el botón.
-    // DelegaSales (nov 2026): un solo plan, a lo ancho, con el mockup al lado.
+    // DelegaSales (dic 2026): tres planes lado a lado; el mockup va en la vitrina.
     if (items[0].category === "ventas") {
       return [
-        <div key={`planes-${items[0].id}`} className="tienda-planes is-1">
+        <div key={`planes-${items[0].id}`} className="tienda-planes">
           {items.map(renderProduct)}
         </div>,
       ];
