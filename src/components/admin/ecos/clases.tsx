@@ -109,7 +109,7 @@ export function EcosClases() {
               {recordings.map((r) => <option key={r.id} value={r.id}>{r.title}</option>)}
             </select></div>
           <div className="adm-form-row">
-            <label className="adm-ecos-check"><input type="checkbox" checked={draft.open_to_guests} onChange={(e) => setDraft({ ...draft, open_to_guests: e.target.checked })} /> Abierta a invitados</label>
+            <label className="adm-ecos-check"><input type="checkbox" checked={draft.open_to_guests} onChange={(e) => setDraft({ ...draft, open_to_guests: e.target.checked })} /> Clase abierta (de regalo: plan gratis e invitados)</label>
             <label className="adm-ecos-check"><input type="checkbox" checked={draft.published} onChange={(e) => setDraft({ ...draft, published: e.target.checked })} /> Publicada</label>
           </div>
           {msg && <p className="adm-ecos-note">{msg}</p>}
@@ -129,7 +129,7 @@ export function EcosClases() {
                 <Fragment key={s.id}>
                   <tr>
                     <td>{fmtDate(s.starts_at, true)}</td>
-                    <td><strong>{s.title}</strong><br /><small className="adm-ecos-sub">{SESSION_KIND_LABEL[s.kind]}{s.subject !== "abierta" ? ` · ${SUBJECT_LABEL[s.subject]}` : ""}{s.teacher ? ` · ${s.teacher}` : ""}{s.recording_id ? " · con grabación" : ""}</small></td>
+                    <td><strong>{s.title}</strong><br /><small className="adm-ecos-sub">{SESSION_KIND_LABEL[s.kind]}{s.subject !== "abierta" ? ` · ${SUBJECT_LABEL[s.subject]}` : ""}{s.teacher ? ` · ${s.teacher}` : ""}{s.recording_id ? " · con grabación" : ""}{s.open_to_guests ? " · de regalo" : ""}</small></td>
                     <td>{attendanceOf.get(s.id) ?? 0}</td>
                     <td>{s.open_to_guests ? <button type="button" className="adm-ecos-del" onClick={() => setShowGuests(showGuests === s.id ? null : s.id)}>{gs.length} {showGuests === s.id ? "▲" : "▼"}</button> : "—"}</td>
                     <td><button type="button" className={`adm-pill ${s.published ? "ok" : "off"} adm-ecos-pillbtn`} onClick={() => update(s.id, { published: !s.published })}>{s.published ? "Publicada" : "Oculta"}</button></td>

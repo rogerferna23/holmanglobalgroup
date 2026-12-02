@@ -16,12 +16,25 @@ export type Masterclass = {
   description: string | null;
 };
 
-/** Lo que se lleva quien asiste. Va igual en la página y en el correo de confirmación. */
+/**
+ * Lo que se lleva quien asiste a la masterclass de este mes. Va igual en la
+ * página, en el correo de confirmación (`ecos-invitado`) y en los flyers.
+ * 4 dic 2026: «Música que sana» (temario en docs/masterclass/2026-12-04-musica/).
+ */
 export const APRENDES = [
-  "Convierte lo que sabes en una oferta por la que te paguen.",
-  "Consigue tus primeros clientes sin pagar publicidad.",
-  "Vende con naturalidad, sin sentirte vendedor.",
+  "Calma la ansiedad respirando al ritmo de la música.",
+  "Suelta el estrés que se guarda en el cuerpo.",
+  "Levanta tu ánimo con tu propia escalera musical.",
 ];
+
+/** Color de acento de la masterclass de este mes (clase `tema-<nombre>` en src/styles/masterclass.css). */
+export const TEMA = "vino";
+
+/** El recurso para ir calentando motores mientras llega el día (página y correo). */
+export const MIENTRAS = {
+  texto: "Mientras tanto: escucha Sueño Consciente",
+  url: "https://youtu.be/bBENiFwpB7I",
+};
 
 async function llamar<T>(accion: string, datos: Record<string, unknown> = {}): Promise<T> {
   const { data, error } = await getSupabase().functions.invoke("ecos-invitado", { body: { accion, ...datos } });
@@ -47,6 +60,6 @@ export async function proximaMasterclass(sessionId = ""): Promise<Masterclass | 
 export async function registrarMasterclass(datos: {
   session_id: string; nombre: string; email: string; whatsapp: string; by: string; zona: string;
   campana?: Campana | null;
-}): Promise<{ ya_estaba: boolean }> {
+}): Promise<{ ya_estaba: boolean; cuenta_nueva?: boolean }> {
   return await llamar("registrar", datos);
 }

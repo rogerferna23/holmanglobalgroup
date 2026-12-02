@@ -368,13 +368,26 @@ Deno.serve(async (req: Request) => {
     const finFundadores = finFundadoresDe(ajuste?.value);
     type Fila = { id: string; email: string | null; name: string | null; status: string; teacher: boolean; cortesia: boolean; founder: boolean; prueba_hasta: string | null; city: string | null; country: string | null };
     const conAcceso = ((gente ?? []) as Fila[]).filter((m) => !!m.email && tieneAcceso(m, finFundadores, ahora));
+    // Plan gratis (29 nov 2026): las clases abiertas también se avisan a quien
+    // tiene cuenta sin acceso. No a quien canceló (se fue por decisión propia)
+    // ni a un correo bloqueado en Torre → Correos.
+    const hayAbiertas = tocan.some(({ s }) => s.open_to_guests);
+    const { data: bloqueados } = hayAbiertas
+      ? await db.from("hgg_correos_bloqueados").select("email")
+      : { data: [] };
+    const bloqueado = new Set((bloqueados ?? []).map((b: { email: string }) => b.email));
+    const planGratis = hayAbiertas
+      ? ((gente ?? []) as Fila[]).filter((m) =>
+          !!m.email && m.status !== "cancelado" && !bloqueado.has(m.email.trim().toLowerCase()) && !tieneAcceso(m, finFundadores, ahora))
+      : [];
 
     const { data: yaEnviados } = await db.from("ecos_avisos_clase")
       .select("session_id, member_id, tipo").in("session_id", tocan.map((t) => t.s.id));
     const enviados = new Set((yaEnviados ?? []).map((r: { session_id: string; member_id: string; tipo: string }) => `${r.session_id}:${r.member_id}:${r.tipo}`));
 
     const pendientes = tocan.flatMap(({ s, tipo }) =>
-      conAcceso.filter((m) => !enviados.has(`${s.id}:${m.id}:${tipo}`)).map((m) => ({ s, tipo, m })));
+      (s.open_to_guests ? [...conAcceso, ...planGratis] : conAcceso)
+        .filter((m) => !enviados.has(`${s.id}:${m.id}:${tipo}`)).map((m) => ({ s, tipo, m })));
 
     // El texto del canal, una vez por clase y momento.
     const { data: canalYa } = await db.from("ecos_avisos_canal")
@@ -394,8 +407,13 @@ Deno.serve(async (req: Request) => {
         ? await db.from("ecos_avisos_invitado").select("guest_id, tipo").in("guest_id", lista.map((g) => g.id))
         : { data: [] };
       const hechos = new Set((yaInv ?? []).map((r: { guest_id: number; tipo: string }) => `${r.guest_id}:${r.tipo}`));
+      // Desde el 2 dic 2026 quien se registra a la masterclass queda con cuenta
+      // del club (plan Básico): ya le llegan los avisos de miembro con su enlace
+      // personal, así que no se le manda también el de invitado.
+      const correosMiembro = new Set([...conAcceso, ...planGratis].map((m) => (m.email ?? "").trim().toLowerCase()));
       invitadosPend = abiertas.flatMap(({ s, tipo }) =>
-        lista.filter((g) => g.session_id === s.id && !hechos.has(`${g.id}:${tipo}`)).map((g) => ({ s, tipo, g })));
+        lista.filter((g) => g.session_id === s.id && !hechos.has(`${g.id}:${tipo}`) && !correosMiembro.has(g.email.trim().toLowerCase()))
+          .map((g) => ({ s, tipo, g })));
     }
 
     if (cuerpo.simular) {

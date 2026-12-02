@@ -214,3 +214,40 @@
 @media (max-width: 860px) {
   .sr.mc .mc-punto-item + .mc-punto-item { border-top-color: var(--filete); }
 }
+
+/* =====================================================================
+   Color por tema (dic 2026): cada masterclass tiene su acento. Se elige
+   con TEMA en src/lib/masterclass.ts → clase `tema-<nombre>` en <main>.
+   «vino» = Música que sana (4 dic 2026), como la corbata de la foto.
+   ===================================================================== */
+.sr.mc.tema-vino {
+  --oro-tinta: #7A1E2C;
+  --filete: rgba(74, 16, 25, 0.10);
+  background:
+    radial-gradient(ellipse 900px 700px at 78% 30%, rgba(255, 255, 254, 0.9) 0%, rgba(255, 255, 254, 0) 70%),
+    linear-gradient(90deg, #FCFBF9 0%, #F8F6F3 60%, #F0ECE9 100%);
+}
+.sr.mc.tema-vino .mc-con img { border-color: rgba(122, 30, 44, 0.45); }
+.sr.mc.tema-vino .mc-form input:focus { border-color: #9E3444; }
+.sr.mc.tema-vino .ag-btn {
+  background: linear-gradient(135deg, #9E3444 0%, #7A1E2C 55%, #5E1520 100%);
+  color: #FFF9F9;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 6px 18px rgba(94, 21, 32, 0.20);
+}
+.sr.mc.tema-vino .ag-btn:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 12px 28px rgba(94, 21, 32, 0.30); }
+.sr.mc.tema-vino .sr-wa { border-color: rgba(122, 30, 44, 0.45); }
+.sr.mc.tema-vino .sr-wa:hover { background: rgba(122, 30, 44, 0.06); }
+.sr.mc.tema-vino .sr-check { border-color: rgba(122, 30, 44, 0.45); background: rgba(122, 30, 44, 0.08); }
+
+/* Después del registro (dic 2026): Básico ya es suyo, VIP guardado */
+.sr.mc .mc-planes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 26px 0 6px; text-align: left; max-width: 720px; }
+.sr.mc .mc-plan { background: #fff; border: 1px solid var(--filete); border-radius: 16px; padding: 22px 22px 20px; }
+.sr.mc .mc-plan.vip { border-color: var(--oro-tinta); background: linear-gradient(160deg, rgba(122, 30, 44, 0.06), rgba(255, 255, 255, 0.9)); }
+.sr.mc .mc-plan-etq { margin: 0 0 6px; font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--oro-tinta); font-weight: 600; }
+.sr.mc .mc-plan h2 { margin: 0 0 12px; font-size: 24px; font-weight: 400; color: var(--tinta); }
+.sr.mc .mc-plan h2 span { font-size: 15px; color: var(--oro-tinta); margin-left: 6px; }
+.sr.mc .mc-plan ul { margin: 0; padding-left: 18px; color: var(--texto); font-size: 14px; line-height: 1.6; }
+.sr.mc .mc-plan-nota { margin: 12px 0 0; font-size: 13px; color: var(--suave); }
+@media (max-width: 640px) {
+  .sr.mc .mc-planes { grid-template-columns: 1fr; }
+}

@@ -58,7 +58,10 @@ export function MembresiaInactiva({ member, volver }: { member: EcosMember | nul
   async function entrarGratis() {
     setBusy(true);
     setError(null);
-    const { error: e } = await getSupabase().rpc("ecos_unirse_prueba", { p_ref: leerReferido() })
+    // Básico desde la masterclass: su prueba está guardada y se abre con su propio botón.
+    const { error: e } = await (member?.prueba_guardada
+      ? getSupabase().rpc("ecos_activar_prueba")
+      : getSupabase().rpc("ecos_unirse_prueba", { p_ref: leerReferido() }))
       .then((r) => r, (x: unknown) => ({ error: x }));
     await refresh();
     setBusy(false);

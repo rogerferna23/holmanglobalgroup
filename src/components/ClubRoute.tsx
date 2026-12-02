@@ -44,7 +44,9 @@ export default function ClubRoute({ children }: { children: React.ReactNode }) {
   const [uniendo, setUniendo] = useState(false);
   const pidio = useRef(false);
   const puedeUnirse = !!session && !loading && !activo &&
-    (!member || (member.status === "pendiente" && !member.founder && !member.prueba_hasta && !member.stripe_subscription_id));
+    (!member || (member.status === "pendiente" && !member.founder && !member.prueba_hasta && !member.stripe_subscription_id
+      // Básico desde la masterclass: su prueba la abre la persona con el botón.
+      && !member.prueba_guardada));
   useEffect(() => {
     if (!puedeUnirse || pidio.current) return;
     pidio.current = true;

@@ -7,6 +7,7 @@ const FIELDS: { key: string; label: string; hint?: string; multiline?: boolean; 
   { key: "zoom_passcode", label: "Código de la reunión", hint: "Cámbialo el día 1 de cada mes: el botón «Crear sala nueva del mes» lo hace solo." },
   { key: "horario", label: "Horario", hint: "Se muestra en el panel del miembro." },
   { key: "whatsapp_group_url", label: "Enlace al canal de WhatsApp", hint: "El botón «Canal de WhatsApp» del panel apunta aquí." },
+  { key: "grupo_gratis_url", label: "Enlace al grupo de WhatsApp del plan gratis", hint: "El botón «Entrar al grupo» que ven las cuentas del plan gratis (sin membresía). Vacío = no se muestra." },
   { key: "bunny_library_id", label: "Id de la biblioteca de Bunny Stream", hint: "Un número. Con él se incrustan los videos dentro del panel." },
   { key: "founder_cap", label: "Cupo de fundadores", hint: "Cuántas personas reciben el mes gratis. Es lo que muestra el contador de la página y lo que decide quién entra como fundador." },
   // Solo lectura: la fecha también está escrita en la landing, el registro, el

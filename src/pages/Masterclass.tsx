@@ -4,7 +4,7 @@ import { CookieBanner } from "@/components/cookie-banner";
 import { leerCampana } from "@/lib/campana";
 import { trackEvent } from "@/lib/analytics";
 import { diaLargo, horaCorta, nombreZona, zonaDelNavegador } from "@/lib/agenda";
-import { APRENDES, proximaMasterclass, registrarMasterclass, type Masterclass as Clase } from "@/lib/masterclass";
+import { APRENDES, MIENTRAS, TEMA, proximaMasterclass, registrarMasterclass, type Masterclass as Clase } from "@/lib/masterclass";
 import { guardarReferido } from "@/lib/referido";
 import { CLUB } from "@/lib/routes";
 
@@ -28,14 +28,16 @@ export default function Masterclass() {
   const [busy, setBusy] = useState(false);
   const [listo, setListo] = useState(false);
   const [yaEstaba, setYaEstaba] = useState(false);
+  // Desde el 2 dic 2026 el registro deja a la persona en ECOS, plan Básico.
+  const [cuentaNueva, setCuentaNueva] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
-    document.title = "Masterclass gratuita: Cómo generar ingresos con negocios digitales · Holman Global Group";
+    document.title = "Masterclass gratuita: Música que sana · Holman Global Group";
     // Solo en `pnpm dev`: ?demo muestra una masterclass de ejemplo (en local la función no responde por CORS).
     if (import.meta.env.DEV && params.has("demo")) {
-      setClase({ id: "demo", title: "Cómo generar ingresos con negocios digitales", starts_at: "2026-11-03T01:00:00Z", teacher: "Holman", description: null });
+      setClase({ id: "demo", title: "Música que sana: cómo usarla para calmar la ansiedad, soltar el estrés y levantar el ánimo", starts_at: "2026-12-05T01:00:00Z", teacher: "Holman", description: null });
       return;
     }
     proximaMasterclass(sessionId).then(setClase).catch(() => setClase(null));
@@ -48,11 +50,18 @@ export default function Masterclass() {
       setError("Escribe tu WhatsApp con el código de país, por ejemplo +57 300 000 0000.");
       return;
     }
+    // Solo en `pnpm dev` con ?demo: se simula un registro nuevo (cuenta Básico).
+    if (import.meta.env.DEV && clase.id === "demo") {
+      setCuentaNueva(true);
+      setListo(true);
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
       const r = await registrarMasterclass({ session_id: clase.id, nombre, email, whatsapp, by, zona, campana: leerCampana() });
       setYaEstaba(!!r.ya_estaba);
+      setCuentaNueva(!!r.cuenta_nueva);
       // Queda guardado quién lo invitó: si después crea su cuenta, es de esa persona.
       if (by) guardarReferido(by);
       trackEvent("masterclass_registro");
@@ -74,7 +83,7 @@ export default function Masterclass() {
   ) : null;
 
   return (
-    <main className="sr mc">
+    <main className={`sr mc tema-${TEMA}`}>
       <div className="sr-glow" aria-hidden />
 
       <header className="sr-marca">
@@ -105,16 +114,41 @@ export default function Masterclass() {
             <svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </span>
           <p className="sr-eyebrow">Lugar reservado</p>
-          <h1>¡Nos vemos en vivo!</h1>
+          <h1>{yaEstaba ? "¡Ya tenías tu lugar!" : "¡Listo! Ya estás dentro"}</h1>
           {cuando}
           <p className="sr-lede">
             {yaEstaba ? (
-              <>Ya tenías tu lugar con <strong>{email}</strong>: los detalles te llegaron a ese correo cuando te registraste.</>
+              <>Tu lugar con <strong>{email}</strong> ya estaba reservado: los detalles te llegaron a ese correo cuando te registraste.</>
+            ) : cuentaNueva ? (
+              <>Tu lugar en la masterclass está reservado y entraste gratis a <strong>ECOS Business Club</strong>. Te acabo de escribir a <strong>{email}</strong> con el botón para entrar a tu panel.</>
             ) : (
-              <>Te acabo de escribir a <strong>{email}</strong> con los detalles y la invitación para tu calendario.</>
+              <>Te acabo de escribir a <strong>{email}</strong> con los detalles y la invitación para tu calendario. La masterclass también aparece en tu panel de ECOS.</>
             )}{" "}
-            El enlace para entrar te llega a ese correo a la hora de empezar. Si no lo ves, revisa promociones o spam.
+            El día de la clase te llega tu enlace para entrar. Si no ves el correo, revisa promociones o spam.
           </p>
+          {cuentaNueva && (
+            <div className="mc-planes">
+              <div className="mc-plan">
+                <p className="mc-plan-etq">Tu plan · ya es tuyo</p>
+                <h2>Básico <span>Gratis</span></h2>
+                <ul>
+                  <li>La masterclass de cada mes, en vivo</li>
+                  <li>Una clase en vivo de regalo cada mes</li>
+                  <li>El grupo de WhatsApp con el podcast semanal</li>
+                </ul>
+              </div>
+              <div className="mc-plan vip">
+                <p className="mc-plan-etq">Guardado para ti</p>
+                <h2>VIP <span>7 días gratis</span></h2>
+                <ul>
+                  <li>Las 4 clases de cada semana y sus grabaciones</li>
+                  <li>Cursos, biblioteca y la comunidad completa</li>
+                  <li>Tu comisión de embajador</li>
+                </ul>
+                <p className="mc-plan-nota">Actívalos desde tu panel cuando quieras. Sin tarjeta.</p>
+              </div>
+            </div>
+          )}
           <div className="mc-acciones">
             <a
               className="ag-btn"
@@ -125,9 +159,13 @@ export default function Masterclass() {
             >
               Invitar a alguien por WhatsApp
             </a>
-            <a className="sr-wa" href="https://www.youtube.com/watch?v=4z_CYlkgi9E" target="_blank" rel="noopener noreferrer">
-              Mientras tanto: escucha el episodio
-            </a>
+            {cuentaNueva ? (
+              <a className="sr-wa" href="/panel">Entrar a mi panel de ECOS</a>
+            ) : (
+              <a className="sr-wa" href={MIENTRAS.url} target="_blank" rel="noopener noreferrer">
+                {MIENTRAS.texto}
+              </a>
+            )}
           </div>
         </section>
       ) : (
@@ -135,7 +173,7 @@ export default function Masterclass() {
           {/* Hero: la foto a un lado; al otro, solo título, fecha y formulario */}
           <section className="mc-hero">
             <div className="mc-retrato" aria-hidden>
-              <img src="/masterclass/holman-claro.webp" alt="" width={602} height={851} />
+              <img src="/masterclass/holman-musica.webp" alt="" width={930} height={1318} />
             </div>
 
             <div className="mc-copy">
@@ -143,7 +181,7 @@ export default function Masterclass() {
               <h1>{clase.title}</h1>
               {cuando}
               <p className="mc-con">
-                <img src="/masterclass/holman-claro.webp" alt="" width={40} height={40} />
+                <img src="/masterclass/holman-musica.webp" alt="" width={40} height={40} />
                 con Holman Orjuela
               </p>
 
@@ -155,7 +193,7 @@ export default function Masterclass() {
                 <button type="submit" className="ag-btn mc-enviar" disabled={busy}>
                   {busy ? "Reservando…" : "Reservar mi lugar gratis"}
                 </button>
-                <p className="mc-legal">Te llega el enlace por correo. Sin spam: te puedes dar de baja cuando quieras.</p>
+                <p className="mc-legal">Al reservar entras gratis a ECOS Business Club, plan Básico: la masterclass de cada mes y una clase de regalo. Sin tarjeta y sin spam; te das de baja cuando quieras.</p>
               </form>
             </div>
           </section>

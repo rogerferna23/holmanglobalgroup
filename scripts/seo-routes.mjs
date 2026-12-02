@@ -258,11 +258,11 @@ export const PUBLIC_ROUTES = [
     path: "/masterclass",
     priority: "0.7",
     changefreq: "weekly",
-    title: "Masterclass gratuita: Cómo generar ingresos con negocios digitales · Holman Global Group",
+    title: "Masterclass gratuita: Música que sana · Holman Global Group",
     description:
-      "Clase en vivo y gratuita con Holman Orjuela: convierte lo que sabes en una oferta por la que te paguen, consigue tus primeros clientes sin pagar publicidad y vende con naturalidad.",
+      "Clase en vivo y gratuita con Holman Orjuela, viernes 4 de diciembre, 8 p. m. Miami: cómo usar la música para calmar la ansiedad, soltar el estrés y levantar el ánimo.",
     image: "/masterclass/og.jpg",
-    imageAlt: "Masterclass gratuita de Holman Orjuela: Cómo generar ingresos con negocios digitales",
+    imageAlt: "Masterclass gratuita de Holman Orjuela: Música que sana",
   },
   {
     // La colección de cursos, talleres y clases (pago en Hotmart). Pública.

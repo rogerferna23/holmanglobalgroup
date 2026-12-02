@@ -49,7 +49,8 @@ import MiAgenda from "@/club/pages/MiAgenda";
  *   /ecos/preview/admin    → sección ECOS del panel de administración
  *   /ecos/preview/activar  → lo que ve quien creó su cuenta y no ha activado
  *   /ecos/preview/prueba   → el panel de quien está en su mes gratis (con el aviso)
- *   /ecos/preview/bloqueado → el panel con candados de quien no tiene acceso
+ *   /ecos/preview/bloqueado → el plan gratis: clases de regalo + grupo, lo demás con candado
+ *   /ecos/preview/basico    → Básico desde la masterclass: lo mismo + «Activa tus 7 días VIP»
  *   /ecos/preview/proceso   → «Mi proceso» de un cliente de Sentido
  *   /ecos/preview/sin-proceso/proceso → «Mi proceso» con candado (miembro sin programa)
  *   /ecos/preview/negocio/contactos → «Mis contactos» del embajador (su CRM)
@@ -76,6 +77,25 @@ const CLUB_PRUEBA_14 = CLUB_CTX.member
 const CLUB_BLOQUEADO = CLUB_CTX.member
   ? { ...CLUB_CTX, member: { ...CLUB_CTX.member, status: "pendiente" as const, founder: false, teacher: false, cortesia: false, prueba_hasta: "2026-09-20T12:00:00Z" } }
   : CLUB_CTX;
+// Básico desde la masterclass (dic 2026): sin prueba usada, con los 7 días VIP guardados.
+const CLUB_BASICO = CLUB_CTX.member
+  ? { ...CLUB_CTX, member: { ...CLUB_CTX.member, status: "pendiente" as const, founder: false, teacher: false, cortesia: false, prueba_hasta: null, prueba_guardada: true } }
+  : CLUB_CTX;
+
+// Plan gratis: lo que dejaría pasar la base a una cuenta sin acceso (solo las
+// clases abiertas y dos ajustes). Una clase de regalo empieza en 10 minutos
+// (se ve el botón de entrar) y la masterclass la semana que viene.
+const enMin = (min: number) => new Date(Date.now() + min * 60000).toISOString();
+const CLUB_MOCK_GRATIS = {
+  ...CLUB_MOCK,
+  sessions: [
+    ...CLUB_MOCK.sessions.filter((s) => s.open_to_guests),
+    { id: "g-regalo", starts_at: enMin(10), kind: "clase" as const, subject: "oratoria" as const, title: "Hablar con seguridad frente a cualquiera", teacher: "Julio", teacher_id: null, description: "Respiración, pausa y mirada para que tu mensaje llegue.", zoom_url: null, recording_id: null, open_to_guests: true, published: true },
+    { id: "g-regalo-2", starts_at: enMin(7 * 24 * 60 + 2 * 60), kind: "clase" as const, subject: "ventas" as const, title: "Clase de ventas", teacher: "Zack", teacher_id: null, description: null, zoom_url: null, recording_id: null, open_to_guests: true, published: true },
+    { id: "g-master", starts_at: enMin(4 * 24 * 60), kind: "masterclass" as const, subject: "abierta" as const, title: "Cómo generar ingresos con negocios digitales", teacher: "Holman", teacher_id: null, description: null, zoom_url: null, recording_id: null, open_to_guests: true, published: true },
+  ],
+  settings: { horario: CLUB_MOCK.settings.horario, grupo_gratis_url: "https://chat.whatsapp.com/ejemplo-gratis" },
+};
 
 export default function EcosPreview() {
   return (
@@ -87,7 +107,7 @@ export default function EcosPreview() {
         <Link to="/ecos/preview/activar">Sin activar</Link> ·{" "}
         <Link to="/ecos/preview/prueba">Mes gratis</Link> ·{" "}
         <Link to="/ecos/preview/prueba-14">Prueba 14 días</Link> ·{" "}
-        <Link to="/ecos/preview/bloqueado">Con candados</Link> ·{" "}
+        <Link to="/ecos/preview/bloqueado">Plan gratis</Link> ·{" "}
         <Link to="/ecos/preview/proceso">Mi proceso</Link> ·{" "}
         <Link to="/ecos/preview/sin-proceso/proceso">Mi proceso (candado)</Link> ·{" "}
         <Link to="/ecos/preview/clientes">Admin · Clientes</Link> ·{" "}
@@ -109,9 +129,21 @@ export default function EcosPreview() {
           }
         />
         <Route
+          path="basico/*"
+          element={
+            <ClubMockContext.Provider value={CLUB_MOCK_GRATIS}>
+              <ClubContext.Provider value={CLUB_BASICO}>
+                <ClubLayout base="/ecos/preview/basico" />
+              </ClubContext.Provider>
+            </ClubMockContext.Provider>
+          }
+        >
+          <Route path="*" element={null} />
+        </Route>
+        <Route
           path="bloqueado/*"
           element={
-            <ClubMockContext.Provider value={CLUB_MOCK}>
+            <ClubMockContext.Provider value={CLUB_MOCK_GRATIS}>
               <ClubContext.Provider value={CLUB_BLOQUEADO}>
                 <ClubLayout base="/ecos/preview/bloqueado" />
               </ClubContext.Provider>

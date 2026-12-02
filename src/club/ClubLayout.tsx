@@ -4,6 +4,7 @@ import { ROLES_ADMIN, useAuth } from "@/contexts/AuthContext";
 import { useClub } from "@/contexts/ClubContext";
 import { ECOS, diasDePrueba, enPrueba, esMesGratis, finDePrueba, fmtDate, nivelEcos, nombrePrueba, tieneAcceso } from "@/lib/ecos";
 import { Candado, PanelBloqueado } from "@/club/PanelBloqueado";
+import { PlanGratis } from "@/club/PlanGratis";
 import { ADMIN, CLUB } from "@/lib/routes";
 import { enBiblioteca } from "@/club/BibliotecaTabs";
 import { ICONOS } from "@/club/iconos";
@@ -57,6 +58,10 @@ export default function ClubLayout({ base = CLUB.panel }: { base?: string }) {
   // Sin acceso (después del mes gratis sin activar, pago caído o cancelado):
   // ve el club completo, pero cada sección con candado y el botón para abrirla.
   const acceso = tieneAcceso(member);
+  // Plan gratis (nov 2026): sin acceso, Inicio y Clases muestran las clases
+  // abiertas (la de regalo de la semana y la masterclass) y el grupo.
+  const seccion = pathname.slice(base.length).replace(/^\//, "").split("/")[0] ?? "";
+  const vistaGratis = seccion === "" ? "inicio" : seccion === "clases" ? "clases" : null;
   const tienePrograma = useTienePrograma();
   const anfitrion = useMiAnfitrion();
   const misClientes = useMisClientesEquipo();
@@ -98,7 +103,7 @@ export default function ClubLayout({ base = CLUB.panel }: { base?: string }) {
           {nav.map((it) => (
             <NavLink key={it.path} to={`${base}${it.path}`} end={it.end} title={it.label} className={({ isActive }) => `club-nav-item${isActive || (it.biblioteca && enBiblioteca(pathname)) ? " active" : ""}`} onClick={() => setOpen(false)}>
               <span className="club-nav-icon">{it.icon}</span><span className="club-nav-label">{it.label}</span>
-              {!it.agenda && !it.proceso && !acceso && <span className="club-nav-lock" aria-label="Bloqueado"><Candado /></span>}
+              {!it.agenda && !it.proceso && !acceso && it.path !== "" && it.path !== "/clases" && <span className="club-nav-lock" aria-label="Bloqueado"><Candado /></span>}
             </NavLink>
           ))}
         </nav>
@@ -127,7 +132,9 @@ export default function ClubLayout({ base = CLUB.panel }: { base?: string }) {
         )}
         {/* Mi proceso se abre aunque el club esté cerrado: quien terminó su
             programa conserva su historial (la página decide qué mostrar). */}
-        {acceso || pathname.endsWith("/proceso") || pathname.endsWith("/agenda") || pathname.endsWith("/equipo") ? <Outlet /> : <PanelBloqueado member={member} base={base} />}
+        {acceso || pathname.endsWith("/proceso") || pathname.endsWith("/agenda") || pathname.endsWith("/equipo") ? <Outlet />
+          : vistaGratis ? <PlanGratis vista={vistaGratis} />
+          : <PanelBloqueado member={member} base={base} />}
       </main>
     </div>
   );

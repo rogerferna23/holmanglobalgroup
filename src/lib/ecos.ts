@@ -50,7 +50,7 @@ export const ECOS = {
    * gratis): días desde que crea su cuenta, sin tarjeta. Espejo de
    * ecos_prueba_dias() en la base, que es la que manda.
    */
-  pruebaDias: 14, // 27 nov 2026: vuelve a 14 por Black Friday (de 14 a 7 el 10 nov; volver a 7 desde el 1 dic)
+  pruebaDias: 7, // 2 dic 2026: vuelve a 7 (del 27 al 30 nov fueron 14 por Black Friday)
   launchDate: "2026-10-01",
   /** Días para recuperar el avance tras dejar de estar activo. */
   graceDays: 14,
@@ -301,6 +301,9 @@ export type EcosMember = {
   show_in_directory: boolean;
   /** Fin de su prueba de días gratis (los fundadores usan ECOS.trialEndsAt). */
   prueba_hasta?: string | null;
+  /** Plan Básico desde la masterclass (dic 2026): la prueba VIP está guardada y
+   *  solo arranca con «Activa tus 7 días VIP» (rpc ecos_activar_prueba). */
+  prueba_guardada?: boolean;
   /** Llegó por una campaña pagada: el socio de campañas cobra su % sobre él. */
   de_campana?: boolean;
   campana?: { utm_source?: string; utm_medium?: string; utm_campaign?: string; clic?: string } | null;

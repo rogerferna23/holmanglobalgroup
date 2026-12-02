@@ -40,7 +40,7 @@ Deno.serve(async (req: Request) => {
     if (!enlace) return ir(alPanel);
 
     const [{ data: clase }, { data: ficha }, { data: ajustes }] = await Promise.all([
-      db.from("ecos_sessions").select("starts_at, zoom_url, published").eq("id", enlace.sessionId).maybeSingle(),
+      db.from("ecos_sessions").select("starts_at, zoom_url, published, open_to_guests").eq("id", enlace.sessionId).maybeSingle(),
       db.from("ecos_members").select("status, teacher, cortesia, founder, prueba_hasta").eq("id", enlace.memberId).maybeSingle(),
       db.from("ecos_settings").select("key, value").in("key", ["zoom_url", "trial_end"]),
     ]);
@@ -51,7 +51,8 @@ Deno.serve(async (req: Request) => {
     if (ahora < inicio - 15 * MIN || ahora > inicio + 180 * MIN) return ir(alPanel);
 
     const ajuste = (k: string) => (ajustes ?? []).find((r: { key: string; value: string }) => r.key === k)?.value ?? "";
-    if (!ficha || !tieneAcceso(ficha as FichaAcceso, finFundadoresDe(ajuste("trial_end")), ahora)) {
+    // Las clases abiertas son el regalo del plan gratis: basta con tener cuenta.
+    if (!ficha || (!clase.open_to_guests && !tieneAcceso(ficha as FichaAcceso, finFundadoresDe(ajuste("trial_end")), ahora))) {
       return ir(`${site}/ecos/panel`);
     }
 
