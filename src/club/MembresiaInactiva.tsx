@@ -53,15 +53,15 @@ export function MembresiaInactiva({ member, volver }: { member: EcosMember | nul
     : null;
   const gratisTexto = gratisHasta ? fmtDate(new Date(gratisHasta).toISOString()) : "";
   const queGratis = prueba ? nombrePrueba(member) : conCupo ? "mes gratis" : `prueba de ${ECOS.pruebaDias} días`;
+  // Básico desde la masterclass (dic 2026): sus 7 días VIP van CON tarjeta. Pasa
+  // directo a los planes; el pago no cobra hasta el fin de los 7 días.
+  const vipConTarjeta = !!member?.prueba_guardada && pruebaPendiente;
   const [verPlanes, setVerPlanes] = useState(false);
 
   async function entrarGratis() {
     setBusy(true);
     setError(null);
-    // Básico desde la masterclass: su prueba está guardada y se abre con su propio botón.
-    const { error: e } = await (member?.prueba_guardada
-      ? getSupabase().rpc("ecos_activar_prueba")
-      : getSupabase().rpc("ecos_unirse_prueba", { p_ref: leerReferido() }))
+    const { error: e } = await getSupabase().rpc("ecos_unirse_prueba", { p_ref: leerReferido() })
       .then((r) => r, (x: unknown) => ({ error: x }));
     await refresh();
     setBusy(false);
@@ -106,6 +106,11 @@ export function MembresiaInactiva({ member, volver }: { member: EcosMember | nul
     },
     activo: { title: "", body: "", cta: "", action: "checkout" as const },
   }[status];
+  if (vipConTarjeta) {
+    copy.title = `${nombre ? `${nombre}, empieza` : "Empieza"} tus ${ECOS.pruebaDias} días VIP gratis`;
+    copy.body = `Todas las clases de la semana, las grabaciones, los cursos y la comunidad completa. Registras tu tarjeta y hoy no pagas nada: el primer cobro es el ${gratisTexto}. Si cancelas antes, no se te cobra.`;
+    copy.cta = `Empezar mis ${ECOS.pruebaDias} días VIP`;
+  }
 
   async function go() {
     setBusy(true);
@@ -149,7 +154,7 @@ export function MembresiaInactiva({ member, volver }: { member: EcosMember | nul
               ? `Hoy no se te cobra nada. Tu ${queGratis} sigue y el primer cobro de $${ECOS.priceUsd} es el ${gratisTexto}. Si cancelas antes desde tu cuenta, no se te cobra.`
               : undefined}
           />
-        ) : pruebaPendiente && !verPlanes ? (
+        ) : pruebaPendiente && !verPlanes && !vipConTarjeta ? (
         <>
         <h1 className="club-gate-title">{nombre ? `${nombre}, tu ${queGratis} te espera` : `Tu ${queGratis} te espera`}</h1>
         <p className="club-gate-body">

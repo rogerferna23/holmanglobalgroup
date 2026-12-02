@@ -39,7 +39,7 @@ Deno.serve(async (req) => {
   // Ficha existente (si la hay) — no se crea una suscripcion encima de otra.
   const { data: existing } = await db
     .from("ecos_members")
-    .select("id, status, founder, prueba_hasta, stripe_customer_id, stripe_subscription_id, referred_by")
+    .select("id, status, founder, prueba_hasta, prueba_guardada, stripe_customer_id, stripe_subscription_id, referred_by")
     .eq("id", user.id)
     .maybeSingle();
 
@@ -117,10 +117,14 @@ Deno.serve(async (req) => {
   // pierde los dias que le quedan. Quien no tiene ficha (no paso por el
   // registro del club) recibe su prueba completa desde hoy. Quien ya la uso,
   // paga hoy.
-  const pruebaDias = Number(ajuste("prueba_dias") || "14") || 14;
+  const pruebaDias = Number(ajuste("prueba_dias") || "7") || 7;
   let gratisHasta = 0;
   if (!existing) {
     gratisHasta = founderWindow ? trialEnd.getTime() : Date.now() + pruebaDias * 86_400_000;
+  } else if (existing.status === "pendiente" && !existing.stripe_subscription_id && existing.prueba_guardada && !existing.prueba_hasta) {
+    // Básico desde la masterclass (dic 2026): sus días VIP guardados empiezan
+    // hoy, CON tarjeta; el primer cobro es al terminar.
+    gratisHasta = Date.now() + pruebaDias * 86_400_000;
   } else if (existing.status === "pendiente" && !existing.stripe_subscription_id) {
     const suya = existing.prueba_hasta ? new Date(existing.prueba_hasta).getTime() : 0;
     gratisHasta = Math.max(suya, founderWindow ? trialEnd.getTime() : 0);

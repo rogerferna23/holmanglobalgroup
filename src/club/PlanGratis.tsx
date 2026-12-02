@@ -76,32 +76,13 @@ function Entrar({ s, ahora }: { s: EcosSession; ahora: number }) {
 }
 
 /**
- * Básico desde la masterclass (dic 2026): la prueba VIP está guardada. Este
- * botón la abre (rpc ecos_activar_prueba) y el panel completo aparece al
- * instante. Una sola vez por cuenta: lo decide la base.
+ * Básico desde la masterclass (dic 2026): sus 7 días VIP están guardados y van
+ * CON tarjeta. El botón lleva a activar (ecos-checkout), que no cobra hasta el
+ * fin de los 7 días. Una sola vez por cuenta.
  */
 function ActivarPrueba() {
-  const { member, refresh } = useClub();
-  const mock = useContext(ClubMockContext);
-  const [yendo, setYendo] = useState(false);
-  const [msg, setMsg] = useState<string | null>(null);
-  if (!member?.prueba_guardada) return null;
-
-  async function activar() {
-    setYendo(true);
-    setMsg(null);
-    if (mock) { setYendo(false); setMsg("Vista previa: aquí se abrirían tus 7 días VIP."); return; }
-    const { data, error } = await getSupabase().rpc("ecos_activar_prueba");
-    const r = (data ?? {}) as { ok?: boolean };
-    if (error || !r.ok) {
-      setYendo(false);
-      setMsg("No pudimos abrir tu prueba. Intenta de nuevo en un momento o escríbenos por el grupo.");
-      return;
-    }
-    await refresh();
-    setYendo(false);
-  }
-
+  const { member } = useClub();
+  if (!member?.prueba_guardada || member.status !== "pendiente" || member.prueba_hasta || member.stripe_subscription_id) return null;
   return (
     <section className="club-card gratis-prueba">
       <div>
@@ -109,14 +90,12 @@ function ActivarPrueba() {
         <h2>Tienes {ECOS.pruebaDias} días VIP gratis</h2>
         <p>
           Todas las clases de la semana en vivo, las grabaciones, los cursos y la comunidad completa.
-          Sin tarjeta: los activas cuando quieras y empiezan a contar desde ese momento.
+          Registras tu tarjeta y hoy no pagas nada: el primer cobro de ${ECOS.priceUsd} llega al terminar
+          los {ECOS.pruebaDias} días. Si cancelas antes, no se te cobra.
         </p>
       </div>
       <div className="gratis-mas-cta">
-        <button type="button" className="club-btn" disabled={yendo} onClick={activar}>
-          {yendo ? "Activando…" : `Activar mis ${ECOS.pruebaDias} días VIP`}
-        </button>
-        {msg && <small className="club-muted">{msg}</small>}
+        <Link to={CLUB.activar} className="club-btn">Empezar mis {ECOS.pruebaDias} días VIP</Link>
       </div>
     </section>
   );

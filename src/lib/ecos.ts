@@ -302,7 +302,7 @@ export type EcosMember = {
   /** Fin de su prueba de días gratis (los fundadores usan ECOS.trialEndsAt). */
   prueba_hasta?: string | null;
   /** Plan Básico desde la masterclass (dic 2026): la prueba VIP está guardada y
-   *  solo arranca con «Activa tus 7 días VIP» (rpc ecos_activar_prueba). */
+   *  se empieza CON tarjeta desde /ecos/activar (ecos-checkout da los 7 días). */
   prueba_guardada?: boolean;
   /** Llegó por una campaña pagada: el socio de campañas cobra su % sobre él. */
   de_campana?: boolean;

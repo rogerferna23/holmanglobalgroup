@@ -145,7 +145,7 @@ export default function Masterclass() {
                   <li>Cursos, biblioteca y la comunidad completa</li>
                   <li>Tu comisión de embajador</li>
                 </ul>
-                <p className="mc-plan-nota">Actívalos desde tu panel cuando quieras. Sin tarjeta.</p>
+                <p className="mc-plan-nota">Los empiezas desde tu panel cuando quieras: registras tu tarjeta y el primer cobro llega al terminar los 7 días.</p>
               </div>
             </div>
           )}

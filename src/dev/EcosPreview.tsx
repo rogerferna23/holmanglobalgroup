@@ -79,7 +79,7 @@ const CLUB_BLOQUEADO = CLUB_CTX.member
   : CLUB_CTX;
 // Básico desde la masterclass (dic 2026): sin prueba usada, con los 7 días VIP guardados.
 const CLUB_BASICO = CLUB_CTX.member
-  ? { ...CLUB_CTX, member: { ...CLUB_CTX.member, status: "pendiente" as const, founder: false, teacher: false, cortesia: false, prueba_hasta: null, prueba_guardada: true } }
+  ? { ...CLUB_CTX, member: { ...CLUB_CTX.member, status: "pendiente" as const, founder: false, teacher: false, cortesia: false, prueba_hasta: null, prueba_guardada: true, stripe_subscription_id: null } }
   : CLUB_CTX;
 
 // Plan gratis: lo que dejaría pasar la base a una cuenta sin acceso (solo las
