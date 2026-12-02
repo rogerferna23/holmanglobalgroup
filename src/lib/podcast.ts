@@ -41,6 +41,16 @@ export const PODCAST_PORTADA = "/podcast/portada.jpg";
 
 export const EPISODIOS: Episodio[] = [
   {
+    slug: "metas",
+    titulo: "¿Cómo ponerte metas que sí cumplas en 2027?",
+    fecha: "2026-12-07",
+    minutos: 27,
+    resumen:
+      "Cómo revisar tu año y ponerte metas para 2027 que de verdad puedas cumplir: la cita de claridad contigo misma, empezar por el resultado final y desglosarlo en pasos, por qué una meta tiene que ser medible y posible, lo que puedes lograr en cinco años y cómo manejar la frustración enfocándote en la persona en la que te estás convirtiendo.",
+    imagen: "/podcast/metas.jpg",
+    youtube: "Ijdd4sSM6k8",
+  },
+  {
     slug: "autocuidado",
     titulo: "¿Cuidarte también es parte de tu negocio?",
     fecha: "2026-12-03",
