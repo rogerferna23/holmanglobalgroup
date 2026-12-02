@@ -37,7 +37,7 @@ import { FinanzasMockContext } from "@/lib/finanzas";
 import { FINANZAS_MOCK } from "./finanzas-preview-data";
 import { AgendaView } from "@/components/admin/agenda-view";
 import { AgendaMockContext, AnfitrionMockContext } from "@/lib/agenda";
-import { AGENDA_MOCK, ZACK_MOCK } from "./agenda-preview-data";
+import { AGENDA_MOCK, SOL_MOCK, ZACK_MOCK } from "./agenda-preview-data";
 import MiAgenda from "@/club/pages/MiAgenda";
 
 /**
@@ -62,6 +62,7 @@ import MiAgenda from "@/club/pages/MiAgenda";
  *   /ecos/preview/finanzas  → Torre → Finanzas (datos de ejemplo, sin Supabase)
  *   /ecos/preview/agenda    → Torre → Agenda con el equipo (Holman y Zack)
  *   /ecos/preview/zack/agenda → «Mi agenda» de Zack en su panel
+ *   /ecos/preview/sol/agenda → «Mi agenda» de Sol (citas conjuntas con Holman)
  */
 // El mismo miembro de ejemplo, pero registrado y sin activar, en su mes gratis.
 const CLUB_PRUEBA = CLUB_CTX.member
@@ -217,6 +218,7 @@ export default function EcosPreview() {
         <Route
           path="sol"
           element={
+            <AnfitrionMockContext.Provider value={SOL_MOCK}>
             <RedesMockContext.Provider value={REDES_MOCK}>
               <ProcesoMockContext.Provider value={PROCESO_VACIO}>
                 <ClubMockContext.Provider value={CLUB_MOCK}>
@@ -226,9 +228,11 @@ export default function EcosPreview() {
                 </ClubMockContext.Provider>
               </ProcesoMockContext.Provider>
             </RedesMockContext.Provider>
+            </AnfitrionMockContext.Provider>
           }
         >
           <Route path="equipo" element={<MisClientes />} />
+          <Route path="agenda" element={<MiAgenda />} />
           <Route path="*" element={<Inicio />} />
         </Route>
         <Route

@@ -167,6 +167,12 @@ En la portada de la Torre (`ADMIN.home`, lo único debajo del saludo; incluye la
 
 Holman ve su semana en dos calendarios de Apple: **«HGG · Mi plan»** (bloques fijos: Biblia, gym, prospección, trabajo, servicio, cierre del día; se importa de `docs/agenda/hgg-mi-plan.ics`, se edita en Calendario) y **«HGG · Citas»** (suscripción que se actualiza sola cada ~10 min: sus citas, las de Zack —«Claridad (Zack) · …», sin alarma— y las clases de ECOS, cada una con su Zoom; el título lleva el motivo y la descripción qué ha comprado (`manual_sales`), si está en ECOS, quién la trajo, WhatsApp y enlace a la Torre). «Mi plan» va sin alarmas ni emojis. «Citas» sale de la función `agenda` por `GET ?calendario=<AGENDA_FEED_TOKEN>`; el enlace completo está en `docs/agenda/enlace-citas-privado.txt` (fuera de git). Sin el token correcto responde 404.
 
+## Citas conjuntas Sol + Holman (dic 2026)
+
+Sol agenda Sesiones de Claridad en las que están ella y Holman. Su enlace `/agendar?con=sol` ofrece solo las horas en que **los dos** están libres (su horario, que pone en el club → «Mi agenda», cruzado con el de Holman). La cita queda a nombre de Holman (**su Zoom**, el ilimitado) con Sol en `hgg_citas.acompanante`: bloquea a ambos, y el aviso y la invitación de calendario les llegan a los dos. La regla es `hgg_agenda_anfitriones.junto_a = 'holman'` (migración `20261202_hgg_agenda_cita_conjunta.sql`). Quien tiene `junto_a` no entra sola al turno de `/agendar`. Si Sol quiere su agenda individual con su Zoom, en Torre → Agenda → Equipo se cambia «Sus citas» a «Las da sola» (como Zack). La ficha tiene dos correos: «Le llega cada cita a» (avisos, `sol@holmanglobalgroup.com`) y «Entra al club con» (`correo_panel`, su cuenta de ECOS; abre «Mi agenda»). Sin Zoom propio todavía: sus citas van por el de Holman. Vista previa: `/ecos/preview/sol/agenda`, `/ecos/preview/agenda`.
+
+**Agenda directa vs. completa** (Claridad): con `?ref=` (embajador/fundador, también si ya estaba guardado) o `?con=` (alguien del equipo), `/agendar` pide solo nombre, correo y WhatsApp y termina en la confirmación, sin el paso del video (`/sesion-reservada`), ni en el correo ni en el recordatorio. Sin ninguno de los dos (la gente que Holman atiende por WhatsApp), sigue el camino completo con «¿Qué te gustaría lograr?» y el video.
+
 ## Deploy
 
 El sitio es **100% estático** — todas las rutas se pre-renderizan a HTML en tiempo de build. Compatible con cualquier host estático:

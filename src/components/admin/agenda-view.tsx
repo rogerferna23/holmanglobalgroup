@@ -103,7 +103,7 @@ function Citas({ agenda }: { agenda: Api }) {
                   <strong>{c.nombre}</strong>
                   <small>
                     {diaLargo(c.inicio, zona)} · {horaCorta(c.inicio, zona)}
-                    {agenda.anfitriones.length > 1 && ` · ${nombreAnfitrion(agenda.anfitriones, c.anfitrion)}`}
+                    {agenda.anfitriones.length > 1 && ` · ${quienesLaDan(agenda.anfitriones, c)}`}
                   </small>
                   <span className={`adm-pill ${c.tipo === "claridad" ? "ok" : "off"}`}>{TIPO_CORTO[c.tipo]}</span>
                 </button>
@@ -129,6 +129,10 @@ function Citas({ agenda }: { agenda: Api }) {
 
 const nombreAnfitrion = (lista: Anfitrion[], id?: string) =>
   lista.find((x) => x.id === (id ?? "holman"))?.nombre ?? "Holman";
+
+/** «Holman y Sol» en las citas conjuntas; si no, quien la da. */
+const quienesLaDan = (lista: Anfitrion[], c: Cita) =>
+  `${nombreAnfitrion(lista, c.anfitrion)}${c.acompanante ? ` y ${nombreAnfitrion(lista, c.acompanante)}` : ""}`;
 
 function DetalleCita({ cita, zona, agenda }: { cita: Cita; zona: string; agenda: Api }) {
   const [notas, setNotas] = useState(cita.notas ?? "");
@@ -164,7 +168,7 @@ function DetalleCita({ cita, zona, agenda }: { cita: Cita; zona: string; agenda:
             <small> · para la persona: {horaCorta(cita.inicio, cita.zona_cliente)} en {nombreZona(cita.zona_cliente)}</small>
           )}
         </dd>
-        {agenda.anfitriones.length > 1 && (<><dt>La da</dt><dd>{nombreAnfitrion(agenda.anfitriones, cita.anfitrion)}</dd></>)}
+        {agenda.anfitriones.length > 1 && (<><dt>{cita.acompanante ? "La dan" : "La da"}</dt><dd>{quienesLaDan(agenda.anfitriones, cita)}</dd></>)}
         <dt>Correo</dt><dd><a href={`mailto:${cita.email}`}>{cita.email}</a></dd>
         <dt>WhatsApp</dt><dd>{wa ? <a href={wa} target="_blank" rel="noopener">{cita.whatsapp}</a> : "—"}</dd>
         {cita.ref_code && (<><dt>La trajo</dt><dd>Código {cita.ref_code}</dd></>)}
@@ -495,7 +499,7 @@ function Equipo({ agenda, ajustes }: { agenda: Api; ajustes: Ajustes }) {
           <div className="adm-card-titlerow"><h2 className="adm-card-title">Quién da la Sesión de Claridad</h2></div>
           <p className="adm-card-sub">
             La gente ve libre toda hora en la que al menos uno puede. La cita queda con el primero libre (por orden) y tú la pasas al otro desde la cita.
-            Sentido y Marca los cierra Zack; DelegaWork, tú.
+            Sentido y Marca los cierra Zack; DelegaWork, tú. Quien va «siempre junto a» otro (Sol contigo) no entra en ese turno: su enlace ofrece solo las horas en que los dos pueden.
           </p>
         </div>
       </div>
@@ -524,9 +528,11 @@ function FichaAnfitrion({ anf, agenda, ajustes, zoom }: { anf: Anfitrion; agenda
     if (fijo && !/^https:\/\/([a-z0-9-]+\.)?zoom\.us\//i.test(fijo)) { setMsg({ ok: false, t: "La sala fija debe ser un enlace de zoom.us." }); return; }
     setBusy(true); setMsg(null);
     const err = await agenda.guardarAnfitrion(anf.id, {
-      nombre: f.nombre.trim(), correo: f.correo.trim(), tipos: f.tipos, orden: f.orden, activo: f.activo,
+      nombre: f.nombre.trim(), correo: f.correo.trim(),
+      ...(esHolman ? {} : { correo_panel: f.correo_panel?.trim().toLowerCase() || null }),
+      tipos: f.tipos, orden: f.orden, activo: f.activo,
       zoom_fijo: fijo,
-      ...(esHolman ? {} : { horario: f.horario ? ordenarSemana(f.horario) : {}, zona: f.zona || null }),
+      ...(esHolman ? {} : { horario: f.horario ? ordenarSemana(f.horario) : {}, zona: f.zona || null, junto_a: f.junto_a || null }),
     });
     setBusy(false);
     setMsg(err ? { ok: false, t: err } : { ok: true, t: f.activo ? "Guardado. Sus horas ya se ofrecen." : "Guardado. Está apagado: no se ofrecen sus horas." });
@@ -538,12 +544,15 @@ function FichaAnfitrion({ anf, agenda, ajustes, zoom }: { anf: Anfitrion; agenda
         <div className="adm-card-titlerow">
           <h2 className="adm-card-title">{anf.nombre}</h2>
           <span className={`adm-pill ${anf.activo ? "ok" : "off"}`}>{anf.activo ? "Recibe citas" : "Apagado"}</span>
-          {zoom !== null && <span className={`adm-pill ${zoom ? "ok" : "off"}`}>{zoom ? "Su Zoom conectado" : "Zoom sin conectar"}</span>}
+          {zoom !== null && !anf.junto_a && <span className={`adm-pill ${zoom ? "ok" : "off"}`}>{zoom ? "Su Zoom conectado" : "Zoom sin conectar"}</span>}
         </div>
       </div>
       <div className="adm-form-row">
         <div className="adm-field"><label htmlFor={`anf-n-${anf.id}`}>Nombre</label><input id={`anf-n-${anf.id}`} value={f.nombre} required onChange={(e) => poner("nombre", e.target.value)} /></div>
         <div className="adm-field"><label htmlFor={`anf-c-${anf.id}`}>Le llega cada cita a</label><input id={`anf-c-${anf.id}`} type="email" required value={f.correo} onChange={(e) => poner("correo", e.target.value)} /></div>
+        {!esHolman && (
+          <div className="adm-field"><label htmlFor={`anf-cp-${anf.id}`}>Entra al club con</label><input id={`anf-cp-${anf.id}`} type="email" placeholder={f.correo || "el mismo correo"} value={f.correo_panel ?? ""} onChange={(e) => poner("correo_panel", e.target.value)} /></div>
+        )}
         <div className="adm-field"><label htmlFor={`anf-o-${anf.id}`}>Orden (1 = primero)</label><input id={`anf-o-${anf.id}`} type="number" min={1} max={99} value={f.orden} onChange={(e) => poner("orden", Number(e.target.value))} /></div>
       </div>
       <div className="adm-form-row">
@@ -555,6 +564,22 @@ function FichaAnfitrion({ anf, agenda, ajustes, zoom }: { anf: Anfitrion; agenda
         )}
       </div>
       {!esHolman && (
+        <div className="adm-field">
+          <label htmlFor={`anf-j-${anf.id}`}>Sus citas</label>
+          <select id={`anf-j-${anf.id}`} value={f.junto_a ?? ""} onChange={(e) => poner("junto_a", e.target.value || null)}>
+            <option value="">Las da sola, con su Zoom (como Zack)</option>
+            {agenda.anfitriones.filter((x) => x.id !== anf.id && !x.junto_a).map((x) => (
+              <option key={x.id} value={x.id}>Siempre junto a {x.nombre}: horas en común y el Zoom de {x.nombre}</option>
+            ))}
+          </select>
+          <small className="adm-card-sub">
+            {f.junto_a
+              ? `Su enlace (/agendar?con=${anf.id}) ofrece solo las horas en que los dos están libres; la cita bloquea a ambos y les avisa a los dos. No aparece sola en /agendar.`
+              : "Su enlace ofrece solo sus horas y, en /agendar, entra en el turno del equipo."}
+          </small>
+        </div>
+      )}
+      {!esHolman && !f.junto_a && (
         <>
           <p className="adm-ecos-sub">Su Zoom</p>
           <small className="adm-card-sub">
@@ -573,6 +598,20 @@ function FichaAnfitrion({ anf, agenda, ajustes, zoom }: { anf: Anfitrion; agenda
               ))}
             </select>
           </div>
+        </>
+      )}
+      {!esHolman && (
+        <>
+          {f.junto_a && (
+            <div className="adm-field">
+              <label htmlFor={`anf-tz2-${anf.id}`}>Su horario está en hora de</label>
+              <select id={`anf-tz2-${anf.id}`} value={f.zona || ajustes.zona} onChange={(e) => poner("zona", e.target.value)}>
+                {[...new Set([ajustes.zona, ...ZONAS_EQUIPO, ...(f.zona ? [f.zona] : [])])].map((z) => (
+                  <option key={z} value={z}>{nombreZona(z)}</option>
+                ))}
+              </select>
+            </div>
+          )}
           <p className="adm-ecos-sub">Su horario (hora de {nombreZona(f.zona || ajustes.zona)})</p>
           <Semana horario={f.horario ?? {}} onChange={(h) => poner("horario", h)} prefijo={`${anf.nombre}, `} />
         </>

@@ -48,7 +48,9 @@ function Agenda({ yo }: { yo: MiAnfitrion }) {
         <p className="club-eyebrow">Ventas</p>
         <h1>Mi agenda</h1>
         <p className="club-page-sub">
-          Tus Sesiones de Claridad. Cada reserva crea su Zoom en tu cuenta y te llega el aviso al correo.
+          {yo.junto_a
+            ? <>Tus Sesiones de Claridad con {yo.junto_a_nombre ?? "Holman"}. Quien entra por tu enlace ve solo las horas en que los dos están libres; la reunión va por el Zoom de {yo.junto_a_nombre ?? "Holman"} y a los dos les llega el aviso al correo.</>
+            : <>Tus Sesiones de Claridad. Cada reserva crea su Zoom en tu cuenta y te llega el aviso al correo.</>}
           {!yo.activo && <> <strong>Ahora mismo no recibes citas nuevas:</strong> Holman te activa desde la Torre.</>}
         </p>
       </header>
@@ -95,7 +97,7 @@ function MiEnlace({ yo }: { yo: MiAnfitrion }) {
       <span className="proc-label">Tu enlace de ventas</span>
       <code>{url}</code>
       <p className="club-muted">
-        Quien entra por aquí agenda directo contigo. Si te lo pasa un embajador, que le agregue su código al final:
+        {yo.junto_a ? `Quien entra por aquí agenda directo contigo y con ${yo.junto_a_nombre ?? "Holman"}.` : "Quien entra por aquí agenda directo contigo."} Si te lo pasa un embajador, que le agregue su código al final:
         {" "}<code>&amp;ref=SU_CÓDIGO</code>, y la comisión queda a su nombre.
       </p>
       <button type="button" className="club-btn small" onClick={() => {
@@ -194,7 +196,10 @@ function MiHorario({ yo, guardar }: { yo: MiAnfitrion; guardar: (h: Record<strin
   return (
     <form className="proc-bloque" onSubmit={enviar}>
       <div className="club-list-head"><h3>Mi horario</h3></div>
-      <p className="club-muted">En hora de {nombreZona(yo.zona)}. Cada persona lo ve en la hora de su país. Cada Sesión de Claridad dura 45 minutos.</p>
+      <p className="club-muted">
+        En hora de {nombreZona(yo.zona)}. Cada persona lo ve en la hora de su país. Cada Sesión de Claridad dura 45 minutos.
+        {yo.junto_a && <> Pon las horas en que puedes: tu enlace ofrece solo las que coinciden con las libres de {yo.junto_a_nombre ?? "Holman"}.</>}
+      </p>
       <div className="mag-semana">
         {DIAS_SEMANA.map((d) => (
           <div key={d.id} className="mag-dia">

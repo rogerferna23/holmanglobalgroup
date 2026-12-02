@@ -42,6 +42,10 @@ export default function Agendar({ tipo = "claridad" }: { tipo?: TipoId }) {
   // El enlace de ventas de un anfitrión (/agendar?con=zack): solo sus horas.
   const con = (params.get("con") ?? "").trim().toLowerCase() || undefined;
   const textos = TEXTOS[tipo];
+  // Agenda directa: quien llega por un embajador, un fundador o el enlace de
+  // alguien del equipo agenda y listo (sin el paso del video). Quien llega por
+  // WhatsApp (sin ref ni con) sigue con el camino completo.
+  const directa = tipo === "claridad" && (!!ref || !!con || !!leerReferido());
 
   // La hora de la persona sale sola de su dispositivo: no tiene que elegir nada.
   const [zona] = useState(zonaDelNavegador);
@@ -89,7 +93,7 @@ export default function Agendar({ tipo = "claridad" }: { tipo?: TipoId }) {
   const minutos = datos?.tipo.duracion ?? (tipo === "sesion" ? 60 : 45);
 
   if (reserva) {
-    return <Confirmacion reserva={reserva} zona={zona} tipo={tipo} />;
+    return <Confirmacion reserva={reserva} zona={zona} tipo={tipo} directa={directa} />;
   }
 
   return (
@@ -108,7 +112,13 @@ export default function Agendar({ tipo = "claridad" }: { tipo?: TipoId }) {
 
         <div className="agd-caja">
           <p className="agd-zona">Horarios en tu hora local · {nombreZona(zona)}</p>
-          {datos?.con && <p className="agd-zona">Tu sesión es con {datos.con.nombre}, del equipo de Holman Global Group.</p>}
+          {datos?.con && (
+            <p className="agd-zona">
+              {datos.con.junto
+                ? <>Tu sesión es con {datos.con.junto} y {datos.con.nombre}, de Holman Global Group.</>
+                : <>Tu sesión es con {datos.con.nombre}, del equipo de Holman Global Group.</>}
+            </p>
+          )}
 
           {cargaError ? (
             <div className="agd-vacio">
@@ -168,6 +178,7 @@ export default function Agendar({ tipo = "claridad" }: { tipo?: TipoId }) {
                   hora={hora}
                   zona={zona}
                   minutos={minutos}
+                  directa={directa}
                   alReservar={setReserva}
                   alOcuparse={() => { setHora(null); cargar(); }}
                 />
@@ -185,9 +196,9 @@ export default function Agendar({ tipo = "claridad" }: { tipo?: TipoId }) {
 }
 
 function Formulario({
-  tipo, hora, zona, minutos, alReservar, alOcuparse, con,
+  tipo, hora, zona, minutos, alReservar, alOcuparse, con, directa = false,
 }: {
-  tipo: TipoId; hora: string; zona: string; minutos: number; con?: string;
+  tipo: TipoId; hora: string; zona: string; minutos: number; con?: string; directa?: boolean;
   alReservar: (r: Reserva) => void; alOcuparse: () => void;
 }) {
   const [nombre, setNombre] = useState("");
@@ -236,10 +247,10 @@ function Formulario({
           <span>WhatsApp <em>(con indicativo del país)</em></span>
           <input type="tel" autoComplete="tel" placeholder="+57 300 000 0000" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} />
         </label>
-        <label className="agd-ancho">
+        {!directa && <label className="agd-ancho">
           <span>{tipo === "claridad" ? "¿Qué te gustaría lograr? " : tipo === "reunion" ? "¿De qué quieres hablar? " : "¿Qué quieres trabajar en esta sesión? "}<em>(opcional)</em></span>
           <textarea rows={3} value={motivo} onChange={(e) => setMotivo(e.target.value)} />
-        </label>
+        </label>}
       </div>
       {error && <p className="agd-error" role="alert">{error}</p>}
       <button type="submit" className="ag-btn agd-reservar" disabled={enviando}>
@@ -250,7 +261,7 @@ function Formulario({
   );
 }
 
-function Confirmacion({ reserva, zona, tipo }: { reserva: Reserva; zona: string; tipo: TipoId }) {
+function Confirmacion({ reserva, zona, tipo, directa }: { reserva: Reserva; zona: string; tipo: TipoId; directa: boolean }) {
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, []);
@@ -280,7 +291,7 @@ function Confirmacion({ reserva, zona, tipo }: { reserva: Reserva; zona: string;
           ) : (
             <p>El enlace de Zoom te llega por correo antes de la sesión.</p>
           )}
-          {tipo === "claridad" && (
+          {tipo === "claridad" && !directa && (
             <>
               <p className="agd-siguiente">Tu siguiente paso: mira el video de bienvenida y llega preparado para aprovecharla al máximo.</p>
               <Link className="ag-btn" to={SESION_RESERVADA} onClick={() => trackEvent("agendar_siguiente_paso")}>

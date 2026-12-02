@@ -45,6 +45,8 @@ export type Cita = {
   zoom_url: string | null;
   /** Quién la da (hgg_agenda_anfitriones). Sin la migración del equipo, no viene. */
   anfitrion?: string;
+  /** Quien la acompaña (Sol en las citas de Sol + Holman). */
+  acompanante?: string | null;
   /** El embajador que la trajo (cuenta), si llegó con su enlace. */
   referrer?: string | null;
   created_at: string;
@@ -69,6 +71,10 @@ export type Anfitrion = {
   activo: boolean;
   /** La zona en la que escribe su horario (Zack: Buenos Aires); null = la de la agenda. */
   zona?: string | null;
+  /** Con qué correo entra a ECOS (abre su «Mi agenda»); null = el mismo de los avisos. */
+  correo_panel?: string | null;
+  /** «Sus citas siempre son con él» (Sol → holman): su enlace cruza los dos horarios y usa el Zoom del otro. */
+  junto_a?: string | null;
 };
 
 /** Zonas para el horario de cada anfitrión (donde vive el equipo). */
@@ -167,7 +173,7 @@ async function llamar<T>(accion: string, datos: Record<string, unknown> = {}): P
 export type Horarios = {
   tipo: { id: TipoId; nombre: string; duracion: number; activo: boolean };
   /** Si se pidió con «?con=», el anfitrión que respondió (null si no existe o está apagado). */
-  con?: { id: string; nombre: string } | null;
+  con?: { id: string; nombre: string; /** Cita conjunta: con quién más es (Sol → «Holman»). */ junto?: string } | null;
   zonaHolman: string;
   horas: string[];
 };
@@ -408,6 +414,9 @@ export type MiAnfitrion = {
   activo: boolean;
   zona: string;
   tipos_cfg: Record<TipoId, TipoCfg>;
+  /** Si sus citas son siempre junto a otro (Sol con Holman). */
+  junto_a?: string | null;
+  junto_a_nombre?: string | null;
 };
 
 /** Vista previa sin Supabase: la ficha y las citas del anfitrión. */
