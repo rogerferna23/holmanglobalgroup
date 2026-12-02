@@ -107,7 +107,7 @@ function correoConfirmacion(c: Clase, primer: string, tz: string, acceso: string
     <ul style="margin:0 0 14px;padding-left:20px;">
       <li>La <strong>masterclass de cada mes</strong>, en vivo.</li>
       <li>Una <strong>clase en vivo de regalo</strong> cada mes con uno de los profesores.</li>
-      <li>El <strong>grupo de WhatsApp</strong> de la comunidad, con el podcast de cada semana.</li>
+      <li>El <strong>grupo de WhatsApp</strong> de la comunidad, con información de valor cada semana para crecer.</li>
     </ul>
     <p style="margin:0 0 14px;padding:14px 16px;background:${ACENTO.suave};border-radius:8px;">Además tienes <strong>7 días VIP gratis guardados</strong>: todas las clases de la semana, las grabaciones, los cursos y la comunidad completa. Los empiezas desde tu panel cuando quieras: registras tu tarjeta, hoy no pagas nada y el primer cobro llega al terminar los 7 días. Si cancelas antes, no se te cobra.</p>`
     : `<p style="margin:24px 0 10px;">Esta masterclass también aparece en tu panel de ECOS.</p>`;

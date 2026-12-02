@@ -144,7 +144,7 @@ export function PlanGratis({ vista }: { vista: "inicio" | "clases" }) {
       <div>
         <p className="club-eyebrow">Tu grupo</p>
         <h2>El grupo de WhatsApp de la comunidad</h2>
-        <p>Cada semana compartimos ahí el podcast e ideas para crecer, y te avisamos de tus clases de regalo.</p>
+        <p>Información de valor cada semana para crecer en lo personal y en tu negocio, y los avisos de tus clases de regalo.</p>
       </div>
       <div className="club-reto-action">
         <a className="club-btn small" href={grupo} target="_blank" rel="noopener noreferrer">Entrar al grupo</a>

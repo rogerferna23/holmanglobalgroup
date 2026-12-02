@@ -134,7 +134,7 @@ export default function Masterclass() {
                 <ul>
                   <li>La masterclass de cada mes, en vivo</li>
                   <li>Una clase en vivo de regalo cada mes</li>
-                  <li>El grupo de WhatsApp con el podcast semanal</li>
+                  <li>El grupo de WhatsApp con información de valor cada semana</li>
                 </ul>
               </div>
               <div className="mc-plan vip">
