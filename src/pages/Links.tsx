@@ -68,12 +68,25 @@ const PODCAST: Puerta = {
   icono: <PodcastIcon width={24} height={24} />,
 };
 
+// Masterclass del mes: va primero hasta que termina (vie 4 dic 2026, 8 p. m. Miami + 3 h)
+// y después se quita sola. Para la próxima, cambiar el texto y la fecha.
+const MASTERCLASS: Puerta = {
+  id: "masterclass",
+  titulo: "Masterclass: Música que sana",
+  sello: "Gratis · en vivo",
+  texto: "Viernes 4 de diciembre, 8 p. m. (Miami). Usa la música para calmar la ansiedad, soltar el estrés y levantar el ánimo.",
+  nota: "Reserva tu lugar",
+  href: `/masterclass?${UTM}`,
+  icono: <img src="/logo-h.png" alt="" width={44} height={44} />,
+};
+const MASTERCLASS_HASTA = Date.parse("2026-12-05T04:00:00Z");
+
 function externo(href: string) {
   return /^https?:\/\//.test(href);
 }
 
 export default function Links() {
-  const puertas = [CLARIDAD, ECOS, CANAL, PODCAST];
+  const puertas = [...(Date.now() < MASTERCLASS_HASTA ? [MASTERCLASS] : []), CLARIDAD, ECOS, CANAL, PODCAST];
 
   useEffect(() => {
     document.title = "Holman Orjuela · Holman Global Group";
