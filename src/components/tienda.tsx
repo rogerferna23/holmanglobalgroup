@@ -2049,7 +2049,7 @@ export function Tienda() {
                 Ventas, marketing y oratoria en vivo, cada semana, practicando sobre tu propio negocio.
               </p>
               <ul className="tienda-item-features">
-                <li><CheckIcon />{ECOS.pruebaDias} días gratis, sin tarjeta</li>
+                <li><CheckIcon />Plan Básico gratis · VIP con {ECOS.pruebaDias} días de prueba</li>
                 <li><CheckIcon />Comunidad y biblioteca de clases</li>
               </ul>
               <div className="tienda-item-bottom">

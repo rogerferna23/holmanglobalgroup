@@ -36,6 +36,9 @@ function yaTuvoCuenta(): boolean {
  * este navegador ya hubo cuenta, y ofrece «Entrar sin contraseña» (la función
  * ecos-acceso manda un botón al correo; al volver con ?acceso= se canjea aquí).
  */
+/** Eligió el VIP al crear la cuenta (sobrevive a la confirmación por correo en el mismo navegador). */
+const QUIERE_VIP = "ecos_quiere_vip";
+
 export default function EcosEntrar() {
   const { session, signIn, loading: authLoading } = useAuth();
   const { signUp } = useClub();
@@ -61,6 +64,9 @@ export default function EcosEntrar() {
   const [error, setError] = useState<string | null>(null);
   const [confirmSent, setConfirmSent] = useState(false);
   const [cuentaLista, setCuentaLista] = useState(false);
+  // Dic 2026: al crear la cuenta se elige plan. Básico = gratis y sin tarjeta.
+  // VIP = 7 días gratis CON tarjeta: al terminar el registro va a /ecos/activar.
+  const [planElegido, setPlanElegido] = useState<"basico" | "vip">(() => (params.get("plan") === "vip" ? "vip" : "basico"));
 
   // Invitación para quien va a dar clase: crea su cuenta y para ahí. No le
   // corresponde pagar. El enlace no da acceso por sí solo —eso lo decide Holman
@@ -99,8 +105,12 @@ export default function EcosEntrar() {
     }
     // Vino de «Olvidé mi contraseña»: ya entró, ahora pone la nueva.
     if (params.get("luego") === "clave") { navigate(`${CLUB.clave}?nueva=1`, { replace: true }); return; }
-    // Con o sin membresía, al panel: si no la tiene, el panel solo le muestra
-    // cómo activarla.
+    // Eligió el VIP al crear su cuenta: directo a registrar su tarjeta (7 días gratis).
+    let quiereVip = false;
+    try { quiereVip = sessionStorage.getItem(QUIERE_VIP) === "1"; sessionStorage.removeItem(QUIERE_VIP); } catch { /* sin almacenamiento */ }
+    if (quiereVip) { navigate(CLUB.activar, { replace: true }); return; }
+    // Con o sin membresía, al panel: en el Básico ve sus clases de regalo y el
+    // botón para empezar el VIP.
     const from = (location.state as { from?: string } | null)?.from;
     navigate(from && from.startsWith(CLUB.panel) ? from : CLUB.panel, { replace: true });
   }
@@ -122,6 +132,7 @@ export default function EcosEntrar() {
       if (name.trim().length < 2) { setError("Dinos tu nombre, así te llamamos por él en la sala."); setBusy(false); return; }
       if (whatsapp.replace(/\D/g, "").length < 8) { setError("Tu WhatsApp con código de país: ahí te llegan los recordatorios de clase."); setBusy(false); return; }
       if (!acepto) { setError("Para crear tu cuenta, acepta los términos de ECOS."); setBusy(false); return; }
+      try { sessionStorage.setItem(QUIERE_VIP, !comoProfesor && planElegido === "vip" ? "1" : ""); } catch { /* sin almacenamiento */ }
       const r = await signUp({
         name: name.trim(), email: email.trim(), password,
         whatsapp: whatsapp.trim(), city: city.trim() || null, country: country.trim() || null,
@@ -187,7 +198,7 @@ export default function EcosEntrar() {
               {comoProfesor && mode === "crear"
                 ? "Das una de las materias, así que no pagas nada. Crea tu cuenta y avísale a Holman para que te abra el acceso."
                 : mode === "crear"
-                ? "Crear tu cuenta es gratis y aquí no se pide tarjeta. Cuéntanos quién eres: así te llamamos por tu nombre en la sala y la comunidad sabe a qué te dedicas."
+                ? "Crear tu cuenta es gratis. Elige tu plan y cuéntanos quién eres: así te llamamos por tu nombre en la sala y la comunidad sabe a qué te dedicas."
                 : mode === "enlace"
                 ? "Escribe el correo con el que te registraste y te mandamos un botón para entrar de un toque."
                 : "Tu panel te espera con las clases de la semana."}
@@ -201,6 +212,20 @@ export default function EcosEntrar() {
             )}
 
             <form onSubmit={onSubmit} className="club-form">
+              {mode === "crear" && !comoProfesor && (
+                <div className="club-plans" role="radiogroup" aria-label="Tu plan">
+                  <button type="button" role="radio" aria-checked={planElegido === "basico"} className={`club-plan${planElegido === "basico" ? " active" : ""}`} onClick={() => setPlanElegido("basico")}>
+                    <span className="club-plan-name">Básico</span>
+                    <span className="club-plan-price">Gratis</span>
+                    <span className="club-plan-note">Sin tarjeta · la masterclass de cada mes, una clase de regalo y el grupo de WhatsApp</span>
+                  </button>
+                  <button type="button" role="radio" aria-checked={planElegido === "vip"} className={`club-plan${planElegido === "vip" ? " active" : ""}`} onClick={() => setPlanElegido("vip")}>
+                    <span className="club-plan-name">VIP</span>
+                    <span className="club-plan-price">{ECOS.pruebaDias} días gratis</span>
+                    <span className="club-plan-note">Todo el club · registras tu tarjeta y luego ${ECOS.priceUsd} al mes; cancelas cuando quieras</span>
+                  </button>
+                </div>
+              )}
               {mode === "crear" && (
                 <div className="club-form-grid">
                   <label className="club-field"><span>Tu nombre</span><input type="text" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Como quieres que te llamemos" required disabled={busy} /></label>
@@ -234,7 +259,7 @@ export default function EcosEntrar() {
               {error && <p className="club-error">{error}</p>}
 
               <button type="submit" className="club-btn" disabled={busy}>
-                {busy ? "Un momento…" : mode === "entrar" ? "Entrar" : mode === "enlace" ? "Envíame el botón para entrar" : "Crear mi cuenta"}
+                {busy ? "Un momento…" : mode === "entrar" ? "Entrar" : mode === "enlace" ? "Envíame el botón para entrar" : !comoProfesor && planElegido === "vip" ? "Crear mi cuenta y seguir" : "Crear mi cuenta"}
               </button>
               {mode === "entrar" && (
                 <button type="button" className="club-btn ghost" onClick={() => { setError(null); setMode("enlace"); }} disabled={busy}>
@@ -246,11 +271,11 @@ export default function EcosEntrar() {
                   Prefiero usar mi contraseña
                 </button>
               )}
-              {mode === "crear" && !comoProfesor && founder && (
-                <p className="club-form-nota">Usas todo el club {ECOS.pruebaDias} días gratis, sin tarjeta, y entras con precio de fundador.</p>
+              {mode === "crear" && !comoProfesor && planElegido === "basico" && (
+                <p className="club-form-nota">Entras gratis y sin tarjeta. Cuando quieras, empiezas el VIP desde tu panel.</p>
               )}
-              {mode === "crear" && !comoProfesor && !founder && (
-                <p className="club-form-nota">Usas todo el club {ECOS.pruebaDias} días gratis, sin tarjeta.</p>
+              {mode === "crear" && !comoProfesor && planElegido === "vip" && (
+                <p className="club-form-nota">Al crear tu cuenta registras tu tarjeta: hoy no pagas nada y el primer cobro es en {ECOS.pruebaDias} días{founder ? ", con precio de fundador" : ""}. Si cancelas antes, no se te cobra.</p>
               )}
             </form>
 

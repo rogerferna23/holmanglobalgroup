@@ -86,7 +86,10 @@ Deno.serve(async (req: Request) => {
 
     const [{ data: ajustes }, { data: proxima }, { data: cupo }] = await Promise.all([
       db.from("ecos_settings").select("key, value").in("key", ["whatsapp_group_url", "trial_end"]),
-      db.from("ecos_sessions").select("title, starts_at, teacher").eq("published", true)
+      // El Básico (dic 2026) solo entra a las clases abiertas: se le muestra la próxima de esas.
+      (m.prueba_guardada
+        ? db.from("ecos_sessions").select("title, starts_at, teacher").eq("published", true).eq("open_to_guests", true)
+        : db.from("ecos_sessions").select("title, starts_at, teacher").eq("published", true))
         .gt("starts_at", new Date().toISOString()).order("starts_at").limit(1).maybeSingle(),
       db.rpc("ecos_founder_spots"),
     ]);
@@ -98,6 +101,8 @@ Deno.serve(async (req: Request) => {
     const esMes = m.founder && finPrueba === finFundadores;
     const finTexto = new Date(finPrueba).toLocaleDateString("es", { day: "numeric", month: "long", timeZone: "America/New_York" });
     const activo = m.status === "activo" || m.teacher || m.cortesia;
+    // Plan Básico (dic 2026): sin tarjeta; el VIP lo empieza con 7 días gratis CON tarjeta.
+    const basico = !activo && !enPrueba && m.status === "pendiente" && !!m.prueba_guardada;
     const whatsapp = ajuste("whatsapp_group_url");
 
     // ---- 1. Bienvenida -----------------------------------------------------
@@ -105,6 +110,8 @@ Deno.serve(async (req: Request) => {
       ? `<p>Tu membresía está activa. Cancelas cuando quieras desde <strong>Mi cuenta</strong>, sin llamar a nadie.</p>`
       : enPrueba
       ? `<p><strong>Tu ${esMes ? "mes gratis" : "prueba gratis"} ya empezó.</strong> Usas todo el club, sin tarjeta, hasta el ${finTexto}. Si decides quedarte, activas tu membresía desde tu panel antes de esa fecha y sigues sin cortes.</p>`
+      : basico
+      ? `<p><strong>Entraste gratis al plan Básico</strong>, sin tarjeta: la masterclass de cada mes, una clase en vivo de regalo y el grupo de WhatsApp de la comunidad. Cuando quieras todo el club, empiezas el VIP desde tu panel con 7 días gratis: registras tu tarjeta y el primer cobro llega al terminar. Si cancelas antes, no se te cobra.</p>`
       : `<p>Activa tu membresía desde tu panel y entras hoy mismo.</p>`;
 
     const pasos = [
@@ -143,7 +150,7 @@ Deno.serve(async (req: Request) => {
       }
       const fila = (k: string, v: unknown) =>
         v ? `<tr><td style="padding:6px 12px 6px 0;color:#777777;vertical-align:top;">${k}</td><td style="padding:6px 0;">${esc(v)}</td></tr>` : "";
-      const situacion = activo ? "Membresía activa" : enPrueba ? `${esMes ? "Mes gratis" : "Prueba gratis"} hasta el ${finTexto} (sin tarjeta)` : "Sin prueba: tiene que activar";
+      const situacion = activo ? "Membresía activa" : enPrueba ? `${esMes ? "Mes gratis" : "Prueba gratis"} hasta el ${finTexto} (sin tarjeta)` : basico ? "Plan Básico (gratis; VIP de 7 días guardado)" : "Sin prueba: tiene que activar";
       const html = marco(`
         <h1 style="margin:0 0 16px;font-size:22px;color:#111111;font-weight:normal;">Nuevo registro en ECOS</h1>
         <table style="border-collapse:collapse;font-size:14px;">

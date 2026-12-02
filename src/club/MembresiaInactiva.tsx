@@ -53,9 +53,10 @@ export function MembresiaInactiva({ member, volver }: { member: EcosMember | nul
     : null;
   const gratisTexto = gratisHasta ? fmtDate(new Date(gratisHasta).toISOString()) : "";
   const queGratis = prueba ? nombrePrueba(member) : conCupo ? "mes gratis" : `prueba de ${ECOS.pruebaDias} días`;
-  // Básico desde la masterclass (dic 2026): sus 7 días VIP van CON tarjeta. Pasa
-  // directo a los planes; el pago no cobra hasta el fin de los 7 días.
-  const vipConTarjeta = !!member?.prueba_guardada && pruebaPendiente;
+  // Desde el 2 dic 2026 nadie recibe prueba sin tarjeta: quien no la ha usado
+  // (Básico) va directo a los planes y ecos-checkout no cobra hasta el fin de
+  // sus días de prueba.
+  const vipConTarjeta = pruebaPendiente;
   const [verPlanes, setVerPlanes] = useState(false);
 
   async function entrarGratis() {

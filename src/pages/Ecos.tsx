@@ -168,7 +168,7 @@ const FAQ = [
   ["¿Cuánto tiempo me toma y si no puedo ir a una clase?", "Los encuentros son semanales, en vivo, de hora y media aproximadamente. Si una semana no puedes, la clase queda grabada en tu panel el mismo día. Eso sí: lo que más te hace avanzar es la práctica, y esa se aprovecha en vivo."],
   ["¿Qué es eso del modo RPG?", "Cada habilidad tiene un nivel. Cada clase, práctica o reto que haces te da experiencia y sube tu nivel. Hay racha semanal e insignias. Es la forma de ver que estás mejorando aunque los temas cambien cada mes."],
   ["¿Es coaching individual?", "No. ECOS es grupal: formación y práctica. Si en algún momento quieres un proceso individual, eso es el Programa Sentido, y como miembro tendrás prioridad."],
-  ["¿Tengo que poner tarjeta para entrar?", `No. Creas tu cuenta y usas todo el club ${ECOS.pruebaDias} días gratis, sin tarjeta: te alcanza para vivir las clases y las prácticas. Si decides quedarte, activas tu membresía desde tu panel: ahí registras la tarjeta y el primer cobro es cuando termina tu prueba.`],
+  ["¿Tengo que poner tarjeta para entrar?", `No. Creas tu cuenta y entras gratis al plan Básico: la masterclass de cada mes, una clase en vivo de regalo y el grupo de WhatsApp. Si quieres todo el club, empiezas el VIP con ${ECOS.pruebaDias} días gratis: registras tu tarjeta, hoy no pagas nada y el primer cobro es cuando terminan. Si cancelas antes, no se te cobra.`],
   ["¿Puedo cancelar cuando quiera?", "Sí, desde tu cuenta, sin llamar a nadie. Tu acceso sigue hasta el final del período pagado."],
   ["¿Cómo funciona la comisión?", `Mientras seas miembro activo tienes tu enlace de embajador: si alguien entra por ahí y compra cualquier producto —el club incluido—, te corresponde el ${ECOS.comisionReferidoPct}% de esa compra, de por vida mientras sigas activo.`],
 ];
@@ -212,9 +212,9 @@ export default function Ecos() {
   const spots = useFounderSpots();
   // Solo se anuncia mientras de verdad queden lugares.
   const quedan = founder && spots && spots.left > 0 ? spots.left : null;
-  // Todos entran con sus días gratis (ECOS.pruebaDias) (los fundadores también, desde oct 2026).
-  // Mientras quede lugar de fundador, además su precio queda congelado.
-  const probar = `Probar ${ECOS.pruebaDias} días gratis`;
+  // Dic 2026: todos entran gratis al plan Básico; el VIP se prueba ECOS.pruebaDias
+  // días con tarjeta (primer cobro al terminar). Lo eligen al crear su cuenta.
+  const probar = "Entrar gratis al club";
   const cap = spots?.cap ?? ECOS.founderCap;
   const tomados = quedan !== null ? cap - quedan : null;
 
@@ -381,18 +381,21 @@ export default function Ecos() {
                 <div className="ecos-price"><span>$</span>{ECOS.priceUsd}<small>/ mes</small></div>
                 {founder ? (
                   <p className="ecos-price-note">
-                    <strong>{ECOS.pruebaDias} días gratis</strong>, sin tarjeta. Precio de fundador para los primeros {cap}
+                    <strong>{ECOS.pruebaDias} días gratis</strong>: registras tu tarjeta y el primer cobro llega al terminar. Precio de fundador para los primeros {cap}
                     {quedan !== null ? ` (quedan ${quedan})` : ""}: si te quedas, tus ${ECOS.priceUsd} quedan congelados mientras sigas activo.
                   </p>
                 ) : (
                   <p className="ecos-price-note">
-                    <strong>{ECOS.pruebaDias} días gratis</strong>, sin tarjeta. Si te quedas, tus ${ECOS.priceUsd} se mantienen mientras sigas activo. Sin permanencia: cancelas cuando quieras.
+                    <strong>{ECOS.pruebaDias} días gratis</strong>: registras tu tarjeta, hoy no pagas nada y el primer cobro llega al terminar. Si te quedas, tus ${ECOS.priceUsd} se mantienen mientras sigas activo. Sin permanencia: cancelas cuando quieras.
                   </p>
                 )}
                 <p className="ecos-price-anual">O <strong>${ECOS.priceAnualUsd} al año</strong> — dos meses gratis.</p>
-                <Link to={CLUB.entrar} className="btn btn-primary ecos-price-cta">
+                <Link to={`${CLUB.entrar}?plan=vip`} className="btn btn-primary ecos-price-cta">
                   {`Empezar mis ${ECOS.pruebaDias} días gratis`} <ArrowRightIcon className="arrow" />
                 </Link>
+                <p className="ecos-price-anual">
+                  ¿Prefieres empezar sin tarjeta? <Link to={`${CLUB.entrar}?plan=basico`}>Entra gratis al plan Básico</Link>: la masterclass de cada mes y una clase de regalo.
+                </p>
                 <p className="ecos-price-foot">Pago seguro con Stripe · Clases por Zoom</p>
               </Reveal>
 
@@ -417,7 +420,7 @@ export default function Ecos() {
             <div className="eyebrow-row"><span className="num">05</span><span className="bar" /><span className="eyebrow">Miembros fundadores</span></div>
             <h2 className="display">Precio de fundador para los primeros {cap}.</h2>
             <p>
-              Creas tu cuenta, sin tarjeta, y usas todo el club {ECOS.pruebaDias} días: clases, grabaciones y comunidad.
+              Creas tu cuenta gratis y pruebas todo el club {ECOS.pruebaDias} días: clases, grabaciones y comunidad.
               Si te quedas, tus ${ECOS.priceUsd} al mes quedan congelados mientras sigas activo, aunque el precio suba.
               Si no, no pasa nada: no se te cobra.
             </p>

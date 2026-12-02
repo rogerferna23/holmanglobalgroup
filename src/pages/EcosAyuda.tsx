@@ -86,10 +86,11 @@ export default function EcosAyuda() {
 
       <h2>6. Mi prueba gratis y activar la membresía</h2>
       <p>
-        Al crear tu cuenta usas todo el club {ECOS.pruebaDias} días gratis, sin tarjeta.
-        En la parte de arriba de tu panel ves cuántos días te quedan. Para seguir sin
-        cortes, toca <Link to={CLUB.activar}>Activar</Link> antes de que termine: el
-        primer cobro (${ECOS.priceUsd} al mes) es el día en que termina tu prueba.
+        Al crear tu cuenta entras gratis al plan Básico, sin tarjeta: la masterclass de
+        cada mes, una clase en vivo de regalo y el grupo de WhatsApp. Para tener todo el
+        club, toca <Link to={CLUB.activar}>Empezar mis {ECOS.pruebaDias} días VIP</Link>:
+        registras tu tarjeta, hoy no pagas nada y el primer cobro (${ECOS.priceUsd} al mes)
+        es el día en que terminan tus {ECOS.pruebaDias} días. Si cancelas antes, no se te cobra.
       </p>
 
       <h2>7. Recomendar el club y ganar comisión</h2>
