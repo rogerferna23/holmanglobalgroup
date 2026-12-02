@@ -44,7 +44,7 @@ export default function Proceso() {
 
       <PasoHabilidades programa={programa} />
 
-      <Compromisos compromisos={compromisos} marcar={proceso.marcar} />
+      <Compromisos compromisos={compromisos} marcar={proceso.marcar} cambiarFecha={proceso.cambiarFecha} />
 
       {!esCaminoDePasos(programa) && <Camino programa={programa} />}
 
@@ -224,8 +224,13 @@ function Camino({ programa }: { programa: Programa }) {
   );
 }
 
-function Compromisos({ compromisos, marcar }: { compromisos: Compromiso[]; marcar: (id: string, hecho: boolean) => Promise<string | null> }) {
+function Compromisos({ compromisos, marcar, cambiarFecha }: {
+  compromisos: Compromiso[];
+  marcar: (id: string, hecho: boolean) => Promise<string | null>;
+  cambiarFecha: (id: string, fecha: string | null) => Promise<string | null>;
+}) {
   const [verHechos, setVerHechos] = useState(false);
+  const [editando, setEditando] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const pendientes = compromisos.filter((c) => !c.hecho);
   const hechos = compromisos.filter((c) => c.hecho);
@@ -236,7 +241,22 @@ function Compromisos({ compromisos, marcar }: { compromisos: Compromiso[]; marca
         <input type="checkbox" checked={c.hecho} onChange={async (e) => setError(await marcar(c.id, e.target.checked))} />
         <span className="proc-comp-texto">{c.texto}</span>
       </label>
-      {c.fecha_limite && !c.hecho && <span className="proc-comp-fecha">Para el {fechaCorta(c.fecha_limite)}</span>}
+      {!c.hecho && (editando === c.id ? (
+        <input
+          type="date"
+          className="proc-comp-fecha-input"
+          autoFocus
+          defaultValue={c.fecha_limite ?? ""}
+          aria-label="Nueva fecha"
+          onChange={async (e) => { setEditando(null); setError(await cambiarFecha(c.id, e.target.value || null)); }}
+          onBlur={() => setEditando(null)}
+          onKeyDown={(e) => { if (e.key === "Escape") setEditando(null); }}
+        />
+      ) : (
+        <button type="button" className="proc-comp-fecha" title="Cambiar la fecha" onClick={() => setEditando(c.id)}>
+          {c.fecha_limite ? `Para el ${fechaCorta(c.fecha_limite)}` : "Ponerle fecha"} <span aria-hidden>✎</span>
+        </button>
+      ))}
     </li>
   );
 
@@ -244,7 +264,7 @@ function Compromisos({ compromisos, marcar }: { compromisos: Compromiso[]; marca
     <section className="proc-bloque">
       <PasoHead n={4} titulo="Tus compromisos" extra={compromisos.length > 0 && <span className="club-muted">{hechos.length} de {compromisos.length} cumplidos</span>} />
       {compromisos.length === 0 ? (
-        <p className="club-muted">Cada sesión deja compromisos concretos: lo que haces esta semana para acercarte a tu meta. Cuando cumplas uno, márcalo aquí.</p>
+        <p className="club-muted">Cada sesión deja compromisos concretos: lo que haces esta semana para acercarte a tu meta. Cuando cumplas uno, márcalo aquí; si necesitas otra fecha, tócala y cámbiala.</p>
       ) : (
         <>
           {pendientes.length > 0 ? <ul className="proc-comps">{pendientes.map(fila)}</ul> : <p className="club-muted">Cumpliste todos tus compromisos. 👏</p>}

@@ -113,7 +113,7 @@ Desde sep 2026 el sitio tiene dos zonas privadas **separadas a propósito** (doc
 
 ## Mi proceso (clientes de HGG)
 
-Desde oct 2026, cada cliente con programa ve su avance dentro del club en `CLUB.proceso` → `/ecos/panel/proceso`: meta a 90 días, camino por etapas, compromisos (los marca él), sesiones con acta en PDF y Rueda de la Vida inicio vs. ahora. Holman lo maneja en `ADMIN.clientes` → `/torre/clientes`. Código: `src/lib/proceso.ts`, `src/club/pages/Proceso.tsx`, `src/components/admin/clientes-view.tsx`. Datos: `hgg_programas`, `hgg_programa_sesiones`, `hgg_compromisos`, `hgg_mediciones` y bucket privado `procesos` (migración `20261021_hgg_procesos.sql`).
+Desde oct 2026, cada cliente con programa ve su avance dentro del club en `CLUB.proceso` → `/ecos/panel/proceso`: meta a 90 días, camino por etapas, compromisos (los marca él y les cambia la fecha: `hgg_fecha_compromiso`, migración `20261201_hgg_compromiso_fecha.sql`), sesiones con acta en PDF y Rueda de la Vida inicio vs. ahora. Holman lo maneja en `ADMIN.clientes` → `/torre/clientes`. Código: `src/lib/proceso.ts`, `src/club/pages/Proceso.tsx`, `src/components/admin/clientes-view.tsx`. Datos: `hgg_programas`, `hgg_programa_sesiones`, `hgg_compromisos`, `hgg_mediciones` y bucket privado `procesos` (migración `20261021_hgg_procesos.sql`).
 
 - **El programa da el club** con la cortesía de ECOS marcada `cortesia_programa`: acceso, descuento y comisión sin tocar ninguna otra regla. La pone y la quita `hgg_programa_sincronizar()` (trigger + cron cada hora): vigente si está activo, pausado hace < 14 días o terminado hace < 30. Una cortesía dada a mano nunca se toca.
 - El programa se asocia a la cuenta por correo (al crearlo, al registrarse o al abrir «Mi proceso»).

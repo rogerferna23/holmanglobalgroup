@@ -184,7 +184,16 @@ export function useMiProceso() {
     return null;
   }, [mock, cargar]);
 
-  return { ...data, loading, marcar, recargar: cargar, preview: !!mock };
+  /** El cliente cambia la fecha de un compromiso (null = sin fecha). */
+  const cambiarFecha = useCallback(async (id: string, fecha: string | null) => {
+    setData((d) => ({ ...d, compromisos: d.compromisos.map((c) => (c.id === id ? { ...c, fecha_limite: fecha } : c)) }));
+    if (mock) return null;
+    const { error } = await getSupabase().rpc("hgg_fecha_compromiso", { p_id: id, p_fecha: fecha });
+    if (error) { await cargar(); return error.message; }
+    return null;
+  }, [mock, cargar]);
+
+  return { ...data, loading, marcar, cambiarFecha, recargar: cargar, preview: !!mock };
 }
 
 /**
