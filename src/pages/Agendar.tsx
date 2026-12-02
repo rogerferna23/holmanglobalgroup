@@ -41,6 +41,8 @@ export default function Agendar({ tipo = "claridad" }: { tipo?: TipoId }) {
   const ref = params.get("ref");
   // El enlace de ventas de un anfitrión (/agendar?con=zack): solo sus horas.
   const con = (params.get("con") ?? "").trim().toLowerCase() || undefined;
+  // La agenda individual de quien suele ir junto a otro (Sol sola, con su Meet).
+  const individual = !!con && params.get("individual") === "1";
   const textos = TEXTOS[tipo];
   // Agenda directa: quien llega por un embajador, un fundador o el enlace de
   // alguien del equipo agenda y listo (sin el paso del video). Quien llega por
@@ -68,11 +70,11 @@ export default function Agendar({ tipo = "claridad" }: { tipo?: TipoId }) {
 
   const cargar = () => {
     setCargaError(null);
-    pedirHorarios(tipo, con)
+    pedirHorarios(tipo, con, individual)
       .then((d) => setDatos(d))
       .catch((e: Error) => setCargaError(e.message));
   };
-  useEffect(cargar, [tipo, con]);
+  useEffect(cargar, [tipo, con, individual]);
 
   // Las horas libres agrupadas por día, en la zona de la persona.
   const dias = useMemo(() => {
@@ -91,6 +93,7 @@ export default function Agendar({ tipo = "claridad" }: { tipo?: TipoId }) {
 
   const horasDelDia = dias.find(([k]) => k === dia)?.[1] ?? [];
   const minutos = datos?.tipo.duracion ?? (tipo === "sesion" ? 60 : 45);
+  const salaNombre = datos?.con?.sala ?? "Zoom";
 
   if (reserva) {
     return <Confirmacion reserva={reserva} zona={zona} tipo={tipo} directa={directa} />;
@@ -106,7 +109,7 @@ export default function Agendar({ tipo = "claridad" }: { tipo?: TipoId }) {
       </header>
 
       <section className="sr-hero ag-hero agd-hero">
-        <p className="sr-eyebrow">{textos.eyebrow(minutos)}</p>
+        <p className="sr-eyebrow">{textos.eyebrow(minutos).replace("Zoom", salaNombre)}</p>
         <h1>{textos.titulo}</h1>
         <p className="sr-lede">{textos.lede}</p>
 
@@ -174,6 +177,7 @@ export default function Agendar({ tipo = "claridad" }: { tipo?: TipoId }) {
               {hora && (
                 <Formulario
                   con={datos.con?.id}
+                  individual={!!datos.con?.individual}
                   tipo={tipo}
                   hora={hora}
                   zona={zona}
@@ -196,9 +200,9 @@ export default function Agendar({ tipo = "claridad" }: { tipo?: TipoId }) {
 }
 
 function Formulario({
-  tipo, hora, zona, minutos, alReservar, alOcuparse, con, directa = false,
+  tipo, hora, zona, minutos, alReservar, alOcuparse, con, directa = false, individual = false,
 }: {
-  tipo: TipoId; hora: string; zona: string; minutos: number; con?: string; directa?: boolean;
+  tipo: TipoId; hora: string; zona: string; minutos: number; con?: string; directa?: boolean; individual?: boolean;
   alReservar: (r: Reserva) => void; alOcuparse: () => void;
 }) {
   const [nombre, setNombre] = useState("");
@@ -215,7 +219,7 @@ function Formulario({
     try {
       const { cita } = await reservarCita({
         tipo, inicio: hora, nombre, email, whatsapp, motivo, zona, ref: leerReferido(), campana: leerCampana(),
-        con,
+        con, ...(individual ? { individual: true } : {}),
       });
       trackEvent("agenda_reservada", { tipo });
       alReservar(cita);
@@ -256,7 +260,7 @@ function Formulario({
       <button type="submit" className="ag-btn agd-reservar" disabled={enviando}>
         {enviando ? "Reservando…" : "Reservar mi sesión"}
       </button>
-      <p className="agd-nota">Te llega la confirmación al correo con el enlace de Zoom y la invitación para tu calendario.</p>
+      <p className="agd-nota">Te llega la confirmación al correo con el enlace para entrar y la invitación para tu calendario.</p>
     </form>
   );
 }
@@ -285,11 +289,11 @@ function Confirmacion({ reserva, zona, tipo, directa }: { reserva: Reserva; zona
         <div className="agd-caja agd-listo">
           {reserva.zoom_url ? (
             <>
-              <p>Este es tu enlace de Zoom. Guárdalo o búscalo en tu correo el día de la sesión:</p>
+              <p>Este es tu enlace para entrar a la sesión. Guárdalo o búscalo en tu correo el día de la sesión:</p>
               <a className="agd-zoom" href={reserva.zoom_url} target="_blank" rel="noopener">{reserva.zoom_url}</a>
             </>
           ) : (
-            <p>El enlace de Zoom te llega por correo antes de la sesión.</p>
+            <p>El enlace para entrar te llega por correo antes de la sesión.</p>
           )}
           {tipo === "claridad" && !directa && (
             <>

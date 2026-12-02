@@ -525,7 +525,7 @@ function FichaAnfitrion({ anf, agenda, ajustes, zoom }: { anf: Anfitrion; agenda
     }
     if (f.activo && !f.tipos.length) { setMsg({ ok: false, t: "Marca al menos una sesión que atienda." }); return; }
     const fijo = f.zoom_fijo?.trim() || null;
-    if (fijo && !/^https:\/\/([a-z0-9-]+\.)?zoom\.us\//i.test(fijo)) { setMsg({ ok: false, t: "La sala fija debe ser un enlace de zoom.us." }); return; }
+    if (fijo && !/^https:\/\/(meet\.google\.com\/|meet\.zoho\.[a-z.]+\/|meeting\.zoho\.[a-z.]+\/|([a-z0-9-]+\.)?zoom\.us\/)/i.test(fijo)) { setMsg({ ok: false, t: "La sala fija debe ser un enlace de Zoho Meeting, Google Meet o Zoom." }); return; }
     setBusy(true); setMsg(null);
     const err = await agenda.guardarAnfitrion(anf.id, {
       nombre: f.nombre.trim(), correo: f.correo.trim(),
@@ -574,9 +574,15 @@ function FichaAnfitrion({ anf, agenda, ajustes, zoom }: { anf: Anfitrion; agenda
           </select>
           <small className="adm-card-sub">
             {f.junto_a
-              ? `Su enlace (/agendar?con=${anf.id}) ofrece solo las horas en que los dos están libres; la cita bloquea a ambos y les avisa a los dos. No aparece sola en /agendar.`
+              ? `Su enlace con ${agenda.anfitriones.find((x) => x.id === f.junto_a)?.nombre ?? "el otro"} (/agendar?con=${anf.id}) ofrece solo las horas en que los dos están libres. Su enlace individual (/agendar?con=${anf.id}&individual=1) ofrece solo sus horas, con su sala fija. No aparece sola en /agendar.`
               : "Su enlace ofrece solo sus horas y, en /agendar, entra en el turno del equipo."}
           </small>
+        </div>
+      )}
+      {!esHolman && f.junto_a && (
+        <div className="adm-field">
+          <label htmlFor={`anf-zf2-${anf.id}`}>Su sala para las citas individuales (Zoho Meeting, Google Meet o Zoom)</label>
+          <input id={`anf-zf2-${anf.id}`} value={f.zoom_fijo ?? ""} placeholder="https://meet.google.com/…" onChange={(e) => poner("zoom_fijo", e.target.value)} />
         </div>
       )}
       {!esHolman && !f.junto_a && (

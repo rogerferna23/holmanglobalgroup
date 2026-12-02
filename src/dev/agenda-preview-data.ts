@@ -64,7 +64,7 @@ export const SOL_MOCK = {
   yo: {
     id: "sol", nombre: "Sol", correo: "sol@ejemplo.com", tipos: ["claridad"] as Anfitrion["tipos"],
     horario: anfitriones[2].horario ?? {}, activo: true, zona: "America/Bogota", tipos_cfg: ajustes.tipos,
-    junto_a: "holman", junto_a_nombre: "Holman",
+    junto_a: "holman", junto_a_nombre: "Holman", sala: null,
   },
   citas: [cita("pedro", "Pedro Ruiz", 2, 9, { acompanante: "sol", motivo: null, ref_code: null })],
 };

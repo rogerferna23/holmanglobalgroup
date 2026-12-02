@@ -49,7 +49,7 @@ function Agenda({ yo }: { yo: MiAnfitrion }) {
         <h1>Mi agenda</h1>
         <p className="club-page-sub">
           {yo.junto_a
-            ? <>Tus Sesiones de Claridad con {yo.junto_a_nombre ?? "Holman"}. Quien entra por tu enlace ve solo las horas en que los dos están libres; la reunión va por el Zoom de {yo.junto_a_nombre ?? "Holman"} y a los dos les llega el aviso al correo.</>
+            ? <>Tus Sesiones de Claridad. Tienes dos enlaces: uno para las sesiones con {yo.junto_a_nombre ?? "Holman"} (solo las horas en que los dos están libres, por su Zoom) y otro para tus clientes personales (tus horas, por tu Meet). Cada reserva te llega al correo.</>
             : <>Tus Sesiones de Claridad. Cada reserva crea su Zoom en tu cuenta y te llega el aviso al correo.</>}
           {!yo.activo && <> <strong>Ahora mismo no recibes citas nuevas:</strong> Holman te activa desde la Torre.</>}
         </p>
@@ -61,6 +61,7 @@ function Agenda({ yo }: { yo: MiAnfitrion }) {
       </div>
 
       <MiEnlace yo={yo} />
+      {yo.junto_a && <MiSala yo={yo} guardar={agenda.guardarSala} />}
 
       <section className="proc-bloque">
         <div className="club-list-head">
@@ -90,14 +91,26 @@ function Agenda({ yo }: { yo: MiAnfitrion }) {
 }
 
 function MiEnlace({ yo }: { yo: MiAnfitrion }) {
-  const url = `${SITE.url}${AGENDAR}?con=${yo.id}`;
+  if (!yo.junto_a) return <UnEnlace etiqueta="Tu enlace de ventas" url={`${SITE.url}${AGENDAR}?con=${yo.id}`} texto="Quien entra por aquí agenda directo contigo." />;
+  const otro = yo.junto_a_nombre ?? "Holman";
+  return (
+    <>
+      <UnEnlace etiqueta={`Sesión con ${otro}`} url={`${SITE.url}${AGENDAR}?con=${yo.id}`}
+        texto={`Quien entra por aquí agenda contigo y con ${otro}, en las horas en que los dos están libres. Va por el Zoom de ${otro}.`} />
+      <UnEnlace etiqueta="Tus clientes personales" url={`${SITE.url}${AGENDAR}?con=${yo.id}&individual=1`}
+        texto={`Quien entra por aquí agenda solo contigo, en tus horas, por tu sala personal.${yo.sala ? "" : " Pega abajo el enlace de tu sala para que le llegue a la persona."}`} />
+    </>
+  );
+}
+
+function UnEnlace({ etiqueta, url, texto }: { etiqueta: string; url: string; texto: string }) {
   const [copiado, setCopiado] = useState(false);
   return (
     <section className="proc-meta mag-enlace">
-      <span className="proc-label">Tu enlace de ventas</span>
+      <span className="proc-label">{etiqueta}</span>
       <code>{url}</code>
       <p className="club-muted">
-        {yo.junto_a ? `Quien entra por aquí agenda directo contigo y con ${yo.junto_a_nombre ?? "Holman"}.` : "Quien entra por aquí agenda directo contigo."} Si te lo pasa un embajador, que le agregue su código al final:
+        {texto} Si te lo pasa un embajador, que le agregue su código al final:
         {" "}<code>&amp;ref=SU_CÓDIGO</code>, y la comisión queda a su nombre.
       </p>
       <button type="button" className="club-btn small" onClick={() => {
@@ -145,7 +158,8 @@ function CitaItem({ cita, zona, anotar }: {
             {cita.ref_code && (<><dt>La trajo</dt><dd>Código {cita.ref_code}</dd></>)}
             {cita.motivo && (<><dt>Quiere trabajar</dt><dd>{cita.motivo}</dd></>)}
           </dl>
-          {cita.zoom_url && <a className="club-btn small ghost" href={cita.zoom_url} target="_blank" rel="noopener">Abrir Zoom</a>}
+          {cita.zoom_url && <a className="club-btn small ghost" href={cita.zoom_url} target="_blank" rel="noopener">{/meet\.google\.com|zoho\./i.test(cita.zoom_url) ? "Abrir la sala" : "Abrir Zoom"}</a>}
+          {cita.acompanante && <p className="club-muted">Sesión con {cita.anfitrion === "holman" ? "Holman" : cita.anfitrion}.</p>}
           <div className="mag-campos">
             <label htmlFor={`mag-e-${cita.id}`}>¿Cómo fue?
               <select id={`mag-e-${cita.id}`} value={estado} onChange={(e) => setEstado(e.target.value as EstadoCita)}>
@@ -169,6 +183,39 @@ function CitaItem({ cita, zona, anotar }: {
         </form>
       )}
     </li>
+  );
+}
+
+function MiSala({ yo, guardar }: { yo: MiAnfitrion; guardar: (url: string) => Promise<string | null> }) {
+  const [url, setUrl] = useState(yo.sala ?? "");
+  const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function enviar(e: FormEvent) {
+    e.preventDefault();
+    const v = url.trim();
+    if (v && !/^https:\/\/(meet\.google\.com\/|meet\.zoho\.[a-z.]+\/|meeting\.zoho\.[a-z.]+\/|([a-z0-9-]+\.)?zoom\.us\/)/i.test(v)) {
+      setMsg({ ok: false, t: "Pega el enlace completo de tu sala (Zoho Meeting, Google Meet o Zoom)." });
+      return;
+    }
+    setBusy(true); setMsg(null);
+    const err = await guardar(v);
+    setBusy(false);
+    setMsg(err ? { ok: false, t: err } : { ok: true, t: v ? "Guardado. Tus clientes personales reciben este enlace." : "Quitado." });
+  }
+
+  return (
+    <form className="proc-bloque" onSubmit={enviar}>
+      <div className="club-list-head"><h3>Tu sala personal</h3></div>
+      <p className="club-muted">Para tus clientes personales. Pega el enlace fijo de tu sala personal (Zoho Meeting, Google Meet o Zoom): le llega a cada persona en la confirmación y en los recordatorios.</p>
+      <label htmlFor="mag-sala" className="mag-notas">Enlace
+        <input id="mag-sala" type="url" value={url} placeholder="https://meet.google.com/…" onChange={(e) => setUrl(e.target.value)} />
+      </label>
+      <div className="mag-acciones">
+        <button type="submit" className="club-btn small" disabled={busy}>{busy ? "Guardando…" : "Guardar enlace"}</button>
+        {msg && <span className={msg.ok ? "mag-ok" : "club-error"}>{msg.t}</span>}
+      </div>
+    </form>
   );
 }
 
@@ -198,7 +245,7 @@ function MiHorario({ yo, guardar }: { yo: MiAnfitrion; guardar: (h: Record<strin
       <div className="club-list-head"><h3>Mi horario</h3></div>
       <p className="club-muted">
         En hora de {nombreZona(yo.zona)}. Cada persona lo ve en la hora de su país. Cada Sesión de Claridad dura 45 minutos.
-        {yo.junto_a && <> Pon las horas en que puedes: tu enlace ofrece solo las que coinciden con las libres de {yo.junto_a_nombre ?? "Holman"}.</>}
+        {yo.junto_a && <> Pon las horas en que puedes: tu enlace con {yo.junto_a_nombre ?? "Holman"} ofrece solo las que coinciden con las suyas; tu enlace personal, todas.</>}
       </p>
       <div className="mag-semana">
         {DIAS_SEMANA.map((d) => (

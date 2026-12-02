@@ -173,7 +173,12 @@ async function llamar<T>(accion: string, datos: Record<string, unknown> = {}): P
 export type Horarios = {
   tipo: { id: TipoId; nombre: string; duracion: number; activo: boolean };
   /** Si se pidió con «?con=», el anfitrión que respondió (null si no existe o está apagado). */
-  con?: { id: string; nombre: string; /** Cita conjunta: con quién más es (Sol → «Holman»). */ junto?: string } | null;
+  con?: {
+    id: string; nombre: string;
+    /** Cita conjunta: con quién más es (Sol → «Holman»). */ junto?: string;
+    /** Su agenda individual (Sol sola, con su sala fija). */ individual?: boolean;
+    /** «Google Meet» o «Zoom» en la individual. */ sala?: string;
+  } | null;
   zonaHolman: string;
   horas: string[];
 };
@@ -182,7 +187,8 @@ export type Horarios = {
 export const crearSalaEcosMes = () =>
   llamar<{ ok: true; zoom_url: string; codigo: string; nombre: string }>("zoom_ecos_mes");
 
-export const pedirHorarios = (tipo: TipoId, con?: string) => llamar<Horarios>("horarios", con ? { tipo, con } : { tipo });
+export const pedirHorarios = (tipo: TipoId, con?: string, individual = false) =>
+  llamar<Horarios>("horarios", con ? { tipo, con, ...(individual ? { individual: true } : {}) } : { tipo });
 
 export type Reserva = { id: string; tipo: TipoId; inicio: string; fin: string; zoom_url: string | null; nombre: string };
 
@@ -191,6 +197,8 @@ export const reservarCita = (datos: {
   campana?: Campana | null;
   /** Reservar solo con este anfitrión (enlace /agendar?con=zack). */
   con?: string;
+  /** Con quien va siempre junto a otro, pero sola (/agendar?con=sol&individual=1). */
+  individual?: boolean;
 }) => llamar<{ ok: true; cita: Reserva }>("reservar", datos);
 
 export const cancelarConToken = (token: string) => llamar<{ ok: true; otraVez?: string; yaEstaba?: boolean }>("cancelar", { token });
@@ -417,6 +425,8 @@ export type MiAnfitrion = {
   /** Si sus citas son siempre junto a otro (Sol con Holman). */
   junto_a?: string | null;
   junto_a_nombre?: string | null;
+  /** Su sala fija (Google Meet o Zoom) para sus citas individuales. */
+  sala?: string | null;
 };
 
 /** Vista previa sin Supabase: la ficha y las citas del anfitrión. */
@@ -476,5 +486,12 @@ export function useMiAgenda() {
     return data ? null : "No pudimos guardar tu horario.";
   }, [mock]);
 
-  return { citas, loading, error, anotar, guardarHorario };
+  const guardarSala = useCallback(async (url: string): Promise<string | null> => {
+    if (mock) return null;
+    const { data, error: e } = await getSupabase().rpc("hgg_mi_sala_guardar", { p_url: url });
+    if (e) return e.message;
+    return data ? null : "No pudimos guardar tu enlace.";
+  }, [mock]);
+
+  return { citas, loading, error, anotar, guardarHorario, guardarSala };
 }

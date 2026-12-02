@@ -6,6 +6,8 @@
 //                   Si ese anfitrión va siempre junto a otro (`junto_a`, hoy Sol
 //                   con Holman), solo las horas en que LOS DOS están libres; la
 //                   cita es del otro (su Zoom) y ella va de `acompanante`.
+//                   individual = true (/agendar?con=sol&individual=1): solo las
+//                   horas de ella, con su sala fija (su Meet).
 //   · reservar      { tipo, inicio, nombre, email, whatsapp?, motivo?, zona?, ref?, campana?, con? } (público)
 //                   → aparta la hora, crea la reunión de Zoom y manda los correos
 //   · cancelar      { token }  (público, desde el correo)   o   { id } con JWT de admin (Torre)
@@ -172,14 +174,15 @@ const horarioDe = (x: Anfitrion, a: Ajustes) => x.horario ?? a.horario;
  * si al menos un anfitrión que atiende ese tipo la tiene libre.
  */
 async function huecos(
-  a: Ajustes, tipo: TipoId, opc: { ahora?: number; solo?: string; sinCita?: string } = {},
+  a: Ajustes, tipo: TipoId, opc: { ahora?: number; solo?: string; sinCita?: string; individual?: boolean } = {},
 ): Promise<Map<number, string[]>> {
   const ahora = opc.ahora ?? Date.now();
   const salida = new Map<number, string[]>();
   const cfg = a.tipos[tipo];
   if (!cfg?.activo) return salida;
   const todos = await anfitriones(a);
-  const par = pareja(todos, tipo, opc.solo);
+  // «individual»: quien va junto a otro, pero esta vez sola (Sol con su Meet).
+  const par = opc.individual ? undefined : pareja(todos, tipo, opc.solo);
   // Cita conjunta: los dos horarios; si no, quien pidieron o todos los que se
   // ofrecen solos (quien va siempre junto a otro no da citas por su cuenta).
   const equipo = par === null
@@ -258,9 +261,26 @@ function pareja(
   return da ? { da, acompana } : null;
 }
 
-async function libres(a: Ajustes, tipo: TipoId, solo?: string): Promise<number[]> {
-  return [...(await huecos(a, tipo, { solo })).keys()].sort((x, y) => x - y);
+async function libres(a: Ajustes, tipo: TipoId, solo?: string, individual = false): Promise<number[]> {
+  return [...(await huecos(a, tipo, { solo, individual })).keys()].sort((x, y) => x - y);
 }
+
+/**
+ * Las horas a las que se puede mover una cita que ya existe: conjunta, con
+ * los dos; individual de quien va junto a otro (Sol con su Meet), solo con
+ * ella; si no, el turno de todos, como siempre.
+ */
+async function anfitrionDeCita(a: Ajustes, c: Cita): Promise<{ solo?: string; individual?: boolean }> {
+  if (c.acompanante) return { solo: c.acompanante };
+  const anf = c.anfitrion && c.anfitrion !== "holman" ? await anfitrion(c.anfitrion, a) : null;
+  return anf?.junto_a ? { solo: anf.id, individual: true } : {};
+}
+
+/** «Google Meet» o «Zoom», según el enlace de la cita. */
+const sala = (url?: string | null) =>
+  url && /meet\.google\.com/i.test(url) ? "Google Meet"
+    : url && /\bzoho\./i.test(url) ? "Zoho Meeting"
+      : "Zoom";
 
 /** «?con=zack»: el enlace de ventas de un anfitrión muestra solo sus horas. */
 function conQuienPide(cuerpo: Record<string, unknown>): string | undefined {
@@ -410,16 +430,16 @@ function bloqueSesion(c: Cita, a: Ajustes, tz: string): string {
   const duracion = Math.round((Date.parse(c.fin) - Date.parse(c.inicio)) / MIN);
   const otra = tz !== a.zona ? `<br/><span style="color:#999999;font-size:13px;">${esc(cuando(c.inicio, a.zona))} en ${esc(lugar(a.zona))}</span>` : "";
   return `<p style="margin:0 0 20px;padding:16px 18px;background:#faf7ef;border-left:3px solid #e8b923;border-radius:6px;">
-      <strong>${esc(cfg?.nombre ?? "Sesión")}</strong> · ${duracion} minutos por Zoom<br/>
+      <strong>${esc(cfg?.nombre ?? "Sesión")}</strong> · ${duracion} minutos por ${sala(c.zoom_url)}<br/>
       <span style="color:#444444;">${esc(cuando(c.inicio, tz))} <span style="color:#777777;">(hora de ${esc(lugar(tz))})</span></span>${otra}
     </p>`;
 }
 
 const enlaceZoom = (c: Cita) =>
   c.zoom_url
-    ? `<p style="margin:24px 0 8px;">${boton(c.zoom_url, "Entrar a la sesión en Zoom")}</p>
+    ? `<p style="margin:24px 0 8px;">${boton(c.zoom_url, `Entrar a la sesión en ${sala(c.zoom_url)}`)}</p>
        <p style="font-size:13px;color:#777777;margin:0 0 16px;">O copia este enlace: <a href="${esc(c.zoom_url)}" style="color:#b8860b;">${esc(c.zoom_url)}</a></p>`
-    : `<p>El enlace de Zoom te llega en un correo aparte antes de la sesión.</p>`;
+    : `<p>El enlace para entrar te llega en un correo aparte antes de la sesión.</p>`;
 
 const urlCambiar = (c: Cita) => `${SITE()}/agendar/cambiar?t=${c.token}`;
 
@@ -435,7 +455,7 @@ function ics(c: Cita, a: Ajustes, organizador: string, secuencia = 0): string {
   const f = (iso: string) => new Date(iso).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const linea = (s: string) => s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
   const titulo = `${a.tipos[c.tipo]?.nombre ?? "Sesión"} · Holman Global Group`;
-  const desc = [c.zoom_url ? `Zoom: ${c.zoom_url}` : "El enlace de Zoom llega por correo.", c.motivo ? `Tema: ${c.motivo}` : ""]
+  const desc = [c.zoom_url ? `${sala(c.zoom_url)}: ${c.zoom_url}` : "El enlace para entrar llega por correo.", c.motivo ? `Tema: ${c.motivo}` : ""]
     .filter(Boolean).join("\n");
   return [
     "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Holman Global Group//Agenda//ES", "METHOD:REQUEST",
@@ -509,7 +529,7 @@ async function correosReserva(
       : c.tipo === "claridad"
         ? `<p>Entra unos minutos antes con cámara y micrófono listos.</p>`
         : `<p>Llega con lo que quieras trabajar hoy. Entra unos minutos antes con cámara y micrófono listos.</p>`}
-    <p>El día de la sesión te llega un recordatorio, y 15 minutos antes otro con el enlace de Zoom a la mano.</p>
+    <p>El día de la sesión te llega un recordatorio, y 15 minutos antes otro con el enlace para entrar a la mano.</p>
     <p>Nos vemos pronto,<br/>${firma(c.tipo)}</p>
     ${enlaceCancelar(c)}`);
   const e1 = await enviar(c.email, `Reservada: ${a.tipos[c.tipo]?.nombre ?? "tu sesión"} ${conQuien(c.tipo)}`, paraCliente, invitacion);
@@ -524,7 +544,7 @@ async function correosReserva(
        <strong>Su zona:</strong> ${esc(c.zona_cliente || "—")}<br/>
        ${c.ref_code ? `<strong>La trajo:</strong> código ${esc(c.ref_code)}<br/>` : ""}
        ${c.motivo ? `<strong>Qué quiere trabajar:</strong> ${esc(c.motivo)}` : ""}</p>
-    ${c.zoom_url ? `<p><a href="${esc(c.zoom_url)}" style="color:#b8860b;">Enlace de Zoom</a></p>` : `<p style="color:#b8860b;">No se creó el Zoom: pégalo en Torre → Agenda.</p>`}
+    ${c.zoom_url ? `<p><a href="${esc(c.zoom_url)}" style="color:#b8860b;">Enlace de ${sala(c.zoom_url)}</a></p>` : `<p style="color:#b8860b;">No se creó el Zoom: pégalo en Torre → Agenda.</p>`}
     <p style="margin:22px 0 0;">${boton(`${SITE()}/torre/agenda`, "Abrir la agenda en la Torre")}</p>`);
   for (const para of destinosEquipo(a, anf, acomp)) {
     const e2 = await enviar(para, `Nueva reserva${acomp ? ` (${quienesDan(anf, acomp)})` : ""} · ${c.nombre} · ${cuando(c.inicio, zonaDe(anf, a))}`, paraHolman, invitacion, c.email);
@@ -562,7 +582,7 @@ function correoRecordatorio(c: Cita, a: Ajustes, cual: Aviso, ahora: number): { 
         ? `<p>Si aún no lo has visto, mira el video de bienvenida: te ayuda a llegar con claridad sobre lo que quieres lograr.</p>
            <p style="margin:18px 0 10px;">${boton(`${SITE()}/sesion-reservada`, "Ver cómo prepararme")}</p>`
         : `<p>Piensa qué quieres llevarte de esta sesión: así la aprovechamos al máximo.</p>`}
-      <p>15 minutos antes te llega otro correo con el enlace de Zoom.</p>
+      <p>15 minutos antes te llega otro correo con el enlace para entrar.</p>
       <p>Nos vemos ${cuandoEs},<br/>${firma(c.tipo)}</p>
       ${enlaceCancelar(c)}`),
   };
@@ -608,12 +628,16 @@ async function horarios(req: Request, cuerpo: Record<string, unknown>) {
   // Un enlace de anfitrión que no existe o está apagado cae a la agenda de todos.
   const todos = await anfitriones(a);
   const anf = con ? todos.find((x) => x.id === con && x.tipos.includes(tipo)) : undefined;
-  const lista = await libres(a, tipo, anf?.id);
+  const individual = cuerpo.individual === true && !!anf?.junto_a;
+  const lista = await libres(a, tipo, anf?.id, individual);
   // Sol + Holman: la página dice que la sesión es con los dos.
-  const junto = anf?.junto_a ? todos.find((x) => x.id === anf.junto_a) : undefined;
+  const junto = anf?.junto_a && !individual ? todos.find((x) => x.id === anf.junto_a) : undefined;
   return json(req, {
     tipo: { id: tipo, nombre: cfg?.nombre, duracion: cfg?.duracion, activo: !!cfg?.activo },
-    con: anf ? { id: anf.id, nombre: anf.nombre, ...(junto ? { junto: junto.nombre } : {}) } : null,
+    con: anf ? {
+      id: anf.id, nombre: anf.nombre, ...(junto ? { junto: junto.nombre } : {}),
+      ...(individual ? { individual: true, sala: sala(anf.zoom_fijo) } : {}),
+    } : null,
     zonaHolman: a.zona,
     horas: lista.map((ms) => new Date(ms).toISOString()),
   });
@@ -642,9 +666,11 @@ async function reservar(req: Request, cuerpo: Record<string, unknown>) {
   // reservó desde el enlace de un anfitrión).
   const con = conQuienPide(cuerpo);
   const deEse = con ? (await anfitriones(a)).find((x) => x.id === con && x.tipos.includes(tipo)) : undefined;
-  // Sol + Holman: la cita es de Holman y ella la acompaña.
-  const acompanante = deEse?.junto_a ? deEse.id : null;
-  const quienes = (await huecos(a, tipo, { solo: deEse?.id })).get(inicioMs) ?? [];
+  // Sol + Holman: la cita es de Holman y ella la acompaña; con «individual»,
+  // es solo de ella (con su sala fija, su Meet).
+  const individual = cuerpo.individual === true && !!deEse?.junto_a;
+  const acompanante = deEse?.junto_a && !individual ? deEse.id : null;
+  const quienes = (await huecos(a, tipo, { solo: deEse?.id, individual })).get(inicioMs) ?? [];
   if (!quienes.length) {
     return json(req, { error: "Esa hora acaba de ocuparse. Elige otra, por favor.", ocupada: true }, 409);
   }
@@ -800,7 +826,7 @@ async function cambio(req: Request, cuerpo: Record<string, unknown>) {
   const vigente = cita.estado === "agendada" && Date.parse(cita.inicio) > Date.now();
   const actual = Date.parse(cita.inicio);
   const horas = vigente
-    ? [...(await huecos(a, cita.tipo, { sinCita: cita.id, solo: cita.acompanante ?? undefined })).keys()].filter((ms) => ms !== actual).sort((x, y) => x - y)
+    ? [...(await huecos(a, cita.tipo, { sinCita: cita.id, ...(await anfitrionDeCita(a, cita)) })).keys()].filter((ms) => ms !== actual).sort((x, y) => x - y)
     : [];
   return json(req, {
     cita: {
@@ -847,7 +873,7 @@ async function reagendar(req: Request, cuerpo: Record<string, unknown>) {
 
   const a = await ajustes();
   // Conjunta: se mueve solo a una hora en que los dos sigan libres.
-  const libresAhi = (await huecos(a, cita.tipo, { sinCita: cita.id, solo: cita.acompanante ?? undefined })).get(inicioMs) ?? [];
+  const libresAhi = (await huecos(a, cita.tipo, { sinCita: cita.id, ...(await anfitrionDeCita(a, cita)) })).get(inicioMs) ?? [];
   if (!libresAhi.length) return json(req, { error: "Esa hora acaba de ocuparse. Elige otra, por favor.", ocupada: true }, 409);
   const anfAntes = cita.anfitrion ?? "holman";
   const orden = libresAhi.includes(anfAntes) ? [anfAntes, ...libresAhi.filter((x) => x !== anfAntes)] : libresAhi;
@@ -905,8 +931,8 @@ async function reagendar(req: Request, cuerpo: Record<string, unknown>) {
     <p style="color:#777777;font-size:14px;">Antes: ${esc(cuando(cita.inicio, tz))}. Esa hora ya quedó libre.</p>
     ${quienAtiende(anf, acompR)}
     ${enlaceZoom(nueva)}
-    ${nueva.zoom_url && nueva.zoom_url !== cita.zoom_url && cita.zoom_url ? `<p>El enlace de Zoom cambió: usa este (el anterior ya no sirve).</p>` : ""}
-    <p>El día de la sesión te llega un recordatorio, y 15 minutos antes otro con el enlace de Zoom a la mano.</p>
+    ${nueva.zoom_url && nueva.zoom_url !== cita.zoom_url && cita.zoom_url ? `<p>El enlace para entrar cambió: usa este (el anterior ya no sirve).</p>` : ""}
+    <p>El día de la sesión te llega un recordatorio, y 15 minutos antes otro con el enlace para entrar a la mano.</p>
     <p>Nos vemos pronto,<br/>${firma(nueva.tipo)}</p>
     ${enlaceCancelar(nueva)}`), invitacion);
   if (e1) fallos.push(e1);
@@ -919,7 +945,7 @@ async function reagendar(req: Request, cuerpo: Record<string, unknown>) {
       ${bloqueSesion(nueva, a, zonaDe(anf, a))}
       <p><strong>Antes:</strong> ${esc(cuando(cita.inicio, zonaDe(anfViejo ?? anf, a)))}${cambioAnf ? ` con ${esc(anfViejo?.nombre ?? anfAntes)}` : ""}<br/>
          <strong>${acompR ? "La dan" : "La da"}:</strong> ${esc(quienesDan(anf, acompR))}</p>
-      ${nueva.zoom_url ? `<p><a href="${esc(nueva.zoom_url)}" style="color:#b8860b;">Enlace de Zoom</a></p>` : `<p style="color:#b8860b;">Sin Zoom: pégalo en Torre → Agenda.</p>`}
+      ${nueva.zoom_url ? `<p><a href="${esc(nueva.zoom_url)}" style="color:#b8860b;">Enlace de ${sala(nueva.zoom_url)}</a></p>` : `<p style="color:#b8860b;">Sin Zoom: pégalo en Torre → Agenda.</p>`}
       <p style="margin:22px 0 0;">${boton(`${SITE()}/torre/agenda`, "Abrir la agenda en la Torre")}</p>`), invitacion, nueva.email);
     if (e2) fallos.push(e2);
   }
