@@ -39,8 +39,8 @@ export function InvitaMasterclass({ code }: { code: string }) {
       <p className="proc-meta-texto">{clase.title}</p>
       <span className="proc-meta-fecha">{diaLargo(clase.starts_at, zona)} · {horaCorta(clase.starts_at, zona)} (hora de {nombreZona(zona)})</span>
       <p className="club-muted">
-        Invita a todas las personas a las que les pueda servir. Quien se registra con tu enlace queda a tu nombre:
-        si esa noche toma la oferta, la comisión es tuya.
+        Invita a todas las personas a las que les pueda servir. Quien se registra con tu enlace entra gratis a ECOS
+        y queda a tu nombre: si después activa el VIP o compra algo, la comisión es tuya.
         {invitados !== null && <> Llevas <strong>{invitados}</strong> {invitados === 1 ? "persona registrada" : "personas registradas"}.</>}
       </p>
       <code className="inv-mc-url">{url}</code>
