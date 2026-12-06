@@ -2118,14 +2118,36 @@ body.viewport-mobile .product-category-head { grid-template-columns: 1fr; gap: 1
 }
 
 /* Vitrina de marcas (nov 2026): los sitios hechos se ven antes que el texto. */
+/* Dic 2026: una sola línea que corre sola. La lista va dos veces y la pista se
+   mueve media longitud, así el giro no tiene corte. Pausa al pasar el cursor. */
 .vitrina {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 28px;
-  margin-bottom: 64px;
+  --vitrina-ancho: clamp(300px, 31vw, 380px);
+  --vitrina-gap: 28px;
+  margin: 0 0 64px;
+  padding: 10px 0 6px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+.vitrina-track {
+  display: flex;
+  width: max-content;
+  animation: vitrina-gira 48s linear infinite;
+}
+.vitrina:hover .vitrina-track,
+.vitrina:focus-within .vitrina-track { animation-play-state: paused; }
+@keyframes vitrina-gira {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vitrina { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
+  .vitrina-track { animation: none; }
 }
 .vitrina-card {
   --marca: var(--gold);
+  flex: 0 0 var(--vitrina-ancho);
+  margin-right: var(--vitrina-gap);
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -2236,10 +2258,11 @@ body.viewport-mobile .product-category-head { grid-template-columns: 1fr; gap: 1
   overflow: hidden;
 }
 @media (max-width: 760px) {
-  .vitrina { grid-template-columns: 1fr; gap: 36px; margin-bottom: 48px; }
+  .vitrina { --vitrina-ancho: 78vw; --vitrina-gap: 18px; margin-bottom: 48px; }
   .vitrina-name { font-size: 19px; }
+  .vitrina-track { animation-duration: 36s; }
 }
-body.viewport-mobile .vitrina { grid-template-columns: 1fr; gap: 36px; margin-bottom: 48px; }
+body.viewport-mobile .vitrina { --vitrina-ancho: 78vw; --vitrina-gap: 18px; margin-bottom: 48px; }
 
 /* Controles: flechas + puntos. */
 .testimonials-nav {

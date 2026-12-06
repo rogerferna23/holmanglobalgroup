@@ -20,6 +20,8 @@ import { PersonAvatar, Stars } from "./testimonial-card";
 // que acompañamos, con su captura en un marco de navegador. La gente mira
 // imágenes antes que texto. Para sumar una: captura de la portada a 1440×900 en
 // public/experiencias/sitios/<id>.jpg y una fila aquí.
+// Desde dic 2026 va en una sola línea que corre sola (carrusel continuo); se
+// detiene al pasar el cursor y, con «menos movimiento», queda como fila deslizable.
 type Proyecto = {
   id: string;
   nombre: string;
@@ -63,57 +65,75 @@ const PROYECTOS: Proyecto[] = [
     url: "https://delegawork.com",
     color: "#9B6BFF",
   },
+  {
+    id: "mariadelcarmen",
+    nombre: "María del Carmen Correa",
+    rubro: "Life & Executive Coach",
+    url: "https://mariadelcarmencoach.com",
+    color: "#C9A45A",
+  },
 ];
+
+function VitrinaCard({ p, copia }: { p: Proyecto; copia?: boolean }) {
+  const dominio = p.url.replace(/^https?:\/\//, "");
+  return (
+    <a
+      href={p.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="vitrina-card"
+      style={{ ["--marca" as string]: p.color }}
+      aria-label={`${p.nombre}: abrir su sitio web`}
+      // La segunda vuelta del carrusel es solo para que el giro no tenga corte.
+      tabIndex={copia ? -1 : undefined}
+      aria-hidden={copia || undefined}
+    >
+      <div className="vitrina-browser">
+        <div className="vitrina-bar" aria-hidden="true">
+          <span className="vitrina-dots">
+            <i />
+            <i />
+            <i />
+          </span>
+          <span className="vitrina-url">{dominio}</span>
+        </div>
+        <div className="vitrina-shot">
+          <img
+            src={`/experiencias/sitios/${p.id}.jpg`}
+            alt={copia ? "" : `Portada del sitio de ${p.nombre}`}
+            loading="lazy"
+            width={1440}
+            height={900}
+          />
+        </div>
+      </div>
+      <div className="vitrina-foot">
+        <div>
+          <div className="vitrina-name">{p.nombre}</div>
+          <div className="vitrina-rubro">
+            {p.persona ? `${p.persona} · ${p.rubro}` : p.rubro}
+          </div>
+        </div>
+        <span className="vitrina-cta">
+          Ver sitio
+          <ArrowRightIcon width={13} height={13} />
+        </span>
+      </div>
+    </a>
+  );
+}
 
 function Vitrina() {
   return (
-    <Reveal stagger className="vitrina">
-      {PROYECTOS.map((p) => {
-        const dominio = p.url.replace(/^https?:\/\//, "");
-        return (
-          <a
-            key={p.id}
-            href={p.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="vitrina-card"
-            style={{ ["--marca" as string]: p.color }}
-            aria-label={`${p.nombre}: abrir su sitio web`}
-          >
-            <div className="vitrina-browser">
-              <div className="vitrina-bar" aria-hidden="true">
-                <span className="vitrina-dots">
-                  <i />
-                  <i />
-                  <i />
-                </span>
-                <span className="vitrina-url">{dominio}</span>
-              </div>
-              <div className="vitrina-shot">
-                <img
-                  src={`/experiencias/sitios/${p.id}.jpg`}
-                  alt={`Portada del sitio de ${p.nombre}`}
-                  loading="lazy"
-                  width={1440}
-                  height={900}
-                />
-              </div>
-            </div>
-            <div className="vitrina-foot">
-              <div>
-                <div className="vitrina-name">{p.nombre}</div>
-                <div className="vitrina-rubro">
-                  {p.persona ? `${p.persona} · ${p.rubro}` : p.rubro}
-                </div>
-              </div>
-              <span className="vitrina-cta">
-                Ver sitio
-                <ArrowRightIcon width={13} height={13} />
-              </span>
-            </div>
-          </a>
-        );
-      })}
+    <Reveal className="vitrina" role="region" aria-label="Sitios que hemos hecho">
+      <div className="vitrina-track">
+        {PROYECTOS.map((p) => (
+          <VitrinaCard key={p.id} p={p} />
+        ))}
+        {PROYECTOS.map((p) => (
+          <VitrinaCard key={`${p.id}-copia`} p={p} copia />
+        ))}
+      </div>
     </Reveal>
   );
 }
