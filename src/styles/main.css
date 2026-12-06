@@ -2132,7 +2132,7 @@ body.viewport-mobile .product-category-head { grid-template-columns: 1fr; gap: 1
 .vitrina-track {
   display: flex;
   width: max-content;
-  animation: vitrina-gira 48s linear infinite;
+  animation: vitrina-gira 90s linear infinite;
 }
 .vitrina:hover .vitrina-track,
 .vitrina:focus-within .vitrina-track { animation-play-state: paused; }
@@ -2260,7 +2260,7 @@ body.viewport-mobile .product-category-head { grid-template-columns: 1fr; gap: 1
 @media (max-width: 760px) {
   .vitrina { --vitrina-ancho: 78vw; --vitrina-gap: 18px; margin-bottom: 48px; }
   .vitrina-name { font-size: 19px; }
-  .vitrina-track { animation-duration: 36s; }
+  .vitrina-track { animation-duration: 60s; }
 }
 body.viewport-mobile .vitrina { --vitrina-ancho: 78vw; --vitrina-gap: 18px; margin-bottom: 48px; }
 
