@@ -23,11 +23,11 @@ function Ir({ c, className, children }: { c: Curso; className: string; children:
   );
 }
 
-/** «Incluido en ECOS»: el curso también está en la biblioteca del club. */
+/** «Incluido en el VIP de ECOS»: el curso también está en la biblioteca del club (solo VIP; el Básico la ve con candado). */
 function EnEcos({ id }: { id: string }) {
   return (
     <p className="cu-ecos">
-      Incluido en ECOS Business Club.{" "}
+      Incluido en el VIP de ECOS Business Club.{" "}
       <Link to={CLUB.landing} onClick={() => trackEvent("cursos_ecos_click", { curso: id })}>
         Conoce el club →
       </Link>

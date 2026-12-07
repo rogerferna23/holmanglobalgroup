@@ -32,6 +32,18 @@ export const CURSOS: Curso[] = [
     href: "/emociones?desde=cursos",
   },
   {
+    id: "musica-que-sana",
+    tipo: "Curso en video",
+    titulo: "Música que sana",
+    subtitulo: "Usa la música a propósito para calmarte, soltar el estrés y subir tu ánimo.",
+    incluye: ["4 módulos", "Workbook", "Garantía de 7 días"],
+    precioUsd: 55,
+    portada: "/cursos/musica-que-sana.webp",
+    href: "https://pay.hotmart.com/Y108837306B?src=cursos",
+    externo: true,
+    enEcos: true,
+  },
+  {
     id: "negocios-digitales",
     tipo: "Masterclass en video",
     titulo: "Cómo generar ingresos con negocios digitales",
