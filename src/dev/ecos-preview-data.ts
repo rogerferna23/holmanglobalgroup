@@ -21,7 +21,7 @@ export const SESSIONS: EcosSession[] = [
 ];
 
 export const LIBRARY: EcosLibraryItem[] = [
-  { id: "c1", title: "Corazón de Elefante — el método", description: "Los cinco valores, las tres fuerzas y el camino Sentido → Marca → Sistema.", kind: "curso", url: null, cover_url: null, unlock_month: 0, published: true, sort_order: 0, parent_id: null, bunny_video_id: null, skill: null },
+  { id: "c1", title: "Corazón de Elefante — el método", description: "Los cinco valores, las tres fuerzas y el camino Sentido → Marca → Sistema.", kind: "curso", url: null, cover_url: null, unlock_month: 0, published: true, sort_order: 0, parent_id: null, bunny_video_id: null, skill: null, abierto_hasta: "2099-01-01T00:00:00Z" },
   { id: "c1l1", title: "Lección 1 · Por qué un elefante", description: null, kind: "curso", url: "https://example.com/c1l1", cover_url: null, unlock_month: 0, published: true, sort_order: 1, parent_id: "c1", bunny_video_id: null, skill: "oratoria" },
   { id: "c1l2", title: "Lección 2 · Las tres fuerzas", description: null, kind: "curso", url: "https://example.com/c1l2", cover_url: null, unlock_month: 0, published: true, sort_order: 2, parent_id: "c1", bunny_video_id: null, skill: "ventas" },
   { id: "c2", title: "Coaching Musical: tu voz", description: "Respiración, ritmo y presencia. El poder de la música aplicado a hablar.", kind: "curso", url: "https://example.com/c2", cover_url: null, unlock_month: 3, published: true, sort_order: 3, parent_id: null, bunny_video_id: null, skill: "oratoria" },

@@ -218,6 +218,8 @@
 
 /* ---------- Plan gratis (nov 2026): clases de regalo + grupo ---------- */
 .gratis-head { margin-top: 28px; }
+.gratis-curso { margin: 28px 0 8px; }
+.gratis-curso h2 { font-family: var(--f-display); font-size: clamp(22px, 3vw, 28px); line-height: 1.15; margin: 8px 0; }
 .gratis-head h2 { font-family: var(--f-display); font-size: clamp(22px, 3vw, 28px); line-height: 1.15; margin: 8px 0; }
 .gratis-mas { grid-template-rows: auto auto; margin-top: 18px; border-color: var(--gold-line); }
 .gratis-mas h2 { font-family: var(--f-display); font-size: 21px; line-height: 1.2; margin: 8px 0 12px; }

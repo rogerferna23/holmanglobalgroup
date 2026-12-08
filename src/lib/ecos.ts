@@ -364,6 +364,8 @@ export type EcosLibraryItem = {
   skill: Skill | null;
   /** Cursos: precio de venta. Sin precio = incluido para todos los miembros. */
   price_usd?: number | null;
+  /** Curso abierto también al plan Básico hasta esta fecha (dic 2026: Música que sana). */
+  abierto_hasta?: string | null;
 };
 
 export type SessionKind = "clase" | "practica" | "masterclass";

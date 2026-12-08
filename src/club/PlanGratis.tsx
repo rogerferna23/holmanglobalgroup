@@ -1,11 +1,12 @@
 import { useContext, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useClub } from "@/contexts/ClubContext";
-import { ClubMockContext, useClubSessions, useClubSettings } from "@/lib/club-store";
+import { ClubMockContext, useClubLibrary, useClubSessions, useClubSettings } from "@/lib/club-store";
 import { getSupabase } from "@/lib/supabase";
 import { ECOS, fmtDate, icsFor, SESSION_KIND_LABEL, SUBJECT_LABEL, zonaHoraria, type EcosSession } from "@/lib/ecos";
 import { CLUB } from "@/lib/routes";
 import { Cover, toneFor } from "@/club/Cover";
+import { VideoCard } from "@/club/VideoCard";
 
 const MIN = 60_000;
 
@@ -97,6 +98,33 @@ function ActivarPrueba() {
       <div className="gratis-mas-cta">
         <Link to={CLUB.activar} className="club-btn">Empezar mis {ECOS.pruebaDias} días VIP</Link>
       </div>
+    </section>
+  );
+}
+
+/**
+ * Un curso del club abierto también al Básico por un tiempo (`abierto_hasta`,
+ * dic 2026: Música que sana). La base solo le entrega al Básico lo que está
+ * abierto; al pasar la fecha desaparece solo de aquí.
+ */
+function CursoDeRegalo() {
+  const { items } = useClubLibrary("curso");
+  const ahora = Date.now();
+  const curso = items.find((i) => !i.parent_id && i.abierto_hasta && new Date(i.abierto_hasta).getTime() > ahora);
+  if (!curso) return null;
+  const lecciones = items.filter((i) => i.parent_id === curso.id).sort((a, b) => a.sort_order - b.sort_order);
+  // La fecha guardada es el primer instante del día siguiente: se muestra el día anterior.
+  const hasta = new Date(new Date(curso.abierto_hasta as string).getTime() - 1).toLocaleDateString("es", { day: "numeric", month: "long" });
+  return (
+    <section className="gratis-curso">
+      <header className="club-page-head">
+        <p className="club-eyebrow">De regalo hasta el {hasta}</p>
+        <h2>{curso.title.replace(/^Curso · /, "")}</h2>
+        {curso.description && <p className="club-page-sub">{curso.description}</p>}
+      </header>
+      <ul className="club-vgrid">
+        {lecciones.map((l) => <VideoCard key={l.id} item={l} />)}
+      </ul>
     </section>
   );
 }
@@ -219,6 +247,7 @@ export function PlanGratis({ vista }: { vista: "inicio" | "clases" }) {
       </header>
 
       <ActivarPrueba />
+      <CursoDeRegalo />
       {tarjetaGrupo}
       <LoQueSeAbre />
     </div>
