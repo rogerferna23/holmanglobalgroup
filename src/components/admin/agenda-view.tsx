@@ -532,7 +532,7 @@ function FichaAnfitrion({ anf, agenda, ajustes, zoom }: { anf: Anfitrion; agenda
       ...(esHolman ? {} : { correo_panel: f.correo_panel?.trim().toLowerCase() || null }),
       tipos: f.tipos, orden: f.orden, activo: f.activo,
       zoom_fijo: fijo,
-      ...(esHolman ? {} : { horario: f.horario ? ordenarSemana(f.horario) : {}, zona: f.zona || null, junto_a: f.junto_a || null }),
+      ...(esHolman ? {} : { horario: f.horario ? ordenarSemana(f.horario) : {}, zona: f.zona || null, junto_a: f.junto_a || null, en_turno: f.en_turno !== false }),
     });
     setBusy(false);
     setMsg(err ? { ok: false, t: err } : { ok: true, t: f.activo ? "Guardado. Sus horas ya se ofrecen." : "Guardado. Está apagado: no se ofrecen sus horas." });
@@ -575,8 +575,13 @@ function FichaAnfitrion({ anf, agenda, ajustes, zoom }: { anf: Anfitrion; agenda
           <small className="adm-card-sub">
             {f.junto_a
               ? `Su enlace con ${agenda.anfitriones.find((x) => x.id === f.junto_a)?.nombre ?? "el otro"} (/agendar?con=${anf.id}) ofrece solo las horas en que los dos están libres. Su enlace individual (/agendar?con=${anf.id}&individual=1) ofrece solo sus horas, con su sala fija. No aparece sola en /agendar.`
-              : "Su enlace ofrece solo sus horas y, en /agendar, entra en el turno del equipo."}
+              : f.en_turno === false
+                ? `Solo por su enlace (/agendar?con=${anf.id}). En /agendar no aparece: ahí agenda solo quien está en el turno.`
+                : "Su enlace ofrece solo sus horas y, en /agendar, entra en el turno del equipo."}
           </small>
+          {!f.junto_a && (
+            <label className="adm-agd-check"><input type="checkbox" checked={f.en_turno !== false} onChange={(e) => poner("en_turno", e.target.checked)} /> Entra al turno de /agendar (para cuando haya campañas)</label>
+          )}
         </div>
       )}
       {!esHolman && f.junto_a && (

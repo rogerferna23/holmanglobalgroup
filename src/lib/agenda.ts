@@ -75,6 +75,8 @@ export type Anfitrion = {
   correo_panel?: string | null;
   /** «Sus citas siempre son con él» (Sol → holman): su enlace cruza los dos horarios y usa el Zoom del otro. */
   junto_a?: string | null;
+  /** false = no entra al turno general de /agendar; solo por su enlace (?con=). */
+  en_turno?: boolean | null;
 };
 
 /** Zonas para el horario de cada anfitrión (donde vive el equipo). */

@@ -6,6 +6,8 @@
 //                   Si ese anfitrión va siempre junto a otro (`junto_a`, hoy Sol
 //                   con Holman), solo las horas en que LOS DOS están libres; la
 //                   cita es del otro (su Zoom) y ella va de `acompanante`.
+//                   Sin «con», el turno general: solo quien tiene `en_turno`
+//                   (desde dic 2026, Holman; Zack entra cuando haya campañas).
 //                   individual = true (/agendar?con=sol&individual=1): solo las
 //                   horas de ella, con su sala fija (su Meet).
 //   · reservar      { tipo, inicio, nombre, email, whatsapp?, motivo?, zona?, ref?, campana?, con? } (público)
@@ -84,6 +86,8 @@ type Anfitrion = {
   zona?: string | null;
   /** «Mis citas siempre son con él» (Sol → holman): su enlace cruza los dos horarios. */
   junto_a?: string | null;
+  /** false = no entra al turno general de /agendar; solo por su enlace (?con=). */
+  en_turno?: boolean | null;
 };
 
 /** La hora de quien da la sesión: su zona, o la de la agenda. */
@@ -189,7 +193,7 @@ async function huecos(
     ? []
     : par
       ? [par.da, par.acompana]
-      : todos.filter((x) => x.tipos.includes(tipo) && (opc.solo ? x.id === opc.solo : !x.junto_a));
+      : todos.filter((x) => x.tipos.includes(tipo) && (opc.solo ? x.id === opc.solo : !x.junto_a && x.en_turno !== false));
   if (!equipo.length) return salida;
   const bloque = Math.max(15, Number(cfg.bloque) || 60) * MIN;
   const desde = ahora + Math.max(0, a.aviso_horas) * HORA;
@@ -273,7 +277,9 @@ async function libres(a: Ajustes, tipo: TipoId, solo?: string, individual = fals
 async function anfitrionDeCita(a: Ajustes, c: Cita): Promise<{ solo?: string; individual?: boolean }> {
   if (c.acompanante) return { solo: c.acompanante };
   const anf = c.anfitrion && c.anfitrion !== "holman" ? await anfitrion(c.anfitrion, a) : null;
-  return anf?.junto_a ? { solo: anf.id, individual: true } : {};
+  if (anf?.junto_a) return { solo: anf.id, individual: true };
+  // Quien no está en el turno general (Zack fuera de campañas): se mueve con él.
+  return anf && anf.en_turno === false ? { solo: anf.id } : {};
 }
 
 /** «Google Meet» o «Zoom», según el enlace de la cita. */
