@@ -41,6 +41,16 @@ export const PODCAST_PORTADA = "/podcast/portada.jpg";
 
 export const EPISODIOS: Episodio[] = [
   {
+    slug: "ventas-setter",
+    titulo: "¿Por qué todos deberíamos saber vender? con Zack Márquez",
+    fecha: "2026-12-10",
+    minutos: 24,
+    resumen:
+      "Con Zack Márquez, el profe de ventas de ECOS Business Club: cómo empezó vendiendo autos y puerta a puerta, qué hace un setter y qué hace un closer, por qué el dueño del negocio también tiene que saber vender, la venta sincera que te trae más clientes y cómo practicar antes de salir a vender de verdad.",
+    imagen: "/podcast/ventas-setter.jpg",
+    youtube: "Al95dk-hWgA",
+  },
+  {
     slug: "metas",
     titulo: "¿Cómo ponerte metas que sí cumplas en 2027?",
     fecha: "2026-12-07",
