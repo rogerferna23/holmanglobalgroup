@@ -41,6 +41,16 @@ export const PODCAST_PORTADA = "/podcast/portada.jpg";
 
 export const EPISODIOS: Episodio[] = [
   {
+    slug: "alianzas-sol",
+    titulo: "¿Cómo crecer con alianzas estratégicas? con Sol Alarcón",
+    fecha: "2026-12-14",
+    minutos: 36,
+    resumen:
+      "Con Sol Alarcón, Directora Comercial de HGG: cómo llegó de Venezuela a Colombia y empezó a trabajar en lo digital, qué es una alianza estratégica y en qué se diferencia de referir a alguien, las alianzas que nos han hecho crecer, cómo encontrar socios pensando primero en cómo ayudar y por qué rodearte de una comunidad cambia tu negocio.",
+    imagen: "/podcast/alianzas-sol.jpg",
+    youtube: "NnAPR_dXIE8",
+  },
+  {
     slug: "ventas-setter",
     titulo: "¿Por qué todos deberíamos saber vender? con Zack Márquez",
     fecha: "2026-12-10",
