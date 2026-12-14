@@ -31,7 +31,8 @@ const P = (html: string, abajo = 18) => `<p style="margin:0 0 ${abajo}px 0;">${h
 const boton = (href: string, texto: string) =>
   `<p style="margin:28px 0 28px 0;"><a href="${esc(href)}" style="display:inline-block; background-color:#F0B800; color:#0B1016; padding:14px 36px; border-radius:999px; font-weight:bold; font-size:15px; text-decoration:none; font-family: Arial, Helvetica, sans-serif;">${esc(texto)}</a></p>`;
 
-type Anuncio = { asunto: string; cuerpo: (primer: string, site: string, para: Para) => string };
+/** todos: también a quien está en el plan Básico (toda ficha del club), no solo a quien tiene acceso. */
+type Anuncio = { asunto: string; cuerpo: (primer: string, site: string, para: Para) => string; todos?: boolean };
 
 const ANUNCIOS: Record<string, Anuncio> = {
   "como-entrar": {
@@ -58,6 +59,36 @@ const ANUNCIOS: Record<string, Anuncio> = {
       P("A la hora de cada clase te llega un correo con el botón <strong>«Entrar a la clase»</strong>. También la encuentras en tu panel, en Clases."),
       boton(`${site}/ecos/panel/clases?utm_source=email&utm_medium=email&utm_campaign=ecos-oratoria-martes-jueves`, "Ver mis clases"),
       P("Te espero hoy,<br>Holman", 32),
+      `<p style="margin:0; font-size:12px; line-height:1.6; color:#8a95a3;">Holman Global Group · Recibes este correo porque eres miembro de ECOS Business Club.</p>`,
+    ].join("\n"),
+  },
+  "musica-que-sana-panel": {
+    asunto: "«Música que sana» ya está en tu panel",
+    todos: true,
+    cuerpo: (primer, site) => [
+      P(`Hola${primer ? `, ${esc(primer)}` : ""}:`),
+      P("La masterclass «Música que sana» del 4 de diciembre ya la convertimos en una masterclass por módulos: <strong>4 módulos y un cuaderno de trabajo</strong> para que lo pongas en práctica a tu ritmo."),
+      P("Puedes verla dentro de tu panel de ECOS Business Club, de regalo hasta el 31 de diciembre."),
+      P("<strong>Así entras:</strong>", 8),
+      P("1. Abre holmanglobalgroup.com/panel (o toca el botón de abajo).", 8),
+      P("2. Toca «Ya soy miembro» y escribe el correo con el que te registraste.", 8),
+      P("3. Si no tienes contraseña o no la recuerdas, toca «Entrar sin contraseña». Te llega un botón a tu correo para entrar de un toque.", 8),
+      P("4. Ya dentro, ahí mismo encuentras «Música que sana» con sus 4 módulos y el cuaderno."),
+      boton(`${site}/panel?utm_source=email&utm_medium=email&utm_campaign=ecos-musica-que-sana`, "Entrar a mi panel"),
+      P("Si algo no te abre, respóndeme este correo y lo revisamos."),
+      P("Un abrazo,<br>Holman", 32),
+      `<p style="margin:0; font-size:12px; line-height:1.6; color:#8a95a3;">Holman Global Group · Recibes este correo porque tienes tu cuenta en ECOS Business Club.</p>`,
+    ].join("\n"),
+  },
+  "sin-marketing-11-dic": {
+    asunto: "Hoy no hay clase de marketing",
+    cuerpo: (primer, site, para) => [
+      P(`Hola${primer ? `, ${esc(primer)}` : ""}:`),
+      P("Te escribo para avisarte que hoy, viernes 11 de diciembre, no tenemos clase de marketing."),
+      `<p style="margin:0 0 18px 0; padding:16px 18px; background-color:#faf7ef; border-left:3px solid #F0B800; border-radius:6px;"><strong>Nos vemos el lunes 14 de diciembre</strong><br>Clase de ventas con Zack<br><span style="color:#5b6673;">${esc(horaPara("2026-12-15T01:00:00Z", para.pais, para.ciudad))}</span></p>`,
+      P("Como siempre, a la hora de la clase te llega un correo con el botón <strong>«Entrar a la clase»</strong>. Mientras tanto, en tu panel tienes las grabaciones de esta semana por si te perdiste alguna."),
+      boton(`${site}/ecos/panel/clases?utm_source=email&utm_medium=email&utm_campaign=ecos-sin-marketing-11-dic`, "Ver mis clases"),
+      P("Un abrazo,<br>Holman", 32),
       `<p style="margin:0; font-size:12px; line-height:1.6; color:#8a95a3;">Holman Global Group · Recibes este correo porque eres miembro de ECOS Business Club.</p>`,
     ].join("\n"),
   },
@@ -137,17 +168,21 @@ Deno.serve(async (req: Request) => {
       return responder({ ok: !e, error: e });
     }
 
-    const [{ data: gente, error: e1 }, { data: ajuste }, { data: ya }] = await Promise.all([
+    const [{ data: gente, error: e1 }, { data: ajuste }, { data: ya }, { data: bloq }] = await Promise.all([
       db.from("ecos_members").select("id, email, name, status, teacher, cortesia, founder, prueba_hasta, country, city"),
       db.from("ecos_settings").select("value").eq("key", "trial_end").maybeSingle(),
       db.from("ecos_anuncios_enviados").select("member_id").eq("anuncio", id),
+      db.from("hgg_correos_bloqueados").select("email"),
     ]);
     if (e1) throw e1;
     const fin = finFundadoresDe(ajuste?.value);
     const ahora = Date.now();
     const hechos = new Set((ya ?? []).map((r: { member_id: string }) => r.member_id));
     type Fila = FichaAcceso & { id: string; email: string | null; name: string | null; country: string | null; city: string | null };
-    const lista = ((gente ?? []) as Fila[]).filter((m) => !!m.email && tieneAcceso(m, fin, ahora) && !hechos.has(m.id));
+    const bloqueados = new Set((bloq ?? []).map((r: { email: string }) => String(r.email).trim().toLowerCase()));
+    const lista = ((gente ?? []) as Fila[]).filter((m) =>
+      !!m.email && (anuncio.todos || tieneAcceso(m, fin, ahora)) && !hechos.has(m.id) &&
+      !bloqueados.has(String(m.email).trim().toLowerCase()));
 
     if (!cuerpo.enviar) return responder({ ok: true, recibirian: lista.length, ya_enviados: hechos.size });
 
