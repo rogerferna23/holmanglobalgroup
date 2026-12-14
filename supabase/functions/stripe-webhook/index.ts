@@ -129,7 +129,8 @@ Deno.serve(async (req: Request) => {
         await handleSuccess(stripe, intent);
         break;
       }
-      // Planes en cuotas (nov 2026): cada cuota pagada es una venta.
+      // Planes en cuotas (nov 2026) y mensuales por enlace de pago (dic 2026):
+      // cada factura pagada es una venta.
       case "invoice.paid": {
         await handleCuota(stripe, event.data.object);
         break;
@@ -467,7 +468,10 @@ async function handleCuota(stripe: Stripe, obj: any) {
   if (!subId || !(inv.amount_paid > 0)) return;
   const sub = await stripe.subscriptions.retrieve(subId, { expand: ["default_payment_method"] });
   const md = (sub.metadata ?? {}) as Record<string, string>;
-  if (md.hgg_tipo !== "cuotas") return;
+  if (md.hgg_tipo !== "cuotas") {
+    await handleMensualDeEnlace(stripe, inv, subId);
+    return;
+  }
 
   const total = Number(md.cuotas) || 1;
   const pagadas = await stripe.invoices.list({ subscription: subId, status: "paid", limit: 30 });
@@ -570,7 +574,10 @@ async function avisarCuotaFallida(stripe: Stripe, obj: any) {
   if (!subId) return;
   const sub = await stripe.subscriptions.retrieve(subId);
   const md = (sub.metadata ?? {}) as Record<string, string>;
-  if (md.hgg_tipo !== "cuotas") return;
+  if (md.hgg_tipo !== "cuotas") {
+    await avisarMensualFallido(stripe, inv, subId);
+    return;
+  }
   const plan = (md.productTitle || md.productId || "Plan en cuotas").replace(/\s+—\s+1 de \d+ pagos$/, "");
   const aviso = (Deno.env.get("HGG_AVISO_VENTAS") ?? "equipo@holmanglobalgroup.com").trim();
   if (aviso && aviso !== "no") {
@@ -583,6 +590,118 @@ async function avisarCuotaFallida(stripe: Stripe, obj: any) {
   await logAudit({
     action: "stripe.cuota_fallida", resource: "stripe_invoice", resource_id: inv.id,
     metadata: { productId: md.productId, subId }, status: "failure",
+  });
+}
+
+/**
+ * La sesión de checkout de un enlace de pago que creó esta suscripción, o
+ * nada si la suscripción no salió de un enlace (ECOS, cuotas, etc.).
+ */
+async function sesionDeEnlace(stripe: Stripe, subId: string): Promise<Stripe.Checkout.Session | null> {
+  try {
+    const lista = await stripe.checkout.sessions.list({
+      subscription: subId,
+      limit: 1,
+      expand: ["data.line_items"],
+    });
+    const sesion = lista.data[0];
+    return sesion?.payment_link ? sesion : null;
+  } catch (err) {
+    console.warn("[stripe-webhook] mensual: no se pudo leer la sesión", err);
+    return null;
+  }
+}
+
+/**
+ * Un cobro mensual de un plan vendido por enlace de pago (dic 2026: DelegaWork
+ * Básico). Stripe lo cobra como factura de la suscripción, no como pago
+ * suelto, así que handleEnlaceDePago no lo ve. Cada mes pagado queda como
+ * venta en manual_sales, con el mismo service_id del enlace.
+ */
+// deno-lint-ignore no-explicit-any
+async function handleMensualDeEnlace(stripe: Stripe, inv: any, subId: string) {
+  const sesion = await sesionDeEnlace(stripe, subId);
+  if (!sesion) return;
+
+  const linkId = typeof sesion.payment_link === "string" ? sesion.payment_link : sesion.payment_link!.id;
+  const plan = sesion.line_items?.data?.[0]?.description || "Plan mensual por enlace de Stripe";
+  const pagadas = await stripe.invoices.list({ subscription: subId, status: "paid", limit: 100 });
+  // deno-lint-ignore no-explicit-any
+  const mes = pagadas.data.filter((i: any) => i.amount_paid > 0).length || 1;
+  const concepto = `${plan} — mes ${mes}`;
+
+  const cur = String(inv.currency || "usd").toUpperCase();
+  const cobrado = inv.amount_paid / 100;
+  const email: string | undefined =
+    (inv.customer_email || sesion.customer_details?.email || "").trim().toLowerCase() || undefined;
+  const nombre: string | undefined = inv.customer_name || sesion.customer_details?.name || undefined;
+  const telefono = sesion.customer_details?.phone || null;
+
+  const sb = getSupabaseAdmin();
+  const id = `stripe_${inv.id}`;
+  const row = {
+    id,
+    date: localDate(new Date((inv.status_transitions?.paid_at ?? inv.created) * 1000).toISOString()),
+    service_id: `enlace-${linkId}`,
+    service_title: concepto,
+    client_name: nombre || "Cliente Stripe",
+    client_email: email || "—",
+    client_phone: telefono,
+    origin: "Stripe (enlace de pago)",
+    notes: `Cobro mensual ${mes} · Enlace de pago ${linkId} · Factura ${inv.id} · Suscripción ${subId} · Cobrado ${cobrado} ${cur}`,
+    amount: cobrado,
+    status: "Aprobado",
+  };
+
+  const { refCode, referrerId } = await quienLoTrajo(sb, undefined, email);
+  let { error } = await sb
+    .from("manual_sales")
+    .upsert(refCode ? { ...row, ref_code: refCode, referred_by: referrerId } : row,
+            { onConflict: "id", ignoreDuplicates: true });
+  if (error && refCode) {
+    ({ error } = await sb.from("manual_sales").upsert(row, { onConflict: "id", ignoreDuplicates: true }));
+  }
+  if (error) {
+    console.error("[stripe-webhook] mensual: insert sale failed", error);
+    return;
+  }
+
+  const aviso = (Deno.env.get("HGG_AVISO_VENTAS") ?? "equipo@holmanglobalgroup.com").trim();
+  if (aviso && aviso !== "no") {
+    const e = await enviarCorreo(
+      aviso,
+      `💰 Cobro mensual: ${concepto} · ${cobrado} ${cur}`,
+      `<p><strong>${esc(concepto)}</strong> — ${cobrado} ${cur}</p>
+<p>Cliente: ${esc(nombre || "sin nombre")} · ${esc(email || "sin correo")}${telefono ? ` · ${esc(telefono)}` : ""}</p>
+<p>Ya quedó en Ventas de la tienda y en el Tablero. No lo anotes otra vez en Finanzas. Stripe cobra el siguiente en un mes.</p>`,
+    );
+    if (e) console.error("[stripe-webhook] aviso mensual:", e);
+  }
+
+  await logAudit({
+    action: "stripe.mensual", resource: "sale", resource_id: id, user_email: email,
+    metadata: { mes, charged: cobrado, currency: cur, paymentLink: linkId, subId, invoiceId: inv.id },
+    status: "success",
+  });
+}
+
+/** Un cobro mensual de enlace que no pasó: aviso a Holman para escribirle al cliente. */
+// deno-lint-ignore no-explicit-any
+async function avisarMensualFallido(stripe: Stripe, inv: any, subId: string) {
+  const sesion = await sesionDeEnlace(stripe, subId);
+  if (!sesion) return;
+  const plan = sesion.line_items?.data?.[0]?.description || "Plan mensual por enlace de Stripe";
+  const aviso = (Deno.env.get("HGG_AVISO_VENTAS") ?? "equipo@holmanglobalgroup.com").trim();
+  if (aviso && aviso !== "no") {
+    const e = await enviarCorreo(aviso, `⚠️ No se pudo cobrar el mes: ${plan}`,
+      `<p>Stripe no pudo cobrar el mes de <strong>${esc(plan)}</strong> (${(inv.amount_due ?? 0) / 100} ${String(inv.currency || "usd").toUpperCase()}).</p>
+<p>Cliente: ${esc(inv.customer_name || sesion.customer_details?.name || "sin nombre")} · ${esc(inv.customer_email || sesion.customer_details?.email || "sin correo")}${sesion.customer_details?.phone ? ` · ${esc(sesion.customer_details.phone)}` : ""}</p>
+<p>Stripe lo reintenta solo. Escríbele hoy para que revise su tarjeta.</p>`);
+    if (e) console.error("[stripe-webhook] aviso mensual fallido:", e);
+  }
+  await logAudit({
+    action: "stripe.mensual_fallido", resource: "stripe_invoice", resource_id: inv.id,
+    metadata: { subId }, status: "failure",
   });
 }
 

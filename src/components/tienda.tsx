@@ -60,6 +60,12 @@ type Product = {
   highlight?: boolean;
   customQuote?: boolean; // si true: el CTA va directo a WhatsApp para cotizar
   /**
+   * Enlace de pago de Stripe (buy.stripe.com) para planes mensuales que no
+   * pasan por el checkout del sitio. Vacío = el botón sigue abriendo WhatsApp.
+   * stripe-webhook ya guarda esos cobros solo en manual_sales.
+   */
+  enlacePago?: string;
+  /**
    * Otros productos que se compran desde esta misma tarjeta (botones extra,
    * con su precio en el texto). Lo usa la LLC: creación, declaración anual y
    * mantenimiento anual van en una sola fila.
@@ -88,6 +94,10 @@ function waLink(text: string) {
 // IMPORTANTE: los `id` son la clave con la que el backend (Supabase Edge
 // Function create-payment-intent → tabla `products`) determina el importe real
 // a cobrar. NO renombrar ids sin actualizar también la tabla `products`.
+
+// Enlace de pago mensual de DelegaWork Básico (USD 219, Stripe de Holman).
+// Mientras esté vacío, el botón abre WhatsApp.
+const ENLACE_DELEGAWORK_BASICO = "https://buy.stripe.com/cNi4gA3digHN5xp7PB9sk06";
 
 // Ecosistema DelegaWork: idéntico en los tres tiers de DelegaWork 360 (lo que
 // cambia entre tiers es el volumen de créditos y de servicios, no los módulos).
@@ -408,7 +418,7 @@ const PRODUCTS: Product[] = [
   // reunión con Holman y un plan a la medida— y la tienda muestra solo los
   // planes de DelegaWork con sus precios y nombres oficiales (en euros, del
   // PDF de embajadores). No se cobran aquí: el botón abre WhatsApp mientras
-  // llega el enlace de embajador de Holman. «Básico» (199 €) es provisional
+  // llega el enlace de embajador de Holman (salvo el Básico: ver abajo). «Básico» es provisional
   // hasta que Roger confirme el nombre. La `note` es cuántos clientes atiende
   // Sofía en cada plan (tabla de precios del 12-oct-2026). Sin número de
   // personas: parecía que ellas atendían a los clientes. Las herramientas
@@ -418,8 +428,11 @@ const PRODUCTS: Product[] = [
     category: "impulso",
     categoryLabel: "DelegaWork",
     tag: "Básico",
-    amount: "199 €",
-    precioEur: 199,
+    // 14 dic 2026 (Holman): precio fijo en dólares, cobrado por enlace de
+    // pago de Stripe (mensual). Los demás planes siguen en euros.
+    amount: "$219",
+    amountValue: 219,
+    enlacePago: ENLACE_DELEGAWORK_BASICO,
     unit: "USD / mes",
     title: "DelegaWork Básico.",
     subtitle: "Para empezar a ordenar tu negocio.",
@@ -1520,6 +1533,29 @@ export function Tienda() {
   );
 
   const boton = (p: Product) => {
+    if (p.enlacePago !== undefined) {
+      const enlace = p.enlacePago || waLink(p.whatsappText);
+      return (
+        <a
+          href={enlace}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="tienda-item-cta"
+          onClick={() => {
+            if (!p.enlacePago) return;
+            trackEvent("begin_checkout", {
+              item_id: p.id,
+              item_name: p.title.replace(/\.$/, ""),
+              value: convert(p.amountValue ?? 0),
+              currency: code,
+            });
+          }}
+        >
+          {p.cta}
+          <ArrowRightIcon />
+        </a>
+      );
+    }
     const isCheckout = !p.customQuote && typeof p.amountValue === "number";
     if (isCheckout && p.cuotas && formaDe(p) === "cuotas") {
       const { productId, n, monto } = p.cuotas;

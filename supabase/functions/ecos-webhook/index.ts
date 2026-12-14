@@ -73,8 +73,9 @@ Deno.serve(async (req) => {
       }
       case "invoice.paid": {
         const inv = await completo(event.data.object, "amount_paid", (id) => stripe.invoices.retrieve(id));
-        // Las cuotas de la tienda (Sentido y Marca) también son suscripciones,
-        // pero no son del club: las registra stripe-webhook.
+        // Las cuotas de la tienda (Sentido y Marca) y los planes mensuales por
+        // enlace de pago también son suscripciones, pero no son del club: las
+        // registra stripe-webhook.
         if (await esCuotaDeTienda(inv)) break;
         await recordPayment(inv);
         await causarComision(inv);
@@ -123,16 +124,21 @@ async function completo(obj: any, campo: string, traer: (id: string) => Promise<
   }
 }
 
-/** Si la factura es de un plan en cuotas de la tienda (hgg_tipo=cuotas). */
+/**
+ * Si la factura es de la tienda y no del club: un plan en cuotas
+ * (hgg_tipo=cuotas) o un plan mensual vendido por enlace de pago
+ * (hgg_tipo=enlace, dic 2026: DelegaWork Básico). Las registra stripe-webhook.
+ */
+const TIPOS_DE_TIENDA = ["cuotas", "enlace"];
 // deno-lint-ignore no-explicit-any
 async function esCuotaDeTienda(inv: any): Promise<boolean> {
   const md = inv?.parent?.subscription_details?.metadata;
-  if (md && typeof md === "object") return md.hgg_tipo === "cuotas";
+  if (md && typeof md === "object" && md.hgg_tipo) return TIPOS_DE_TIENDA.includes(md.hgg_tipo);
   const subId = invoiceSubscriptionId(inv);
   if (!subId) return false;
   try {
     const sub = await stripe.subscriptions.retrieve(subId);
-    return sub.metadata?.hgg_tipo === "cuotas";
+    return TIPOS_DE_TIENDA.includes(sub.metadata?.hgg_tipo as string);
   } catch {
     return false;
   }
