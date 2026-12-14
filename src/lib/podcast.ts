@@ -41,6 +41,16 @@ export const PODCAST_PORTADA = "/podcast/portada.jpg";
 
 export const EPISODIOS: Episodio[] = [
   {
+    slug: "enfoque-cierre",
+    titulo: "¿Cómo mantener el enfoque al cerrar el año?",
+    fecha: "2026-12-17",
+    minutos: 16,
+    resumen:
+      "Cómo cerrar el año sin perder lo que construiste: por qué la disciplina dura cuando nace de quién eres y no de una obligación, disfrutar sin culpa, el dinero en esta época, el círculo en el que te mueves y cuatro tips para llegar a 2027 con enfoque: tu porqué, actuar desde ya como quien quieres ser, preguntarte si lo que haces te acerca o te aleja y seguir tus hábitos con conciencia.",
+    imagen: "/podcast/enfoque-cierre.jpg",
+    youtube: "WFSKRC-_FlU",
+  },
+  {
     slug: "alianzas-sol",
     titulo: "¿Cómo crecer con alianzas estratégicas? con Sol Alarcón",
     fecha: "2026-12-14",
