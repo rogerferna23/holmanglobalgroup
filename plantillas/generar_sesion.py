@@ -43,6 +43,13 @@ from marca_hgg import (
 TITULO_DOC = "Sesión 1 a 1 HGG"
 
 
+def celda_cuarta(sesion: dict) -> tuple:
+    """Contacto si lo hay; si se omite, la celda nombra al coach (sin guion vacío)."""
+    if sesion.get("contacto"):
+        return ("Contacto", sesion["contacto"])
+    return ("Coach", "Holman Orjuela")
+
+
 def cargar_sesion(ruta: Path) -> dict:
     datos = json.loads(ruta.read_text(encoding="utf-8"))
     if not datos.get("coachee"):
@@ -155,7 +162,7 @@ def generar_pdf(sesion: dict, destino: Path) -> Path:
         tarjeta = Table(
             [[dato("Coachee", sesion["coachee"]), dato("Fecha", sesion["fecha"])],
              [dato("Tipo de sesión", sesion["tipo_sesion"]),
-              dato("Contacto", sesion["contacto"])]],
+              dato(*celda_cuarta(sesion))]],
             colWidths=[ancho_util / 2] * 2,
         )
         tarjeta.setStyle(TableStyle(tarjeta_base + [
@@ -288,7 +295,7 @@ def generar_docx(sesion: dict, destino: Path) -> Path:
     _anchos_fijos(tarjeta, (0.5, 0.5), ancho_util)
     datos = [[("Coachee", sesion["coachee"]), ("Fecha", sesion["fecha"])],
              [("Tipo de sesión", sesion["tipo_sesion"]),
-              ("Contacto", sesion["contacto"])]]
+              celda_cuarta(sesion)]]
     for fila, contenido in zip(tarjeta.rows, datos):
         for celda, (nombre, valor) in zip(fila.cells, contenido):
             _sombrear(celda, BG_2)
