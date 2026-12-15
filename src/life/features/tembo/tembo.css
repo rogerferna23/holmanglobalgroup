@@ -1,0 +1,69 @@
+/* ECOS Life dentro del sitio: todo queda encerrado en .life-root (src/life/LifeApp.tsx). */
+@scope (.life-root) {
+  /* Tembo, la mascota. Una imagen por ánimo; las animaciones le dan vida. */
+  .tembo {
+    display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 8px; overflow: hidden;
+    border-radius: 20px; border: 1px solid var(--gold-line); background: var(--card-bg); box-shadow: var(--card-shadow);
+  }
+  .tembo-avatar {
+    position: relative; flex: 0 0 auto; width: 92px; height: 92px;
+    display: grid; place-items: center; cursor: pointer; padding: 0; border: 0; background: none;
+    -webkit-tap-highlight-color: transparent;
+    animation: tembo-respira 3.2s ease-in-out infinite;
+  }
+  .tembo-cuerpo {
+    width: 88px; height: 88px; object-fit: contain; transform-origin: 50% 90%; user-select: none;
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .35)); animation: tembo-aparece .3s ease;
+  }
+  .tembo-globo { position: relative; min-width: 0; display: grid; gap: 2px; padding: 10px 12px; border-radius: 14px; background: var(--surface-2); flex: 1; }
+  .tembo-globo::before {
+    content: ''; position: absolute; left: -6px; top: 50%; width: 12px; height: 12px; transform: translateY(-50%) rotate(45deg);
+    background: var(--surface-2);
+  }
+  .tembo-globo strong { position: relative; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-text); }
+  .tembo-globo p { position: relative; font-size: 14px; line-height: 1.35; color: var(--fg); }
+
+  /* Emociones */
+  .tembo-feliz .tembo-avatar, .tembo-celebrando .tembo-avatar { animation: tembo-salta .55s cubic-bezier(.3, 1.6, .5, 1) 2; }
+  .tembo-celebrando .tembo-cuerpo { animation: tembo-baila .5s ease-in-out infinite alternate; }
+  .tembo-orgulloso .tembo-avatar { animation: tembo-late 1.6s ease-in-out infinite; }
+  .tembo-triste .tembo-avatar { animation: none; }
+  .tembo-preocupado .tembo-cuerpo { animation: tembo-tiembla 1.8s ease-in-out infinite; }
+  .tembo-durmiendo .tembo-avatar { animation: tembo-respira 4.5s ease-in-out infinite; }
+
+  .tembo-extranando .tembo-cuerpo { animation: tembo-baila .8s ease-in-out 3 alternate; }
+
+
+
+
+
+
+
+
+  @media (prefers-reduced-motion: reduce) {
+    .tembo-avatar, .tembo-cuerpo { animation: none !important; }
+  }
+
+  /* 📊 Resumen semanal */
+  .resumen { display: grid; gap: 12px; }
+  .resumen-top { display: flex; align-items: center; gap: 12px; }
+  .resumen-top img { flex: 0 0 auto; object-fit: contain; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .35)); }
+  .resumen-top > div { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .resumen-kicker { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-text); font-weight: 600; }
+  .resumen-msg { font-size: 14px; line-height: 1.35; color: var(--fg); }
+  .resumen-cerrar { flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; border: 0; background: var(--surface-2); color: var(--muted); cursor: pointer; }
+  .resumen-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .resumen-grid > div { display: grid; gap: 2px; padding: 10px 6px; border-radius: 12px; background: var(--surface-2); text-align: center; }
+  .resumen-grid b { font-family: var(--f-display); font-size: 18px; font-weight: 400; color: var(--fg); }
+  .resumen-grid span { font-size: 11px; color: var(--muted); line-height: 1.2; }
+  .resumen-linea { font-size: 13px; color: var(--muted); }
+  .resumen-linea b { color: var(--fg); font-weight: 600; }
+  @media (max-width: 360px) { .resumen-grid { grid-template-columns: repeat(2, 1fr); } }
+}
+
+@keyframes tembo-respira { 50% { transform: scale(1.04); } }
+@keyframes tembo-salta { 0% { transform: translateY(0); } 40% { transform: translateY(-6px) scale(1.04); } 100% { transform: translateY(0); } }
+@keyframes tembo-baila { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+@keyframes tembo-late { 50% { transform: scale(1.05); } }
+@keyframes tembo-tiembla { 0%, 60%, 100% { transform: translateX(0); } 70% { transform: translateX(-3px); } 80% { transform: translateX(3px); } 90% { transform: translateX(-2px); } }
+@keyframes tembo-aparece { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }

@@ -18,9 +18,11 @@ const I = ICONOS;
 // adentro). Comunidad tiene su entrada (oct 2026: estaba escondida en Inicio).
 // «Mi proceso» solo aparece a quien tiene programa; a los demás, Inicio les
 // muestra la invitación a la Sesión de Claridad.
-type ItemNav = { path: string; label: string; icon: ReactNode; end?: boolean; biblioteca?: boolean; proceso?: boolean; agenda?: boolean };
+type ItemNav = { path: string; label: string; icon: ReactNode; end?: boolean; biblioteca?: boolean; proceso?: boolean; agenda?: boolean; libre?: boolean };
 const NAV: ItemNav[] = [
   { path: "", label: "Inicio", icon: I.home, end: true },
+  // ECOS Life (dic 2026): hábitos, racha, metas y diario. Abierto para toda cuenta, también el Básico.
+  { path: "/vida", label: "ECOS Life", icon: I.sol, libre: true },
   // Mi proceso (oct 2026): el avance de los clientes de HGG.
   { path: "/proceso", label: "Mi proceso", icon: I.proceso, proceso: true },
   { path: "/clases", label: "Clases", icon: I.cal },
@@ -103,7 +105,7 @@ export default function ClubLayout({ base = CLUB.panel }: { base?: string }) {
           {nav.map((it) => (
             <NavLink key={it.path} to={`${base}${it.path}`} end={it.end} title={it.label} className={({ isActive }) => `club-nav-item${isActive || (it.biblioteca && enBiblioteca(pathname)) ? " active" : ""}`} onClick={() => setOpen(false)}>
               <span className="club-nav-icon">{it.icon}</span><span className="club-nav-label">{it.label}</span>
-              {!it.agenda && !it.proceso && !acceso && it.path !== "" && it.path !== "/clases" && <span className="club-nav-lock" aria-label="Bloqueado"><Candado /></span>}
+              {!it.agenda && !it.proceso && !it.libre && !acceso && it.path !== "" && it.path !== "/clases" && <span className="club-nav-lock" aria-label="Bloqueado"><Candado /></span>}
             </NavLink>
           ))}
         </nav>

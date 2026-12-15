@@ -68,6 +68,8 @@ export const CLUB = {
   cuenta: "/ecos/panel/cuenta",
   /** Mi proceso: el avance del cliente de HGG (meta, sesiones, compromisos, rueda). */
   proceso: "/ecos/panel/proceso",
+  /** ECOS Life dentro del club (hábitos, racha, metas, diario, Biblia): abierto para toda cuenta. */
+  vida: "/ecos/panel/vida",
   /** Mis clientes: para quien lleva las redes de clientes de HGG (Sol). Anota avances, piezas y números. */
   equipo: "/ecos/panel/equipo",
   /** Mi agenda: solo para quien da Sesiones de Claridad del equipo (Zack). */

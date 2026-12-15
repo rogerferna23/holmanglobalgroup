@@ -1,0 +1,66 @@
+/* ECOS Life dentro del sitio: todo queda encerrado en .life-root (src/life/LifeApp.tsx). */
+@scope (.life-root) {
+  /* Finanzas: registro simple de ingresos y gastos. */
+  .fz-month { display: flex; align-items: center; gap: 8px; }
+  .fz-arrow {
+    width: 44px; height: 44px; flex: 0 0 auto; border-radius: 50%;
+    border: 1px solid var(--line-strong); background: var(--surface-2);
+    font-size: 22px; line-height: 1; cursor: pointer;
+  }
+  .fz-month-name {
+    flex: 1; min-width: 0; text-align: center; font-family: var(--f-display); font-size: 18px;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .fz-today {
+    font-family: var(--f-body); font-size: 12px; color: var(--gold-text); background: none; border: 0;
+    cursor: pointer; padding: 4px 8px; min-height: 28px; text-decoration: underline; text-underline-offset: 3px;
+  }
+
+  .fz-summary { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .fz-summary > div { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px; min-width: 0; }
+  .fz-summary dt { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted-2); font-weight: 600; }
+  .fz-summary dd { margin: 2px 0 0; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .fz-summary .fz-balance { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .fz-summary .fz-balance dd { font-size: 20px; }
+  .fz-pos { color: var(--ok); }
+  .fz-neg { color: var(--danger); }
+  .fz-out { color: var(--fg); }
+
+  .fz-days { display: flex; flex-direction: column; gap: 14px; }
+  .fz-day-title { font-family: var(--f-body); font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+  .fz-list { list-style: none; margin: 0; padding: 0; }
+  .fz-row {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px;
+    padding: 8px 0; border-top: 1px solid var(--line); min-height: 56px;
+  }
+  .fz-row:first-child { border-top: 0; }
+  .fz-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .fz-cat-name { font-weight: 600; }
+  .fz-note { font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fz-amt { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+  .fz-row .cd-compact { border-color: var(--line-strong); color: var(--muted); padding: 0 12px; }
+  .fz-row .cd-box { flex: 1 1 100%; }
+
+  /* Hoja */
+  .fz-toggle {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px;
+    background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: 999px;
+  }
+  .fz-toggle button {
+    min-height: 44px; border: 0; border-radius: 999px; background: none; cursor: pointer;
+    font-weight: 600; font-size: 15px; color: var(--muted);
+  }
+  .fz-toggle .fz-t-gasto[aria-checked='true'] { background: var(--danger); color: var(--on-gold); }
+  .fz-toggle .fz-t-ingreso[aria-checked='true'] { background: var(--ok); color: var(--on-gold); }
+  .fz-amount { position: relative; }
+  .fz-amount > span { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 20px; pointer-events: none; }
+  .fz-amount .ui-input { padding-left: 34px; font-size: 22px; font-variant-numeric: tabular-nums; min-height: 52px; }
+  .fz-label { font-size: 12px; color: var(--muted); font-weight: 600; letter-spacing: .02em; }
+  .fz-cats { display: flex; flex-wrap: wrap; gap: 8px; }
+  .fz-cat {
+    min-height: 44px; padding: 0 16px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--line-strong); background: var(--surface); font-size: 14px;
+  }
+  .fz-cat[aria-checked='true'] { border-color: var(--gold); background: var(--gold-soft); }
+  .fz-error { color: var(--danger); font-size: 13px; }
+}

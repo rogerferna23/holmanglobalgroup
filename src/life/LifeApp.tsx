@@ -1,0 +1,180 @@
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { NavLink, Navigate, Route, Routes } from 'react-router-dom';
+import type { AuthUser } from './lib/auth/AuthService';
+import { AppDataProvider, useAppData } from './lib/AppData';
+import { setLifeModo } from './lib/backend';
+import { ruta, setLifeBase } from './lib/ruta';
+import { Button } from './components/ui';
+import { LogoIcon } from './components/Logo';
+import Hoy from './screens/Hoy';
+import Areas, { AreaDetalle } from './screens/Areas';
+import Metas from './screens/Metas';
+import Diario from './screens/Diario';
+import Perfil from './screens/Perfil';
+import Onboarding from './screens/Onboarding';
+import { ThemeProvider, useTheme } from './features/core/theme';
+import { SessionContext, type SessionActions } from './features/core/session';
+import { useAchievementSync } from './features/core/useAchievementSync';
+import { IconAreas, IconDiario, IconHoy, IconMetas, IconPerfil } from './features/core/icons';
+import { LevelUpWatcher } from './features/core/celebrations';
+import { ESLOGAN } from './data/marca';
+import './styles/tokens.css';
+import './styles/base.css';
+import './styles/app.css';
+import './styles/premium.css';
+
+/**
+ * ECOS Life dentro del sitio (app ECOS). Se monta bajo una ruta con «/*»:
+ * en el panel del club (CLUB.vida) con la sesión del sitio y la base del club,
+ * o en la vista previa de desarrollo con datos en el navegador.
+ * Todo queda dentro de .life-root (estilos con @scope), sin tocar el resto del sitio.
+ */
+export interface LifeAppProps {
+  user: AuthUser;
+  /** Ruta donde está montada, p. ej. /ecos/panel/vida. */
+  base: string;
+  modo?: 'supabase' | 'local';
+  /** Cerrar sesión: lo maneja el club. */
+  onSignOut?: () => Promise<void>;
+}
+
+export default function LifeApp({ user, base, modo = 'supabase', onSignOut }: LifeAppProps) {
+  // Se fijan antes de pintar a los hijos: las pantallas y el store los leen al crearse.
+  setLifeBase(base);
+  setLifeModo(modo);
+
+  const session = useMemo<SessionActions>(
+    () => ({
+      signOut: async () => {
+        await onSignOut?.();
+      },
+      // Borrar la cuenta va en «Mi cuenta» del club (cancela antes la suscripción de Stripe).
+      deleteAccount: async () => {
+        throw new Error('Borra tu cuenta desde Mi cuenta.');
+      },
+    }),
+    [onSignOut],
+  );
+
+  return (
+    <ThemeProvider>
+      <SessionContext.Provider value={session}>
+        <AppDataProvider key={`${modo}:${user.id}`} user={user}>
+          <Shell />
+        </AppDataProvider>
+      </SessionContext.Provider>
+    </ThemeProvider>
+  );
+}
+
+function Splash() {
+  const { aplicado } = useTheme();
+  return (
+    <div className="app-splash" role="status" aria-label="Cargando">
+      <div className="app-splash-logo">
+        <LogoIcon size={88} variant={aplicado} />
+      </div>
+      <p className="app-splash-eslogan">{ESLOGAN}</p>
+    </div>
+  );
+}
+
+function Shell() {
+  const { profile, loading, error, refresh } = useAppData();
+  const { setPref } = useTheme();
+  const [retrying, setRetrying] = useState(false);
+
+  useEffect(() => {
+    setPref(profile?.tema ?? 'sistema');
+  }, [profile?.tema, setPref]);
+
+  const retry = useCallback(async () => {
+    setRetrying(true);
+    await refresh();
+    setRetrying(false);
+  }, [refresh]);
+
+  if (loading) return <Splash />;
+  if (error) {
+    return (
+      <div className="app-center">
+        <div className="app-error" role="alert">
+          <h1>No pudimos cargar tus datos</h1>
+          <p className="ui-muted">Revisa tu conexión a internet y vuelve a intentarlo.</p>
+          <p className="app-error-detail">{error}</p>
+          <Button onClick={retry} disabled={retrying}>
+            {retrying ? 'Cargando…' : 'Reintentar'}
+          </Button>
+        </div>
+      </div>
+    );
+  }
+  if (!profile?.onboardingCompleto) return <Onboarding />;
+
+  return (
+    <>
+      <Routes>
+        <Route index element={<Hoy />} />
+        <Route path="areas" element={<Areas />} />
+        <Route path="areas/:areaId" element={<AreaDetalle />} />
+        <Route path="metas" element={<Metas />} />
+        <Route path="diario" element={<Diario />} />
+        <Route path="perfil" element={<Perfil />} />
+        <Route path="*" element={<Navigate to={ruta('/')} replace />} />
+      </Routes>
+      <BottomNav />
+      <AchievementToast />
+      <LevelUpWatcher />
+    </>
+  );
+}
+
+const NAV: { to: string; label: string; icon: ReactNode; end?: boolean }[] = [
+  { to: '/', label: 'Hoy', icon: <IconHoy />, end: true },
+  { to: '/areas', label: 'Áreas', icon: <IconAreas /> },
+  { to: '/metas', label: 'Metas', icon: <IconMetas /> },
+  { to: '/diario', label: 'Diario', icon: <IconDiario /> },
+  { to: '/perfil', label: 'Perfil', icon: <IconPerfil /> },
+];
+
+function BottomNav() {
+  return (
+    <nav className="app-nav" aria-label="Secciones de ECOS Life">
+      <div className="app-nav-inner">
+        {NAV.map((it) => (
+          <NavLink key={it.to} to={ruta(it.to)} end={it.end} className="app-nav-item">
+            {it.icon}
+            <span>{it.label}</span>
+          </NavLink>
+        ))}
+      </div>
+    </nav>
+  );
+}
+
+/** Guarda los logros cumplidos y avisa cuando se desbloquea uno nuevo. */
+function AchievementToast() {
+  const { nuevos, descartar } = useAchievementSync();
+  useEffect(() => {
+    if (nuevos.length === 0) return;
+    const t = window.setTimeout(descartar, 5000);
+    return () => window.clearTimeout(t);
+  }, [nuevos, descartar]);
+  if (nuevos.length === 0) return null;
+  const primero = nuevos[0];
+  return (
+    <div className="app-toast" role="status">
+      <span className="app-toast-icon" aria-hidden="true">{primero.icono}</span>
+      <span className="app-toast-text">
+        <strong>Logro desbloqueado</strong>
+        <span>
+          {primero.nombre}
+          {nuevos.length > 1 ? ` y ${nuevos.length - 1} más` : ''}
+        </span>
+      </span>
+      <button type="button" className="app-toast-close" aria-label="Cerrar aviso" onClick={descartar}>
+        ×
+      </button>
+    </div>
+  );
+}

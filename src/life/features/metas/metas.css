@@ -1,0 +1,99 @@
+/* ECOS Life dentro del sitio: todo queda encerrado en .life-root (src/life/LifeApp.tsx). */
+@scope (.life-root) {
+  /* Metas: pantalla, tarjeta y hoja de edición. */
+  .mt-filter {
+    display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+    margin: 0 -16px; padding: 2px 16px; -webkit-overflow-scrolling: touch;
+  }
+  .mt-filter::-webkit-scrollbar { display: none; }
+  .mt-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .mt-chip {
+    display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto;
+    min-height: 44px; padding: 0 16px; border-radius: 999px;
+    background: var(--surface); border: 1px solid var(--line-strong);
+    font-size: 14px; cursor: pointer; white-space: nowrap;
+  }
+  .mt-chip[aria-pressed='true'], .mt-chip[aria-checked='true'] {
+    border-color: var(--gold); background: var(--gold-soft); color: var(--fg);
+  }
+  .mt-label { font-size: 12px; color: var(--muted); font-weight: 600; letter-spacing: .02em; }
+
+  .mt-segment {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px;
+    background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: 999px;
+  }
+  .mt-segment button {
+    min-height: 40px; border: 0; border-radius: 999px; background: none; cursor: pointer;
+    font-weight: 600; font-size: 14px; color: var(--muted);
+  }
+  .mt-segment button[aria-checked='true'] { background: var(--gold); color: var(--on-gold); }
+
+  .mt-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mt-error { color: var(--danger); font-size: 13px; }
+
+  .mt-steps-edit { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .mt-steps-edit li { display: flex; gap: 8px; align-items: center; }
+  .mt-remove { width: 44px; height: 44px; flex: 0 0 auto; }
+  .mt-add-step { display: flex; gap: 8px; }
+  .mt-add-step .ui-input { flex: 1; min-width: 0; }
+  .mt-add-step .ui-btn { flex: 0 0 auto; }
+
+  /* Secciones */
+  .mt-section { display: flex; flex-direction: column; gap: 12px; }
+  .mt-section-title {
+    font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--gold-text);
+    font-family: var(--f-body); font-weight: 600; display: flex; gap: 8px; align-items: center;
+  }
+  .mt-section-title span { color: var(--muted-2); letter-spacing: 0; }
+
+  /* Tarjeta de meta */
+  .mt-card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0;
+  }
+  .mt-card-done { border-color: var(--gold-line); }
+  .mt-card-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .mt-deadline { font-size: 12px; color: var(--muted); margin-left: auto; }
+  .mt-late { color: var(--danger); font-weight: 600; }
+  .mt-done-tag {
+    margin-left: auto; font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--gold-text); border: 1px solid var(--gold-line); padding: 3px 10px; border-radius: 999px;
+  }
+  .mt-title { font-size: 18px; overflow-wrap: anywhere; }
+  .mt-desc { color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+  .mt-progress-row { display: flex; align-items: center; gap: 10px; }
+  .mt-progress-row .ui-progress { flex: 1; }
+  .mt-pct { font-size: 13px; color: var(--gold-text); font-variant-numeric: tabular-nums; min-width: 40px; text-align: right; }
+
+  .mt-counter { display: flex; align-items: center; gap: 10px; }
+  .mt-step-btn {
+    width: 48px; height: 48px; flex: 0 0 auto; border-radius: 50%;
+    border: 1px solid var(--line-strong); background: var(--surface-2);
+    font-size: 22px; line-height: 1; cursor: pointer;
+  }
+  .mt-step-btn:disabled { opacity: .4; cursor: not-allowed; }
+  .mt-step-btn:active:not(:disabled) { border-color: var(--gold); }
+  .mt-value {
+    flex: 1; min-width: 0; min-height: 48px; border: 1px dashed var(--line-strong); border-radius: var(--radius-sm);
+    background: none; cursor: pointer; font-variant-numeric: tabular-nums; color: var(--muted);
+  }
+  .mt-value strong { color: var(--fg); font-size: 20px; font-weight: 600; }
+  .mt-type { flex: 1; min-width: 0; display: flex; gap: 8px; }
+  .mt-type .ui-input { flex: 1; min-width: 0; text-align: center; }
+  .mt-steps { display: flex; flex-direction: column; }
+
+  .mt-card-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .mt-card-actions .ui-btn { min-height: 44px; padding: 0 14px; font-size: 13px; }
+  .mt-xp { margin-left: auto; font-size: 12px; color: var(--gold-text); font-variant-numeric: tabular-nums; }
+
+  /* Explicación de metas */
+  .mt-ayuda {
+    display: grid; gap: 10px; padding: 14px 16px; border-radius: var(--radius);
+    border: 1px solid var(--gold-line); background: var(--gold-soft); font-size: 14px; line-height: 1.45; color: var(--fg);
+  }
+  .mt-ayuda-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .mt-ayuda-top strong { font-size: 15px; }
+  .mt-ayuda-cerrar { width: 32px; height: 32px; border-radius: 50%; border: 0; background: var(--surface-2); color: var(--muted); cursor: pointer; font-size: 14px; }
+  .mt-ayuda ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+  .mt-ayuda-abrir { justify-self: start; }
+}

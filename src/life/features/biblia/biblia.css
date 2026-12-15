@@ -1,0 +1,108 @@
+/* ECOS Life dentro del sitio: todo queda encerrado en .life-root (src/life/LifeApp.tsx). */
+@scope (.life-root) {
+  /* Plan bíblico (todos los planes de lectura) */
+  .bb-total { display: flex; flex-direction: column; gap: 8px; }
+  .bb-total-line { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px; color: var(--muted); }
+  .bb-total-line strong { font-family: var(--f-display); font-weight: 400; font-size: 24px; color: var(--fg); font-variant-numeric: tabular-nums; }
+  .bb-pct { color: var(--gold-text); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  .bb-nav { display: flex; align-items: center; gap: 8px; }
+  .bb-arrow {
+    width: 44px; height: 44px; flex: 0 0 auto; border-radius: 50%;
+    border: 1px solid var(--line-strong); background: var(--surface-2);
+    font-size: 22px; line-height: 1; cursor: pointer;
+  }
+  .bb-arrow:disabled { opacity: .35; cursor: not-allowed; }
+  .bb-nav-title { flex: 1; min-width: 0; text-align: center; display: flex; flex-direction: column; }
+  .bb-nav-title > span { font-family: var(--f-display); font-size: 18px; }
+  .bb-of { color: var(--muted-2); font-size: 14px; }
+  .bb-nav-title small { font-size: 12px; color: var(--gold-text); }
+
+  .bb-readings { display: flex; flex-direction: column; }
+  .bb-reading { display: flex; align-items: baseline; gap: 10px; }
+  .bb-day {
+    flex: 0 0 34px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--muted-2); font-weight: 600;
+  }
+  .bb-error { color: var(--danger); font-size: 13px; }
+
+  .bb-overview { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
+  .bb-overview-title { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .bb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(30px, 1fr)); gap: 4px; }
+  .bb-cell {
+    position: relative; aspect-ratio: 1; min-height: 30px; padding: 0; overflow: hidden;
+    border-radius: 6px; border: 1px solid var(--line); background: var(--surface-2); cursor: pointer;
+  }
+  .bb-cell i { position: absolute; inset: 0; background: var(--gold); }
+  .bb-cell span {
+    position: relative; font-size: 10px; font-variant-numeric: tabular-nums; color: var(--muted-2);
+  }
+  .bb-cell-full span, .bb-cell-high span { color: var(--on-gold); font-weight: 600; }
+  .bb-cell-current { outline: 2px solid var(--fg); outline-offset: 1px; }
+
+  /* Tarjeta "Lectura de hoy" en la pantalla Hoy: vidrio con un toque violeta (Espiritualidad) */
+  .bh {
+    position: relative; overflow: hidden;
+    display: flex; flex-direction: column; gap: 12px;
+    padding: 18px 16px 14px; border-radius: 20px;
+    border: 1px solid rgba(139, 123, 232, .35);
+    background:
+      radial-gradient(120% 90% at 0% 0%, rgba(139, 123, 232, .28) 0%, rgba(139, 123, 232, 0) 55%),
+      linear-gradient(160deg, #1A1F33 0%, #121A23 60%, #0F161E 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 12px 30px -14px rgba(60, 40, 160, .55);
+    color: #FFFFFF;
+  }
+  .bh::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(120deg, rgba(255, 255, 255, .07) 0%, rgba(255, 255, 255, 0) 35%);
+  }
+  :scope[data-theme='claro'] .bh {
+    background:
+      radial-gradient(120% 90% at 0% 0%, rgba(122, 105, 224, .18) 0%, rgba(122, 105, 224, 0) 55%),
+      linear-gradient(160deg, #FFFFFF 0%, #F6F4FD 100%);
+    border-color: rgba(122, 105, 224, .3);
+    box-shadow: inset 0 1px 0 #FFFFFF, 0 12px 28px -16px rgba(80, 60, 180, .35);
+    color: var(--fg);
+  }
+  .bh-top { display: flex; align-items: center; gap: 12px; }
+  .bh-icon {
+    width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; flex: 0 0 auto;
+    color: #C9BFFF;
+    background: radial-gradient(circle at 35% 30%, rgba(201, 191, 255, .35), rgba(139, 123, 232, .14) 70%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .15), 0 0 0 1px rgba(139, 123, 232, .35);
+  }
+  :scope[data-theme='claro'] .bh-icon { color: #6A58D6; }
+  .bh-head { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .bh-kicker { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--gold-text); font-weight: 600; }
+  .bh-sub { font-size: 13px; color: var(--muted); }
+  .bh-pasaje { font-family: var(--f-display); font-size: 28px; line-height: 1.15; margin: 2px 0 0; }
+  .bh-actions { display: grid; grid-template-columns: auto 1fr; gap: 10px; position: relative; z-index: 1; }
+  .bh-actions .ui-btn { text-decoration: none; }
+  .bh-foot { display: flex; align-items: center; gap: 10px; position: relative; z-index: 1; }
+  .bh-bar { flex: 1; height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--fg) 10%, transparent); overflow: hidden; }
+  .bh-bar > i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #8B7BE8, var(--acc)); }
+  .bh-count { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bh-link { font-size: 12px; font-weight: 600; color: var(--gold-text); text-decoration: none; white-space: nowrap; }
+  .bh-done { gap: 10px; }
+  .bh-icon-done { color: var(--on-acc); font-size: 20px; font-weight: 700; background: var(--gold-metal); box-shadow: 0 4px 14px -4px rgba(var(--acc-rgb), .6); }
+  .bh-next { font-size: 14px; color: var(--muted); position: relative; z-index: 1; }
+  .bh-next strong { color: var(--fg); font-weight: 600; }
+  button.bh-link { background: none; border: 0; padding: 6px 0; cursor: pointer; font: inherit; font-size: 12px; font-weight: 600; }
+
+  /* Preguntas del plan de lectura */
+  .plan-sel { display: grid; gap: 10px; margin-top: 12px; }
+  .plan-sel-desde { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; }
+  .plan-sel select { width: 100%; }
+
+  /* Libros que ya leí */
+  .ll { display: grid; gap: 10px; padding: 12px; border-radius: 14px; border: 1px solid var(--line); }
+  .ll-grupo { display: grid; gap: 8px; }
+  .ll-grupo-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .ll-todos { border: 0; background: none; color: var(--gold-text); font: inherit; font-size: 12px; cursor: pointer; text-decoration: underline; }
+  .ll-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ll-chip {
+    padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line-strong); background: transparent;
+    color: var(--muted); font: inherit; font-size: 12px; cursor: pointer;
+  }
+  .ll-chip[aria-pressed='true'] { border-color: var(--gold-line); background: rgba(var(--acc-rgb), .16); color: var(--fg); }
+}

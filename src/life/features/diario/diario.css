@@ -1,0 +1,54 @@
+/* ECOS Life dentro del sitio: todo queda encerrado en .life-root (src/life/LifeApp.tsx). */
+@scope (.life-root) {
+  /* Diario */
+  .dr-streak {
+    display: flex; align-items: baseline; gap: 10px;
+    padding: 14px 16px; border-radius: var(--radius);
+    background: var(--gold-soft); border: 1px solid var(--gold-line);
+  }
+  .dr-streak strong { font-family: var(--f-display); font-size: 30px; font-weight: 400; color: var(--gold-text); line-height: 1; font-variant-numeric: tabular-nums; }
+  .dr-streak span { color: var(--fg); font-size: 14px; }
+
+  .dr-form { display: flex; flex-direction: column; gap: 14px; }
+  .dr-label { font-size: 12px; color: var(--muted); font-weight: 600; letter-spacing: .02em; display: flex; gap: 8px; }
+  .dr-energy-name { color: var(--gold-text); }
+  .dr-energy { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .dr-energy button {
+    min-height: 48px; border-radius: var(--radius-sm); cursor: pointer;
+    border: 1px solid var(--line-strong); background: var(--surface-2);
+    font-weight: 600; font-size: 16px; font-variant-numeric: tabular-nums; color: var(--muted);
+  }
+  .dr-energy button.dr-on { background: var(--gold-soft); border-color: var(--gold-line); color: var(--fg); }
+  .dr-energy button[aria-checked='true'] { background: var(--gold); border-color: var(--gold); color: var(--on-gold); }
+  .dr-energy-ends { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted-2); }
+  .dr-error { color: var(--danger); font-size: 13px; }
+  .dr-form-actions { display: flex; gap: 8px; justify-content: flex-end; }
+  .dr-form-actions .ui-btn { flex: 1 1 0; }
+  .dr-saved { color: var(--ok); font-size: 14px; font-weight: 600; }
+
+  .dr-view { margin: 0; display: flex; flex-direction: column; gap: 12px; }
+  .dr-view dt { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted-2); font-weight: 600; }
+  .dr-view dd { margin: 2px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .dr-view-energy { display: flex; align-items: center; gap: 8px; }
+
+  .dr-dots { display: inline-flex; gap: 4px; }
+  .dr-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line-strong); }
+  .dr-dots i.dr-on { background: var(--gold); }
+
+  .dr-past { display: flex; flex-direction: column; gap: 10px; }
+  .dr-section-title { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--gold-text); font-family: var(--f-body); font-weight: 600; }
+  .dr-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .dr-item { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .dr-item-open { border-color: var(--gold-line); }
+  .dr-item-head {
+    display: flex; align-items: center; gap: 12px; width: 100%;
+    min-height: 52px; padding: 0 16px; background: none; border: 0; cursor: pointer; text-align: left;
+  }
+  .dr-item-date { flex: 1; min-width: 0; font-weight: 600; }
+  .dr-chev { width: 8px; height: 8px; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: rotate(45deg); transition: transform .15s ease; margin-top: -4px; }
+  .dr-item-open .dr-chev { transform: rotate(225deg); margin-top: 4px; }
+  .dr-item-body { padding: 4px 16px 16px; display: flex; flex-direction: column; gap: 14px; border-top: 1px solid var(--line); padding-top: 14px; }
+  .dr-item-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-start; }
+  .dr-item-actions > .ui-btn { flex: 1 1 auto; }
+  .dr-item-actions > .cd-box { flex: 1 1 100%; }
+}

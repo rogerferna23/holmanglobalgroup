@@ -1,0 +1,14 @@
+/* ECOS Life dentro del sitio: todo queda encerrado en .life-root (src/life/LifeApp.tsx). */
+@scope (.life-root) {
+  .cd-box {
+    display: flex; flex-direction: column; gap: 10px;
+    padding: 12px; border-radius: var(--radius-sm);
+    border: 1px solid var(--danger); background: var(--surface-2);
+  }
+  .cd-box-compact { padding: 8px; gap: 8px; }
+  .cd-msg { font-size: 13px; color: var(--muted); }
+  .cd-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+  .cd-actions .ui-btn { flex: 1 1 auto; }
+  .cd-yes { background: var(--danger); color: var(--on-gold); border-color: var(--danger); }
+  .cd-compact { min-height: 44px; padding: 0 14px; font-size: 13px; }
+}

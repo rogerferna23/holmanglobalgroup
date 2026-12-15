@@ -1,0 +1,80 @@
+/* ECOS Life dentro del sitio: todo queda encerrado en .life-root (src/life/LifeApp.tsx). */
+@scope (.life-root) {
+  /* Sistema visual ECOS Life: la paleta Oro ECOS de Holman Global Group, en oscuro y claro.
+     El tema lo pone la app en <html data-theme="oscuro|claro">. Usa siempre estos tokens. */
+
+  :scope {
+    color-scheme: dark;
+    --bg: #0B1016;
+    --bg-2: #0E141C;
+    --surface: #131B25;
+    --surface-2: #1A2430;
+    --fg: #FFFFFF;
+    --muted: #B8BEC7;
+    --muted-2: #6B7380;
+    --line: rgba(255, 255, 255, 0.08);
+    --line-strong: rgba(255, 255, 255, 0.16);
+
+    /* Dorado de marca: --gold para rellenos (botones, barras), --gold-text para texto dorado. */
+    --gold: var(--acc);
+    --gold-text: var(--acc);
+    --gold-soft: rgba(var(--acc-rgb), 0.13);
+    --gold-line: rgba(var(--acc-rgb), 0.25);
+    --on-gold: var(--on-acc);
+
+    --ok: #4CAF7A;
+    --danger: #E8735A;
+
+    --f-display: 'Questrial', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    --f-body: 'Josefin Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+
+    --radius: 16px;
+    --radius-sm: 10px;
+    --nav-h: 64px;
+  }
+
+  :scope[data-theme='claro'] {
+    color-scheme: light;
+    --bg: #F4F5F7;
+    --bg-2: #ECEEF1;
+    --surface: #FFFFFF;
+    --surface-2: #F7F8FA;
+    --fg: #0E141C;
+    --muted: #4E5866;
+    --muted-2: #7C8592;
+    --line: rgba(14, 20, 28, 0.10);
+    --line-strong: rgba(14, 20, 28, 0.18);
+
+    --gold: var(--acc);
+    --gold-text: var(--acc-text-claro);
+    --gold-soft: rgba(var(--acc-rgb), 0.16);
+    --gold-line: rgba(var(--acc-lo-rgb), 0.35);
+    --on-gold: var(--on-acc);
+
+    --ok: #3E9A68;
+    --danger: #D9604A;
+  }
+
+  /* Color de acento que elige cada persona en Perfil (<html data-acento>). Dorado es el de la marca. */
+  :scope { --on-acc: #0B1016; }
+  :scope {
+    --acc-hi: #FFE38A; --acc: #F0B800; --acc-lo: #C99400; --acc-2: #F3C64A; --acc-text-claro: #8A6A00;
+    --acc-rgb: 240, 184, 0; --acc-hi-rgb: 255, 227, 138; --acc-lo-rgb: 176, 138, 0;
+  }
+  :scope[data-acento='esmeralda'] {
+    --acc-hi: #A8F0CF; --acc: #2FCB8A; --acc-lo: #14965F; --acc-2: #6FE0AE; --acc-text-claro: #0D7048;
+    --acc-rgb: 47, 203, 138; --acc-hi-rgb: 168, 240, 207; --acc-lo-rgb: 20, 150, 95;
+  }
+  :scope[data-acento='zafiro'] {
+    --acc-hi: #B8D3FF; --acc: #5B97FF; --acc-lo: #2F63D8; --acc-2: #8DB8FF; --acc-text-claro: #1F4FB8;
+    --acc-rgb: 91, 151, 255; --acc-hi-rgb: 184, 211, 255; --acc-lo-rgb: 47, 99, 216;
+  }
+  :scope[data-acento='rosa'] {
+    --acc-hi: #FFD1E2; --acc: #F27BA8; --acc-lo: #CC4A80; --acc-2: #F9A6C6; --acc-text-claro: #A8305F;
+    --acc-rgb: 242, 123, 168; --acc-hi-rgb: 255, 209, 226; --acc-lo-rgb: 204, 74, 128;
+  }
+  :scope[data-acento='amatista'] {
+    --acc-hi: #DCD0FF; --acc: #A88BFF; --acc-lo: #7655E0; --acc-2: #C3B0FF; --acc-text-claro: #5B3CC4;
+    --acc-rgb: 168, 139, 255; --acc-hi-rgb: 220, 208, 255; --acc-lo-rgb: 118, 85, 224;
+  }
+}

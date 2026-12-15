@@ -1,0 +1,134 @@
+/* ECOS Life dentro del sitio: todo queda encerrado en .life-root (src/life/LifeApp.tsx). */
+@scope (.life-root) {
+  /* Base + clases del kit compartido (src/components/ui.tsx). No editar desde las features:
+     cada feature pone sus estilos en su propio archivo .css. */
+
+  * { box-sizing: border-box; }
+
+  :scope {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--f-body);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { font-family: var(--f-display); font-weight: 400; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+  p { margin: 0; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 6px; }
+
+  /* Pantalla */
+  .ui-screen {
+    max-width: 640px;
+    margin: 0 auto;
+    padding-top: calc(20px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(var(--nav-h) + 28px + env(safe-area-inset-bottom, 0px));
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .ui-screen-head { display: flex; flex-direction: column; gap: 4px; margin-bottom: 4px; }
+  .ui-screen-head h1 { font-size: 26px; }
+  .ui-screen-head p { color: var(--muted); font-size: 14px; }
+
+  /* Tarjeta */
+  .ui-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+  .ui-card-title {
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gold-text);
+    font-weight: 600;
+  }
+
+  /* Botones */
+  .ui-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 44px; padding: 0 18px;
+    border-radius: 999px; border: 1px solid transparent;
+    font-weight: 600; font-size: 14px; cursor: pointer;
+    transition: transform .12s ease, background .15s ease, border-color .15s ease;
+  }
+  .ui-btn:active { transform: scale(0.98); }
+  .ui-btn:disabled { opacity: .5; cursor: not-allowed; }
+  .ui-btn-primary { background: var(--gold); color: var(--on-gold); }
+  .ui-btn-ghost { background: transparent; border-color: var(--line-strong); color: var(--fg); }
+  .ui-btn-ghost:hover { border-color: var(--gold-line); }
+  .ui-btn-danger { background: transparent; border-color: var(--danger); color: var(--danger); }
+  .ui-btn-block { width: 100%; }
+
+  /* Campos */
+  .ui-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .ui-field label { font-size: 12px; color: var(--muted); font-weight: 600; letter-spacing: .02em; }
+  .ui-input, .ui-select, .ui-textarea {
+    width: 100%; min-height: 44px; padding: 10px 12px;
+    background: var(--surface-2); border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm); outline: none;
+  }
+  .ui-input:focus, .ui-select:focus, .ui-textarea:focus { border-color: var(--gold-line); }
+  .ui-textarea { min-height: 84px; resize: vertical; }
+
+  /* Barra de progreso */
+  .ui-progress { height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; }
+  .ui-progress > i { display: block; height: 100%; background: var(--gold); border-radius: 999px; transition: width .4s ease; }
+
+  /* Chip de área */
+  .ui-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; padding: 4px 10px; border-radius: 999px;
+    background: var(--surface-2); border: 1px solid var(--line); white-space: nowrap;
+  }
+  .ui-dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
+
+  /* Fila con casilla (hábitos, pasos, lecturas) */
+  .ui-check {
+    display: flex; align-items: center; gap: 12px; width: 100%;
+    min-height: 48px; padding: 8px 4px; background: none; border: 0;
+    border-top: 1px solid var(--line); text-align: left; cursor: pointer;
+  }
+  .ui-check:first-child { border-top: 0; }
+  .ui-check-box {
+    width: 22px; height: 22px; border-radius: 7px; border: 1.5px solid var(--muted-2);
+    display: grid; place-items: center; flex: 0 0 auto; font-size: 13px; color: var(--on-gold);
+  }
+  .ui-check[aria-checked='true'] .ui-check-box { background: var(--gold); border-color: var(--gold); }
+  .ui-check[aria-checked='true'] .ui-check-label { color: var(--muted-2); text-decoration: line-through; }
+  .ui-check-label { flex: 1; min-width: 0; }
+  .ui-check-aside { font-size: 12px; color: var(--gold-text); font-variant-numeric: tabular-nums; }
+
+  /* Estado vacío */
+  .ui-empty { text-align: center; padding: 24px 12px; color: var(--muted); display: flex; flex-direction: column; gap: 10px; align-items: center; }
+
+  /* Hoja inferior (formularios) */
+  .ui-sheet-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
+  .ui-sheet {
+    width: 100%; max-width: 640px; max-height: 92vh; overflow-y: auto;
+    background: var(--bg-2); border: 1px solid var(--line); border-bottom: 0;
+    border-radius: 20px 20px 0 0;
+    padding: 20px max(16px, env(safe-area-inset-left, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-right, 0px));
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .ui-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .ui-sheet-head h2 { font-size: 20px; }
+  .ui-icon-btn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line-strong); background: none; cursor: pointer; font-size: 18px; line-height: 1; }
+
+  .ui-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .ui-muted { color: var(--muted); font-size: 13px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+  }
+}

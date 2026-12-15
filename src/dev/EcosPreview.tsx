@@ -1,4 +1,5 @@
 import { Link, Navigate, Route, Routes } from "react-router-dom";
+import LifeApp from "@/life/LifeApp";
 import { ClubContext } from "@/contexts/ClubContext";
 import { ClubMockContext } from "@/lib/club-store";
 import { AdminEcosMockContext } from "@/lib/ecos-admin-store";
@@ -109,6 +110,7 @@ export default function EcosPreview() {
         <Link to="/ecos/preview/prueba">Mes gratis</Link> ·{" "}
         <Link to="/ecos/preview/prueba-14">Prueba 14 días</Link> ·{" "}
         <Link to="/ecos/preview/bloqueado">Plan gratis</Link> ·{" "}
+        <Link to="/ecos/preview/vida">ECOS Life</Link> ·{" "}
         <Link to="/ecos/preview/proceso">Mi proceso</Link> ·{" "}
         <Link to="/ecos/preview/sin-proceso/proceso">Mi proceso (candado)</Link> ·{" "}
         <Link to="/ecos/preview/clientes">Admin · Clientes</Link> ·{" "}
@@ -363,6 +365,7 @@ export default function EcosPreview() {
           }
         >
           <Route path="proceso" element={<Proceso />} />
+          <Route path="vida/*" element={<LifeApp user={{ id: "preview", email: "ana@ejemplo.com" }} base="/ecos/preview/vida" modo="local" />} />
           <Route index element={<Inicio />} />
           <Route path="clases" element={<Clases />} />
           <Route path="mis-clases" element={<MisClases />} />
