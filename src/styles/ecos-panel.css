@@ -309,3 +309,5 @@
 }
 /* En Hoy, ECOS Life ocupa el mismo ancho que la clase de arriba. */
 .club-hoy-life .ui-screen { max-width: none; padding-left: 0; padding-right: 0; padding-top: 0; }
+/* Dentro del panel, ECOS Life va sobre el fondo del club: sin su brillo dorado propio. */
+.club-main .life-root { background: transparent; }

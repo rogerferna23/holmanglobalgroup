@@ -72,7 +72,7 @@ export default function Inicio() {
   const lifeUser = preview ? { id: "preview", email: "ana@ejemplo.com" } : user ? { id: user.id, email: user.email ?? "" } : null;
 
   return (
-    <div className="club-page club-hoy">
+    <div className="club-page panel-hoy">
       {welcome && (
         <div className="club-toast" role="status">
           <strong>Bienvenido a la comunidad{firstName ? `, ${firstName}` : ""}.</strong> Ya estás dentro. Ven a la próxima clase: tu primera insignia te espera.
