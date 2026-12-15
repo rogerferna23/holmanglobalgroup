@@ -9,6 +9,7 @@ import { EcosReportes } from "./reportes";
 import { EcosProfesores } from "./profesores";
 import { EcosComisiones } from "./comisiones";
 import { EcosPromocion } from "./promocion";
+import { EcosLifeProbadoras } from "./life-probadoras";
 
 const TABS = [
   { id: "miembros", label: "Miembros" },
@@ -20,6 +21,7 @@ const TABS = [
   { id: "comisiones", label: "Comisiones" },
   { id: "promocion", label: "Promoción" },
   { id: "reportes", label: "Reportes" },
+  { id: "life", label: "ECOS Life" },
   { id: "ajustes", label: "Ajustes" },
 ] as const;
 
@@ -55,6 +57,7 @@ export function EcosAdminView() {
       {tab === "promocion" && <EcosPromocion />}
       {tab === "reportes" && <EcosReportes />}
       {tab === "ajustes" && <EcosAjustes />}
+      {tab === "life" && <EcosLifeProbadoras />}
     </div>
   );
 }

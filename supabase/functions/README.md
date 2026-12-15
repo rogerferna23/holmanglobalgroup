@@ -39,6 +39,7 @@ supabase functions deploy ecos-clases --no-verify-jwt
 supabase functions deploy admin-correos
 supabase functions deploy agenda --no-verify-jwt
 supabase functions deploy ecos-entrar --no-verify-jwt     # botón «Entrar a la clase» (/ecos/clase)
+supabase functions deploy life-probadoras                  # Torre → ECOS → ECOS Life (secrets LIFE_VIEJA_URL, LIFE_VIEJA_SERVICE_KEY)
 supabase functions deploy ecos-invitado --no-verify-jwt   # registro a la masterclass (/masterclass)
 supabase functions deploy ecos-acceso --no-verify-jwt     # «Entrar sin contraseña»
 supabase functions deploy ecos-anuncio --no-verify-jwt    # anuncios puntuales a los miembros (secreto x-ecos-cron)
