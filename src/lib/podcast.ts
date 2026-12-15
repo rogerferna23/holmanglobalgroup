@@ -41,6 +41,16 @@ export const PODCAST_PORTADA = "/podcast/portada.jpg";
 
 export const EPISODIOS: Episodio[] = [
   {
+    slug: "musica-dormir",
+    titulo: "¿Cómo usar la música para dormir mejor?",
+    fecha: "2026-12-21",
+    minutos: 23,
+    resumen:
+      "Por qué el cerebro sigue prendido cuando te acuestas con el celular, cómo llegué al coaching musical, qué son las ondas theta, delta y binaurales, qué música te activa y cuál te relaja, por qué compongo mi propia música y cómo usar «Sueño Consciente» 30 minutos antes de dormir, sin pantallas.",
+    imagen: "/podcast/musica-dormir.jpg",
+    youtube: "Bt-fMsLz_ls",
+  },
+  {
     slug: "enfoque-cierre",
     titulo: "¿Cómo mantener el enfoque al cerrar el año?",
     fecha: "2026-12-17",
