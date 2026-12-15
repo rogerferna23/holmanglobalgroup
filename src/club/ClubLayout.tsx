@@ -16,7 +16,7 @@ const I = ICONOS;
 // Las direcciones de siempre siguen iguales: cada botón solo agrupa las suyas.
 type Boton = { key: "hoy" | "aprender" | "negocio" | "yo"; path: string; label: string; icon: ReactNode };
 const BOTONES: Boton[] = [
-  { key: "hoy", path: "", label: "Hoy", icon: I.sol },
+  { key: "hoy", path: "", label: "Life", icon: I.sol },
   { key: "aprender", path: "/clases", label: "Aprender", icon: I.book },
   { key: "negocio", path: "/negocio", label: "Negocio", icon: I.gift },
   { key: "yo", path: "/yo", label: "Yo", icon: I.user },
