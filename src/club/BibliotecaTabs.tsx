@@ -6,6 +6,8 @@ import { NavLink, useLocation } from "react-router-dom";
  * para servir igual en el panel real y en la vista previa.
  */
 const TABS = [
+  // «Aprender» (dic 2026): las clases en vivo entran a la misma fila.
+  { path: "/clases", label: "En vivo" },
   { path: "/grabaciones", label: "Grabaciones" },
   { path: "/cursos", label: "Cursos" },
   { path: "/material", label: "Material" },
@@ -18,7 +20,7 @@ export function enBiblioteca(pathname: string): boolean {
 
 export function BibliotecaTabs() {
   const { pathname } = useLocation();
-  const m = pathname.match(/^(.*)\/(grabaciones|cursos|material)(\/|$)/);
+  const m = pathname.match(/^(.*)\/(clases|grabaciones|cursos|material)(\/|$)/);
   const root = m ? m[1] : pathname;
 
   return (

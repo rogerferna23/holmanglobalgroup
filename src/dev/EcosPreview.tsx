@@ -18,6 +18,7 @@ import MisContactos from "@/club/pages/MisContactos";
 import { ContactosEmbajadorMockContext } from "@/lib/embajador-contactos";
 import Catalogo from "@/club/pages/Catalogo";
 import Cuenta from "@/club/pages/Cuenta";
+import Yo from "@/club/pages/Yo";
 import { MembresiaInactiva } from "@/club/MembresiaInactiva";
 import { AdminSidebar } from "@/components/admin/sidebar";
 import { AdminTopbar } from "@/components/admin/topbar";
@@ -141,6 +142,9 @@ export default function EcosPreview() {
             </ClubMockContext.Provider>
           }
         >
+          <Route index element={<Inicio />} />
+          <Route path="yo" element={<Yo />} />
+          <Route path="vida/*" element={<LifeApp user={{ id: "preview", email: "ana@ejemplo.com" }} base="/ecos/preview/basico/vida" hoy="/ecos/preview/basico" modo="local" />} />
           <Route path="*" element={null} />
         </Route>
         <Route
@@ -153,6 +157,9 @@ export default function EcosPreview() {
             </ClubMockContext.Provider>
           }
         >
+          <Route index element={<Inicio />} />
+          <Route path="yo" element={<Yo />} />
+          <Route path="vida/*" element={<LifeApp user={{ id: "preview", email: "ana@ejemplo.com" }} base="/ecos/preview/bloqueado/vida" hoy="/ecos/preview/bloqueado" modo="local" />} />
           <Route path="*" element={null} />
         </Route>
         <Route
@@ -365,7 +372,7 @@ export default function EcosPreview() {
           }
         >
           <Route path="proceso" element={<Proceso />} />
-          <Route path="vida/*" element={<LifeApp user={{ id: "preview", email: "ana@ejemplo.com" }} base="/ecos/preview/vida" modo="local" />} />
+          <Route path="vida/*" element={<LifeApp user={{ id: "preview", email: "ana@ejemplo.com" }} base="/ecos/preview/vida" hoy="/ecos/preview" modo="local" />} />
           <Route index element={<Inicio />} />
           <Route path="clases" element={<Clases />} />
           <Route path="mis-clases" element={<MisClases />} />
@@ -379,6 +386,7 @@ export default function EcosPreview() {
           <Route path="negocio/contactos" element={<ContactosEmbajadorMockContext.Provider value={CONTACTOS_EMBAJADOR_MOCK}><MisContactos /></ContactosEmbajadorMockContext.Provider>} />
           <Route path="negocio/material" element={<MaterialPromo />} />
           <Route path="negocio/material/catalogo" element={<Catalogo />} />
+          <Route path="yo" element={<Yo />} />
           <Route path="cuenta" element={<Cuenta />} />
         </Route>
       </Routes>

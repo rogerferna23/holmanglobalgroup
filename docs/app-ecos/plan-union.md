@@ -48,6 +48,16 @@ Como el stack es el mismo, ECOS Life no se rehace: su código se mueve a este re
 - ecos-life.vercel.app redirige a holmanglobalgroup.com/ecos/panel/hoy.
 - Las tablas de ECOS Life en holman-rpg se guardan un mes como respaldo y luego se borran. El RPG de Holman y su tabla `progreso` no se tocan.
 
+### Panel de 4 botones (hecho en código el 15 dic 2026)
+Hoy, Aprender, Negocio y Yo, con ECOS Life dentro de Hoy y de Yo. Ver CLAUDE.md.
+
+### Fase 5b. El RPG de Holman dentro de la app (decidido 15 dic 2026)
+ECOS Life es la base para todos. La cuenta de Holman tiene además los módulos que hoy solo están en su RPG (`~/Documents/Claude/RPG - Corazón de Elefante`, un solo index.html, Supabase holman-rpg), visibles solo para él:
+- Música (piano, guitarra, batería, solfeo) y Ajedrez (aperturas, jugar).
+- Misiones y Recompensas. Estadísticas.
+- Finanzas completas: bolsillos con porcentaje, deudas con cuota y fecha, próximos pagos y la meta de ventas que lee las Finanzas de la Torre.
+Luego se pasan sus datos del RPG (racha, escudos, historial, finanzas, lecturas) a su cuenta y deja de usar el RPG aparte. Mientras tanto sigue usando su RPG normal. Un módulo que sirva a la comunidad (p. ej. Finanzas completas) se puede abrir a todos o al VIP después.
+
 ### Fase 6. App en las tiendas (enero y febrero 2027)
 - Cuentas de Apple (D-U-N-S de la LLC) y Google a nombre de la LLC.
 - Empaquetar con **Capacitor**: un solo código para el sitio, Android y iPhone.

@@ -1,45 +1,37 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { useEffect, type ReactNode } from "react";
+import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { ROLES_ADMIN, useAuth } from "@/contexts/AuthContext";
 import { useClub } from "@/contexts/ClubContext";
 import { ECOS, diasDePrueba, enPrueba, esMesGratis, finDePrueba, fmtDate, nivelEcos, nombrePrueba, tieneAcceso } from "@/lib/ecos";
 import { Candado, PanelBloqueado } from "@/club/PanelBloqueado";
 import { PlanGratis } from "@/club/PlanGratis";
 import { ADMIN, CLUB } from "@/lib/routes";
-import { enBiblioteca } from "@/club/BibliotecaTabs";
 import { ICONOS } from "@/club/iconos";
-import { useTienePrograma } from "@/lib/proceso";
-import { useMiAnfitrion } from "@/lib/agenda";
-import { useMisClientesEquipo } from "@/lib/redes-cliente";
 
 const I = ICONOS;
 
-// Grabaciones, Cursos y Material viven juntos en «Biblioteca» (con pestañas
-// adentro). Comunidad tiene su entrada (oct 2026: estaba escondida en Inicio).
-// «Mi proceso» solo aparece a quien tiene programa; a los demás, Inicio les
-// muestra la invitación a la Sesión de Claridad.
-type ItemNav = { path: string; label: string; icon: ReactNode; end?: boolean; biblioteca?: boolean; proceso?: boolean; agenda?: boolean; libre?: boolean };
-const NAV: ItemNav[] = [
-  { path: "", label: "Inicio", icon: I.home, end: true },
-  // ECOS Life (dic 2026): hábitos, racha, metas y diario. Abierto para toda cuenta, también el Básico.
-  { path: "/vida", label: "ECOS Life", icon: I.sol, libre: true },
-  // Mi proceso (oct 2026): el avance de los clientes de HGG.
-  { path: "/proceso", label: "Mi proceso", icon: I.proceso, proceso: true },
-  { path: "/clases", label: "Clases", icon: I.cal },
-  { path: "/grabaciones", label: "Biblioteca", icon: I.book, biblioteca: true },
-  { path: "/comunidad", label: "Comunidad", icon: I.gente },
-  { path: "/negocio", label: "Negocio", icon: I.gift },
-  { path: "/cuenta", label: "Mi cuenta", icon: I.user },
+// App ECOS (dic 2026): cuatro botones, abajo en el celular y al lado en el computador.
+// Hoy (clase + ECOS Life), Aprender (clases en vivo, grabaciones, cursos, material),
+// Negocio (embajador) y Yo (proceso, metas, diario, comunidad, cuenta y lo del equipo).
+// Las direcciones de siempre siguen iguales: cada botón solo agrupa las suyas.
+type Boton = { key: "hoy" | "aprender" | "negocio" | "yo"; path: string; label: string; icon: ReactNode };
+const BOTONES: Boton[] = [
+  { key: "hoy", path: "", label: "Hoy", icon: I.sol },
+  { key: "aprender", path: "/clases", label: "Aprender", icon: I.book },
+  { key: "negocio", path: "/negocio", label: "Negocio", icon: I.gift },
+  { key: "yo", path: "/yo", label: "Yo", icon: I.user },
 ];
 
-/** Solo para quien da una materia. */
-const NAV_PROFESOR: ItemNav = { path: "/mis-clases", label: "Mis clases", icon: I.board, end: false };
+/** Qué botón se ilumina según la sección en la que está la persona. */
+export function botonDe(seccion: string): Boton["key"] {
+  if (seccion === "") return "hoy";
+  if (["clases", "grabaciones", "cursos", "material"].includes(seccion)) return "aprender";
+  if (seccion === "negocio" || seccion === "referidos") return "negocio";
+  return "yo";
+}
 
-/** Solo para quien da Sesiones de Claridad del equipo (oct 2026: Zack). Se abre aunque el club esté cerrado. */
-const NAV_AGENDA: ItemNav = { path: "/agenda", label: "Mi agenda", icon: I.reloj, end: false, agenda: true };
-
-/** Solo para quien lleva las redes de clientes de HGG (nov 2026: Sol). Se abre aunque el club esté cerrado. */
-const NAV_EQUIPO: ItemNav = { path: "/equipo", label: "Mis clientes", icon: I.maletin, end: false, agenda: true };
+/** Se abren sin membresía: Hoy (con el plan Básico adentro), ECOS Life, Yo y lo del equipo. */
+const ABIERTAS_SIN_ACCESO = ["", "vida", "yo", "proceso", "agenda", "equipo"];
 
 /** Cascarón del panel: menú lateral fino con íconos, barra superior con avatar. */
 export default function ClubLayout({ base = CLUB.panel }: { base?: string }) {
@@ -47,7 +39,6 @@ export default function ClubLayout({ base = CLUB.panel }: { base?: string }) {
   const { member, progress } = useClub();
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     document.title = `${ECOS.brand} · ${ECOS.category}`;
@@ -56,24 +47,17 @@ export default function ClubLayout({ base = CLUB.panel }: { base?: string }) {
     robots.setAttribute("content", "noindex, nofollow");
   }, []);
 
+  // Cada sección arranca arriba, como en una app (si no, abre donde quedó la anterior).
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+
   const esAdmin = !!profile && ROLES_ADMIN.includes(profile.role);
   // Sin acceso (después del mes gratis sin activar, pago caído o cancelado):
   // ve el club completo, pero cada sección con candado y el botón para abrirla.
   const acceso = tieneAcceso(member);
-  // Plan gratis (nov 2026): sin acceso, Inicio y Clases muestran las clases
+  // Plan gratis (nov 2026): sin acceso, Hoy y Clases muestran las clases
   // abiertas (la de regalo de la semana y la masterclass) y el grupo.
   const seccion = pathname.slice(base.length).replace(/^\//, "").split("/")[0] ?? "";
-  const vistaGratis = seccion === "" ? "inicio" : seccion === "clases" ? "clases" : null;
-  const tienePrograma = useTienePrograma();
-  const anfitrion = useMiAnfitrion();
-  const misClientes = useMisClientesEquipo();
-  const nav = [
-    NAV[0],
-    ...(misClientes?.length ? [NAV_EQUIPO] : []),
-    ...(anfitrion ? [NAV_AGENDA] : []),
-    ...(member?.teacher ? [NAV_PROFESOR] : []),
-    ...NAV.slice(1).filter((it) => !it.proceso || tienePrograma === true),
-  ];
+  const activo = botonDe(seccion);
 
   async function logout() { await signOut(); navigate(CLUB.entrar, { replace: true }); }
 
@@ -81,9 +65,8 @@ export default function ClubLayout({ base = CLUB.panel }: { base?: string }) {
   const nivel = nivelEcos(progress.xp);
 
   return (
-    <div className={`club-shell${open ? " nav-open" : ""}`}>
+    <div className="club-shell app-ecos">
       <header className="club-top">
-        <button type="button" className="club-burger" aria-label="Menú" onClick={() => setOpen((v) => !v)}><span /><span /><span /></button>
         <Link to={base} className="club-brand">
           <img className="club-brand-mark" src="/ecos-placa.png" alt="" width={38} height={38} />
           <span className="club-brand-text">
@@ -92,7 +75,7 @@ export default function ClubLayout({ base = CLUB.panel }: { base?: string }) {
           </span>
         </Link>
         <div className="club-top-right">
-          <Link to={`${base}/cuenta`} className="club-avatar" title={`Nivel ECOS ${nivel}`}>
+          <Link to={`${base}/yo`} className="club-avatar" title={`Nivel ECOS ${nivel}`}>
             <span className="club-avatar-ring" style={{ background: `conic-gradient(var(--gold) ${Math.min(100, (nivel / 10) * 100)}%, rgba(255,255,255,0.08) 0)` }} />
             <span className="club-avatar-in">{initials}</span>
             <span className="club-avatar-lvl">{nivel}</span>
@@ -102,11 +85,11 @@ export default function ClubLayout({ base = CLUB.panel }: { base?: string }) {
 
       <aside className="club-side">
         <nav className="club-nav" aria-label="Secciones del club">
-          {nav.map((it) => (
-            <NavLink key={it.path} to={`${base}${it.path}`} end={it.end} title={it.label} className={({ isActive }) => `club-nav-item${isActive || (it.biblioteca && enBiblioteca(pathname)) ? " active" : ""}`} onClick={() => setOpen(false)}>
+          {BOTONES.map((it) => (
+            <Link key={it.key} to={`${base}${it.path}`} title={it.label} aria-current={activo === it.key ? "page" : undefined} className={`club-nav-item${activo === it.key ? " active" : ""}`}>
               <span className="club-nav-icon">{it.icon}</span><span className="club-nav-label">{it.label}</span>
-              {!it.agenda && !it.proceso && !it.libre && !acceso && it.path !== "" && it.path !== "/clases" && <span className="club-nav-lock" aria-label="Bloqueado"><Candado /></span>}
-            </NavLink>
+              {it.key === "negocio" && !acceso && <span className="club-nav-lock" aria-label="Bloqueado"><Candado /></span>}
+            </Link>
           ))}
         </nav>
         <div className="club-side-foot">
@@ -134,8 +117,8 @@ export default function ClubLayout({ base = CLUB.panel }: { base?: string }) {
         )}
         {/* Mi proceso se abre aunque el club esté cerrado: quien terminó su
             programa conserva su historial (la página decide qué mostrar). */}
-        {acceso || pathname.endsWith("/proceso") || pathname.endsWith("/agenda") || pathname.endsWith("/equipo") ? <Outlet />
-          : vistaGratis ? <PlanGratis vista={vistaGratis} />
+        {acceso || ABIERTAS_SIN_ACCESO.includes(seccion) ? <Outlet />
+          : seccion === "clases" ? <PlanGratis vista="clases" />
           : <PanelBloqueado member={member} base={base} />}
       </main>
     </div>

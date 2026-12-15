@@ -238,3 +238,66 @@
 @media (max-width: 640px) {
   .gratis-accion { align-items: flex-start; text-align: left; }
 }
+
+/* ---------- App ECOS (dic 2026): cuatro botones ---------- */
+/* Computador: la barra lateral muestra siempre el nombre de los cuatro botones. */
+@media (min-width: 901px) {
+  .app-ecos.club-shell { grid-template-columns: 96px 1fr; }
+  .app-ecos .club-side, .app-ecos .club-side:hover, .app-ecos .club-side:focus-within { width: 96px; box-shadow: none; }
+  .app-ecos .club-nav { gap: 6px; }
+  .app-ecos .club-nav-item { flex-direction: column; gap: 6px; padding: 12px 4px; font-size: 12px; justify-content: center; text-align: center; position: relative; }
+  .app-ecos .club-nav-item.active { padding-left: 4px; }
+  .app-ecos .club-side .club-nav-label { opacity: 1; }
+  .app-ecos .club-nav-lock { position: absolute; top: 8px; right: 10px; margin: 0; opacity: 1; }
+  .app-ecos .club-side-foot .club-nav-label, .app-ecos .club-side-firma { display: none; }
+  .app-ecos .club-side-link { justify-content: center; padding: 10px 0; }
+}
+
+/* Celular: barra fija abajo, como una app. */
+@media (max-width: 900px) {
+  .app-ecos .club-side {
+    position: fixed; top: auto; left: 0; right: 0; bottom: 0; width: auto; height: auto;
+    transform: none; z-index: 40; padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    border-right: 0; border-top: 1px solid var(--hairline);
+    background: rgba(11, 16, 22, 0.96); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  }
+  .app-ecos .club-side-foot { display: none; }
+  .app-ecos .club-nav { flex-direction: row; justify-content: space-around; gap: 0; overflow: visible; }
+  .app-ecos .club-nav-item {
+    flex: 1; flex-direction: column; gap: 4px; padding: 6px 0; font-size: 11px; letter-spacing: 0.02em;
+    justify-content: center; text-align: center; background: none; box-shadow: none; position: relative;
+    color: var(--muted); border-radius: 12px;
+  }
+  .app-ecos .club-nav-item.active { background: none; box-shadow: none; color: var(--gold); padding-left: 0; font-weight: 500; }
+  .app-ecos .club-nav-icon { width: 22px; height: 22px; }
+  .app-ecos .club-nav-lock { position: absolute; top: 2px; right: calc(50% - 22px); margin: 0; width: 11px; height: 11px; }
+  .app-ecos .club-main { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+}
+
+/* Hoy: ECOS Life entre la clase y el reto. */
+.club-hoy-life { margin: 24px 0 8px; }
+.club-hoy-life .life-root { background: transparent; min-height: 0; }
+
+/* Yo: una lista corta, como los ajustes del celular. */
+.yo { max-width: 720px; }
+.yo-head { display: flex; align-items: center; gap: 16px; margin: 4px 0 28px; }
+.yo-avatar { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; flex: none; font-family: var(--f-display); font-size: 22px; color: var(--bg); background: var(--gold); }
+.yo-head h1 { font-family: var(--f-display); font-size: clamp(24px, 4vw, 30px); line-height: 1.15; margin: 0 0 4px; }
+.yo-head p { margin: 0; color: var(--muted); font-size: 14px; }
+.yo-grupo { margin-bottom: 24px; }
+.yo-grupo-titulo { font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted-2); font-weight: 500; margin: 0 0 8px 4px; }
+.yo-lista { list-style: none; margin: 0; padding: 0; border: 1px solid var(--hairline); border-radius: 16px; overflow: hidden; }
+.yo-lista li + li { border-top: 1px solid var(--hairline); }
+.yo-fila { display: flex; align-items: center; gap: 14px; padding: 14px 16px; color: var(--white); text-decoration: none; transition: background 160ms ease; }
+.yo-fila:hover { background: rgba(255, 255, 255, 0.03); }
+.yo-fila-icon { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; flex: none; background: var(--gold-soft); color: var(--gold); }
+.yo-fila-icon svg { width: 18px; height: 18px; }
+.yo-fila-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.yo-fila-text strong { font-weight: 500; font-size: 15px; }
+.yo-fila-text span { color: var(--muted); font-size: 13px; }
+.yo-fila-flecha { color: var(--muted-2); font-size: 22px; line-height: 1; }
+.yo-fila-lock { width: 14px; height: 14px; color: var(--muted); }
+.yo-fila-lock svg { width: 14px; height: 14px; display: block; }
+.yo-pie { display: flex; gap: 24px; justify-content: center; margin: 32px 0 8px; }
+.yo-pie-link { background: none; border: 0; padding: 0; font: inherit; font-size: 14px; color: var(--muted); cursor: pointer; text-decoration: none; }
+.yo-pie-link:hover { color: var(--gold); }

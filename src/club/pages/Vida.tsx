@@ -14,5 +14,5 @@ export default function Vida() {
   }, [signOut, navigate]);
 
   if (!user) return null;
-  return <LifeApp user={{ id: user.id, email: user.email ?? "" }} base={CLUB.vida} onSignOut={salir} />;
+  return <LifeApp user={{ id: user.id, email: user.email ?? "" }} base={CLUB.vida} hoy={CLUB.panel} onSignOut={salir} />;
 }

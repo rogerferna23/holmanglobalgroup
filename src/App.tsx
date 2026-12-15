@@ -64,6 +64,7 @@ const ClubProceso = lazy(() => import("@/club/pages/Proceso"));
 const ClubMiAgenda = lazy(() => import("@/club/pages/MiAgenda"));
 const ClubMisClientes = lazy(() => import("@/club/pages/MisClientes"));
 const ClubVida = lazy(() => import("@/club/pages/Vida"));
+const ClubYo = lazy(() => import("@/club/pages/Yo"));
 
 // Solo en desarrollo: el panel y el admin de ECOS con datos de ejemplo.
 // En producción `import.meta.env.DEV` es false y el chunk no se genera.
@@ -231,6 +232,7 @@ export default function App() {
           <Route path="negocio/comisiones" element={<Navigate to=".." relative="path" replace />} />
           {/* Dirección vieja de Comisiones: ahora vive dentro de Negocio. */}
           <Route path="referidos" element={<Navigate to="../negocio" relative="path" replace />} />
+          <Route path="yo" element={<ClubYo />} />
           <Route path="cuenta" element={<ClubCuenta />} />
           <Route path="proceso" element={<ClubProceso />} />
           <Route path="agenda" element={<ClubMiAgenda />} />

@@ -126,6 +126,7 @@ La app de hábitos ECOS Life (antes proyecto aparte, `~/Documents/Claude/ECOS Li
 - Rutas internas con `ruta('/metas')` (`src/life/lib/ruta.ts`), nunca `'/metas'` a secas. Modo local (datos en el navegador) solo para la vista previa: `/ecos/preview/vida`.
 - Recordatorios apagados (`RECORDATORIOS_LISTOS` en `Recordatorios.tsx`) hasta pasar la función `life-recordatorios` al Supabase del club (Fase 3). El service worker de push es `public/ecos-sw.js`.
 - Cerrar sesión y borrar la cuenta van en «Mi cuenta» del club, no en el Perfil de ECOS Life.
+- **Panel de 4 botones** (15 dic 2026, mockup aprobado): `BOTONES` en `src/club/ClubLayout.tsx`, barra fija abajo en el celular y lateral en el computador. **Hoy** (`pages/Inicio.tsx`, la portada): la clase (o la de regalo en el Básico, `PlanGratis parte="hero"`), ECOS Life en modo `soloHoy` (sin bienvenida hecha muestra una invitación) y el reto. **Aprender**: pestañas En vivo / Grabaciones / Cursos / Material (`BibliotecaTabs`). **Negocio** igual que antes. **Yo** (`pages/Yo.tsx`, ruta `/ecos/panel/yo`): proceso, metas, diario, áreas, comunidad, cuenta, ajustes de ECOS Life y lo del equipo (profesor, agenda, clientes, Torre). Las direcciones viejas siguen; `botonDe()` decide qué botón se ilumina. ECOS Life ya no tiene menú propio y su «Hoy» (`ruta('/')`) es la portada del panel. Sin acceso se abren Hoy, Yo, ECOS Life, proceso, agenda y equipo (`ABIERTAS_SIN_ACCESO`).
 
 ## Mi proceso (clientes de HGG)
 

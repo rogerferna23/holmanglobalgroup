@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { NavLink, Navigate, Route, Routes } from 'react-router-dom';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link, Navigate, Route, Routes } from 'react-router-dom';
 import type { AuthUser } from './lib/auth/AuthService';
 import { AppDataProvider, useAppData } from './lib/AppData';
 import { setLifeModo } from './lib/backend';
@@ -15,7 +15,6 @@ import Onboarding from './screens/Onboarding';
 import { ThemeProvider, useTheme } from './features/core/theme';
 import { SessionContext, type SessionActions } from './features/core/session';
 import { useAchievementSync } from './features/core/useAchievementSync';
-import { IconAreas, IconDiario, IconHoy, IconMetas, IconPerfil } from './features/core/icons';
 import { LevelUpWatcher } from './features/core/celebrations';
 import { ESLOGAN } from './data/marca';
 import './styles/tokens.css';
@@ -33,14 +32,21 @@ export interface LifeAppProps {
   user: AuthUser;
   /** Ruta donde está montada, p. ej. /ecos/panel/vida. */
   base: string;
+  /** Dónde vive «Hoy» (el botón Hoy del panel). Por defecto, la base. */
+  hoy?: string;
+  /**
+   * Solo la pantalla Hoy, para la portada del panel. Si la persona aún no hizo la
+   * bienvenida de ECOS Life, muestra una invitación en vez de la bienvenida completa.
+   */
+  soloHoy?: boolean;
   modo?: 'supabase' | 'local';
   /** Cerrar sesión: lo maneja el club. */
   onSignOut?: () => Promise<void>;
 }
 
-export default function LifeApp({ user, base, modo = 'supabase', onSignOut }: LifeAppProps) {
+export default function LifeApp({ user, base, hoy, soloHoy = false, modo = 'supabase', onSignOut }: LifeAppProps) {
   // Se fijan antes de pintar a los hijos: las pantallas y el store los leen al crearse.
-  setLifeBase(base);
+  setLifeBase(base, hoy);
   setLifeModo(modo);
 
   const session = useMemo<SessionActions>(
@@ -60,7 +66,7 @@ export default function LifeApp({ user, base, modo = 'supabase', onSignOut }: Li
     <ThemeProvider>
       <SessionContext.Provider value={session}>
         <AppDataProvider key={`${modo}:${user.id}`} user={user}>
-          <Shell />
+          <Shell soloHoy={soloHoy} />
         </AppDataProvider>
       </SessionContext.Provider>
     </ThemeProvider>
@@ -79,7 +85,7 @@ function Splash() {
   );
 }
 
-function Shell() {
+function Shell({ soloHoy }: { soloHoy: boolean }) {
   const { profile, loading, error, refresh } = useAppData();
   const { setPref } = useTheme();
   const [retrying, setRetrying] = useState(false);
@@ -109,12 +115,23 @@ function Shell() {
       </div>
     );
   }
-  if (!profile?.onboardingCompleto) return <Onboarding />;
+  if (!profile?.onboardingCompleto) return soloHoy ? <Invitacion /> : <Onboarding />;
+
+  if (soloHoy) {
+    return (
+      <>
+        <Hoy />
+        <AchievementToast />
+        <LevelUpWatcher />
+      </>
+    );
+  }
 
   return (
     <>
       <Routes>
-        <Route index element={<Hoy />} />
+        {/* «Hoy» vive en la portada del panel (botón Hoy): aquí solo las demás pantallas. */}
+        <Route index element={<Navigate to={ruta('/')} replace />} />
         <Route path="areas" element={<Areas />} />
         <Route path="areas/:areaId" element={<AreaDetalle />} />
         <Route path="metas" element={<Metas />} />
@@ -122,33 +139,27 @@ function Shell() {
         <Route path="perfil" element={<Perfil />} />
         <Route path="*" element={<Navigate to={ruta('/')} replace />} />
       </Routes>
-      <BottomNav />
       <AchievementToast />
       <LevelUpWatcher />
     </>
   );
 }
 
-const NAV: { to: string; label: string; icon: ReactNode; end?: boolean }[] = [
-  { to: '/', label: 'Hoy', icon: <IconHoy />, end: true },
-  { to: '/areas', label: 'Áreas', icon: <IconAreas /> },
-  { to: '/metas', label: 'Metas', icon: <IconMetas /> },
-  { to: '/diario', label: 'Diario', icon: <IconDiario /> },
-  { to: '/perfil', label: 'Perfil', icon: <IconPerfil /> },
-];
-
-function BottomNav() {
+/** En la portada, a quien aún no empieza ECOS Life: una tarjeta corta, no la bienvenida entera. */
+function Invitacion() {
   return (
-    <nav className="app-nav" aria-label="Secciones de ECOS Life">
-      <div className="app-nav-inner">
-        {NAV.map((it) => (
-          <NavLink key={it.to} to={ruta(it.to)} end={it.end} className="app-nav-item">
-            {it.icon}
-            <span>{it.label}</span>
-          </NavLink>
-        ))}
+    <div className="life-invita">
+      <div className="ui-card">
+        <span className="ui-card-title">ECOS Life</span>
+        <h2>Tus hábitos, tu racha y tus metas, aquí mismo</h2>
+        <p className="ui-muted">
+          Elige las áreas de tu vida que quieres trabajar y los hábitos de cada día. Te toma un par de minutos.
+        </p>
+        <Link to={ruta('/areas')} className="ui-btn ui-btn-primary ui-btn-block">
+          Empezar mi ECOS Life
+        </Link>
       </div>
-    </nav>
+    </div>
   );
 }
 

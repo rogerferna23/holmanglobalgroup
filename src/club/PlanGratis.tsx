@@ -157,7 +157,11 @@ function LoQueSeAbre() {
  * al club. Ve las clases abiertas —la masterclass del mes y la clase de regalo
  * del mes— y el grupo de WhatsApp. Lo demás sigue con candado.
  */
-export function PlanGratis({ vista }: { vista: "inicio" | "clases" }) {
+/**
+ * vista inicio: «parte» deja partirla en Hoy (dic 2026): primero la clase de regalo
+ * (hero), luego ECOS Life, y al final lo demás (resto). Sin parte, todo junto.
+ */
+export function PlanGratis({ vista, parte }: { vista: "inicio" | "clases"; parte?: "hero" | "resto" }) {
   const { member } = useClub();
   const { sessions, loading } = useClubSessions();
   const { settings } = useClubSettings();
@@ -213,8 +217,7 @@ export function PlanGratis({ vista }: { vista: "inicio" | "clases" }) {
     );
   }
 
-  return (
-    <div className="club-page">
+  const hero = (
       <section className="club-hero solo">
         <div className="club-hero-body">
           <img className="club-hero-bg" src="/hero-elefante-bg.jpg" alt="" />
@@ -236,7 +239,10 @@ export function PlanGratis({ vista }: { vista: "inicio" | "clases" }) {
           </div>
         </div>
       </section>
+  );
 
+  const resto = (
+    <>
       <header className="club-page-head gratis-head">
         <p className="club-eyebrow">Tu plan Básico</p>
         <h2>Bienvenido a la comunidad de ECOS</h2>
@@ -250,6 +256,15 @@ export function PlanGratis({ vista }: { vista: "inicio" | "clases" }) {
       <CursoDeRegalo />
       {tarjetaGrupo}
       <LoQueSeAbre />
+    </>
+  );
+
+  if (parte === "hero") return hero;
+  if (parte === "resto") return resto;
+  return (
+    <div className="club-page">
+      {hero}
+      {resto}
     </div>
   );
 }

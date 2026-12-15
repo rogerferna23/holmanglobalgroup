@@ -4,6 +4,7 @@ import { ECOS, fmtDate, icsFor, SESSION_KIND_LABEL, SUBJECT_LABEL, zonaHoraria, 
 import { CLUB } from "@/lib/routes";
 import { canMarkAttendance, useClubLibrary, useClubSessions, useClubSettings } from "@/lib/club-store";
 import { Cover, toneFor } from "@/club/Cover";
+import { BibliotecaTabs } from "@/club/BibliotecaTabs";
 
 function monthKey(iso: string) { return new Date(iso).toLocaleDateString("es-US", { month: "long", year: "numeric" }); }
 
@@ -32,10 +33,11 @@ export default function Clases() {
   return (
     <div className="club-page">
       <header className="club-page-head">
-        <p className="club-eyebrow">Calendario</p>
-        <h1>Clases</h1>
+        <p className="club-eyebrow">Aprender</p>
+        <h1>Clases en vivo</h1>
         <p className="club-page-sub">Clase +{ECOS.xp.clase} XP · masterclass +{ECOS.xp.masterclass}. {settings.horario}</p>
         <p className="club-page-sub club-tz">Las horas están en la tuya: <strong>{zonaHoraria()}</strong>. No tienes que convertir nada.</p>
+        <BibliotecaTabs />
       </header>
 
       {loading ? <p className="club-muted">Cargando…</p> : groups.length === 0 ? <p className="club-muted">El calendario del mes se publica pronto.</p> : groups.map(([month, list]) => (

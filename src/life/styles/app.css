@@ -397,3 +397,10 @@
   50% { opacity: 1; transform: scale(1); }
 }
 @keyframes app-toast-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* Portada del panel (botón Hoy): invitación a quien aún no empieza ECOS Life. */
+@scope (.life-root) {
+  .life-invita { max-width: 640px; margin: 0 auto; padding: 8px 16px 24px; }
+  .life-invita h2 { font-size: 22px; line-height: 1.2; }
+  .life-invita .ui-btn { margin-top: 4px; text-decoration: none; }
+}
