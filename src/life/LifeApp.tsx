@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { getSupabase } from './lib/supabaseClient';
 import { Link, Navigate, Route, Routes } from 'react-router-dom';
 import type { AuthUser } from './lib/auth/AuthService';
 import { AppDataProvider, useAppData } from './lib/AppData';
@@ -65,9 +66,11 @@ export default function LifeApp({ user, base, hoy, soloHoy = false, modo = 'supa
   return (
     <ThemeProvider>
       <SessionContext.Provider value={session}>
-        <AppDataProvider key={`${modo}:${user.id}`} user={user}>
-          <Shell soloHoy={soloHoy} />
-        </AppDataProvider>
+        <TraerDeLaAppVieja activo={modo === 'supabase'} userId={user.id}>
+          <AppDataProvider key={`${modo}:${user.id}`} user={user}>
+            <Shell soloHoy={soloHoy} />
+          </AppDataProvider>
+        </TraerDeLaAppVieja>
       </SessionContext.Provider>
     </ThemeProvider>
   );
@@ -143,6 +146,34 @@ function Shell({ soloHoy }: { soloHoy: boolean }) {
       <LevelUpWatcher />
     </>
   );
+}
+
+/**
+ * Quien usaba la app vieja de ECOS Life: la primera vez que entra con el mismo correo,
+ * life_reclamar() pasa sus datos a su cuenta (migración 20261217_life_migracion.sql).
+ * Se pregunta una vez por sesión; si falla, se sigue normal.
+ */
+const reclamado = new Set<string>();
+function TraerDeLaAppVieja({ activo, userId, children }: { activo: boolean; userId: string; children: ReactNode }) {
+  const [listo, setListo] = useState(!activo || reclamado.has(userId));
+  useEffect(() => {
+    if (listo) return;
+    let vivo = true;
+    getSupabase()
+      .rpc('life_reclamar')
+      .then(
+        () => undefined,
+        () => undefined,
+      )
+      .then(() => {
+        reclamado.add(userId);
+        if (vivo) setListo(true);
+      });
+    return () => {
+      vivo = false;
+    };
+  }, [listo, userId]);
+  return listo ? <>{children}</> : <Splash />;
 }
 
 /** En la portada, a quien aún no empieza ECOS Life: una tarjeta corta, no la bienvenida entera. */

@@ -131,7 +131,7 @@ export default function Hoy() {
   const maxArea = Math.max(100, ...activas.map((a) => stats.xp.porArea[a] ?? 0));
 
   return (
-    <main className="ui-screen">
+    <main className="ui-screen hoy-screen">
       <header className="hoy-marca">
         <LogoIcon size={56} variant={aplicado} />
         <div>
