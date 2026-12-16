@@ -51,8 +51,11 @@ Deno.serve(async (req: Request) => {
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json(req, { error: "Revisa tu correo." }, 400);
 
   try {
-    const { data: ficha } = await db.from("ecos_members").select("name")
-      .ilike("email", email.replace(/[\\%_]/g, "\\$&")).limit(1).maybeSingle();
+    const patron = email.replace(/[\\%_]/g, "\\$&");
+    let { data: ficha } = await db.from("ecos_members").select("name")
+      .ilike("email", patron).limit(1).maybeSingle();
+    // Cuenta sin ficha del club (p. ej. creada por la Torre): también recibe su acceso.
+    if (!ficha) ({ data: ficha } = await db.from("profiles").select("name").ilike("email", patron).limit(1).maybeSingle());
     if (ficha) {
       const { data, error } = await db.auth.admin.generateLink({ type: "magiclink", email });
       const token = data?.properties?.hashed_token;

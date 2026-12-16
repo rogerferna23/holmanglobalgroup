@@ -145,13 +145,17 @@ Deno.serve(async (req: Request) => {
           // 2. Su cuenta en el plan Básico, si no tiene.
           let nueva = false;
           if (!(await cuentaEnElClub(p.email))) {
-            const { error: eCuenta } = await db.auth.admin.createUser({
+            const { data: creada, error: eCuenta } = await db.auth.admin.createUser({
               email: p.email,
               email_confirm: true,
               user_metadata: { name: p.nombre, plan: "basico", origen: "ecos-life" },
             });
             if (eCuenta) throw new Error(`Crear cuenta: ${eCuenta.message}`);
             nueva = true;
+            // Su ficha del club (Básico). El trigger de registro solo inscribe si
+            // trae WhatsApp; sin ficha, «Entrar sin contraseña» no le respondería.
+            const { error: eFicha } = await db.rpc("ecos_inscribir", { p_uid: creada.user.id, p_ref: null });
+            if (eFicha) console.error("[life-probadoras] ficha", p.email, eFicha.message);
           }
 
           // 3. El correo con el acceso de un toque.
