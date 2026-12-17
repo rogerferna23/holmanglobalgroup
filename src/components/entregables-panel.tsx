@@ -165,6 +165,8 @@ function Visor({ grupo, inicial, ent, modo, autor, cerrar }: {
   const [doc, setDoc] = useState<PdfDoc | null>(null);
   const [falla, setFalla] = useState<string | null>(null);
   const [pagina, setPagina] = useState(1);
+  const [zoom, setZoom] = useState(1);
+  const [sinNotas, setSinNotas] = useState(false);
   const total = doc?.numPages ?? actual?.paginas ?? 1;
 
   // Abre el PDF de la versión elegida.
@@ -195,6 +197,9 @@ function Visor({ grupo, inicial, ent, modo, autor, cerrar }: {
       if (e.key === "Escape") cerrar();
       else if (!escribiendo && e.key === "ArrowRight") setPagina((p) => Math.min(total, p + 1));
       else if (!escribiendo && e.key === "ArrowLeft") setPagina((p) => Math.max(1, p - 1));
+      else if (!escribiendo && (e.key === "+" || e.key === "=")) setZoom((z) => limitar(z * 1.25));
+      else if (!escribiendo && e.key === "-") setZoom((z) => limitar(z / 1.25));
+      else if (!escribiendo && e.key === "0") setZoom(1);
     };
     window.addEventListener("keydown", tecla);
     const overflow = document.body.style.overflow;
@@ -221,15 +226,23 @@ function Visor({ grupo, inicial, ent, modo, autor, cerrar }: {
         <button type="button" className="ent-cerrar" onClick={cerrar} aria-label="Cerrar">✕</button>
       </header>
 
-      <div className="ent-visor-cuerpo">
+      <div className={`ent-visor-cuerpo${sinNotas ? " sin-notas" : ""}`}>
         <div className="ent-hoja" role="region" aria-label={`Página ${pagina} de ${total}`}>
-          <div className="ent-lienzo">
-            {falla ? <p className="rp-muted">{falla}</p> : doc ? <Pagina doc={doc} numero={pagina} /> : <p className="rp-muted">Abriendo…</p>}
-          </div>
+          {falla ? <div className="ent-lienzo"><p className="rp-muted">{falla}</p></div>
+            : doc ? <Pagina doc={doc} numero={pagina} zoom={zoom} setZoom={setZoom} />
+            : <div className="ent-lienzo"><p className="rp-muted">Abriendo…</p></div>}
           <nav className="ent-paginas">
-            <button type="button" className="rp-btn" disabled={pagina <= 1} onClick={() => setPagina((p) => p - 1)} aria-label="Página anterior">‹</button>
-            <span>Página {pagina} de {total}</span>
-            <button type="button" className="rp-btn" disabled={pagina >= total} onClick={() => setPagina((p) => p + 1)} aria-label="Página siguiente">›</button>
+            <div className="ent-grupo-btn">
+              <button type="button" className="rp-btn" disabled={pagina <= 1} onClick={() => setPagina((p) => p - 1)} aria-label="Página anterior">‹</button>
+              <span>Página {pagina} de {total}</span>
+              <button type="button" className="rp-btn" disabled={pagina >= total} onClick={() => setPagina((p) => p + 1)} aria-label="Página siguiente">›</button>
+            </div>
+            <div className="ent-grupo-btn">
+              <button type="button" className="rp-btn" disabled={zoom <= ZOOM_MIN} onClick={() => setZoom(limitar(zoom / 1.25))} aria-label="Alejar">−</button>
+              <button type="button" className="ent-zoom" onClick={() => setZoom(1)} title="Ver la hoja entera">{zoom === 1 ? "Hoja entera" : `${Math.round(zoom * 100)} %`}</button>
+              <button type="button" className="rp-btn" disabled={zoom >= ZOOM_MAX} onClick={() => setZoom(limitar(zoom * 1.25))} aria-label="Acercar">+</button>
+              <button type="button" className="ent-zoom ent-solo-pc" onClick={() => setSinNotas((v) => !v)}>{sinNotas ? "Ver notas" : "Ocultar notas"}</button>
+            </div>
           </nav>
         </div>
 
@@ -248,33 +261,82 @@ function Visor({ grupo, inicial, ent, modo, autor, cerrar }: {
   );
 }
 
-/** Pinta una página del PDF al ancho de su caja (nítida en pantallas retina). */
-function Pagina({ doc, numero }: { doc: PdfDoc; numero: number }) {
+const ZOOM_MIN = 0.5;
+const ZOOM_MAX = 4;
+const limitar = (z: number) => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(z * 100) / 100));
+
+/**
+ * Pinta una página del PDF. Con zoom 1 la hoja entera cabe en la caja; con más,
+ * crece y la caja se desplaza. Acercar: botones, doble clic, pellizco en el
+ * celular o en el trackpad (y Ctrl + rueda).
+ */
+function Pagina({ doc, numero, zoom, setZoom }: { doc: PdfDoc; numero: number; zoom: number; setZoom: (z: number) => void }) {
   const caja = useRef<HTMLDivElement>(null);
   const lienzo = useRef<HTMLCanvasElement>(null);
-  const [ancho, setAncho] = useState(0);
+  const [medida, setMedida] = useState({ w: 0, h: 0 });
+  const zoomRef = useRef(zoom);
+  zoomRef.current = zoom;
 
   useEffect(() => {
     const el = caja.current;
     if (!el) return;
-    const ro = new ResizeObserver(([e]) => setAncho(Math.round(e.contentRect.width)));
+    const ro = new ResizeObserver(([e]) => setMedida({ w: Math.round(e.contentRect.width), h: Math.round(e.contentRect.height) }));
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
 
+  // Cada página nueva arranca arriba.
+  useEffect(() => { caja.current?.scrollTo(0, 0); }, [numero]);
+
+  // Pellizco del trackpad (llega como rueda con Ctrl) y Ctrl + rueda.
+  useEffect(() => {
+    const el = caja.current;
+    if (!el) return;
+    const rueda = (e: WheelEvent) => {
+      if (!e.ctrlKey) return;
+      e.preventDefault();
+      setZoom(limitar(zoomRef.current * Math.exp(-e.deltaY / 200)));
+    };
+    el.addEventListener("wheel", rueda, { passive: false });
+    return () => el.removeEventListener("wheel", rueda);
+  }, [setZoom]);
+
+  // Pellizco con dos dedos en el celular: escala en vivo y al soltar se repinta nítida.
+  const pellizco = useRef<{ d: number; r: number } | null>(null);
+  const distancia = (t: React.TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  function tocar(e: React.TouchEvent) {
+    if (e.touches.length === 2) pellizco.current = { d: distancia(e.touches), r: 1 };
+  }
+  function mover(e: React.TouchEvent) {
+    const p = pellizco.current;
+    if (!p || e.touches.length !== 2 || !lienzo.current) return;
+    p.r = limitar(zoomRef.current * (distancia(e.touches) / p.d)) / zoomRef.current;
+    lienzo.current.style.transform = `scale(${p.r})`;
+  }
+  function soltar() {
+    const p = pellizco.current;
+    if (!p) return;
+    pellizco.current = null;
+    if (lienzo.current) lienzo.current.style.transform = "";
+    if (Math.abs(p.r - 1) > 0.02) setZoom(limitar(zoomRef.current * p.r));
+  }
+
   useEffect(() => {
     const canvas = lienzo.current;
-    if (!canvas || !ancho) return;
+    if (!canvas || !medida.w) return;
     let tarea: { cancel: () => void; promise: Promise<void> } | null = null;
     let vivo = true;
     void (async () => {
       const page = await doc.getPage(numero);
       if (!vivo) return;
       const base = page.getViewport({ scale: 1 });
-      // Que la hoja entera quepa: al ancho de la caja, sin pasarse del alto de la pantalla.
-      const alto = (caja.current?.parentElement?.clientHeight ?? window.innerHeight) - 8;
-      const escala = Math.min(ancho / base.width, alto > 200 ? alto / base.height : Infinity);
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // Zoom 1: la hoja entera cabe (ancho y alto de la caja, menos el margen).
+      const w = medida.w - 32;
+      const h = medida.h - 32;
+      const ajuste = Math.min(w / base.width, h > 200 ? h / base.height : Infinity);
+      const escala = ajuste * zoom;
+      // Nitidez de pantalla retina, sin pasar de ~6.000 px de ancho de lienzo.
+      const dpr = Math.min(window.devicePixelRatio || 1, 2, 6000 / (base.width * escala));
       const viewport = page.getViewport({ scale: escala * dpr });
       canvas.width = Math.floor(viewport.width);
       canvas.height = Math.floor(viewport.height);
@@ -284,9 +346,21 @@ function Pagina({ doc, numero }: { doc: PdfDoc; numero: number }) {
       await tarea.promise.catch(() => undefined);
     })();
     return () => { vivo = false; tarea?.cancel(); };
-  }, [doc, numero, ancho]);
+  }, [doc, numero, medida, zoom]);
 
-  return <div ref={caja} className="ent-pagina"><canvas ref={lienzo} /></div>;
+  return (
+    <div
+      ref={caja}
+      className={`ent-lienzo${zoom > 1 ? " is-zoom" : ""}`}
+      onDoubleClick={() => setZoom(zoom > 1 ? 1 : 2)}
+      onTouchStart={tocar}
+      onTouchMove={mover}
+      onTouchEnd={soltar}
+      onTouchCancel={soltar}
+    >
+      <div className="ent-pagina"><canvas ref={lienzo} /></div>
+    </div>
+  );
 }
 
 // --- Notas de la página ---------------------------------------------------------------
