@@ -23,12 +23,13 @@ import { MembresiaInactiva } from "@/club/MembresiaInactiva";
 import { AdminSidebar } from "@/components/admin/sidebar";
 import { AdminTopbar } from "@/components/admin/topbar";
 import { EcosAdminView } from "@/components/admin/ecos";
-import { ADMIN_MOCK, CLUB_CTX, CLUB_MOCK, CONTACTOS_EMBAJADOR_MOCK, CONTACTOS_MOCK, PROCESO_ADMIN_MOCK, PROCESO_MARCA_MOCK, PROCESO_MOCK, PROCESO_VACIO, REDES_MOCK } from "./ecos-preview-data";
+import { ADMIN_MOCK, CLUB_CTX, CLUB_MOCK, CONTACTOS_EMBAJADOR_MOCK, CONTACTOS_MOCK, PROCESO_ADMIN_MOCK, PROCESO_MARCA_MOCK, PROCESO_MOCK, PROCESO_VACIO, REDES_MOCK, entregablesMock } from "./ecos-preview-data";
 import { RedesMockContext } from "@/lib/redes-cliente";
 import MisClientes from "@/club/pages/MisClientes";
 import { ContactosMockContext } from "@/lib/contactos";
 import { ProcesoMockContext } from "@/lib/proceso";
 import Proceso from "@/club/pages/Proceso";
+import { EntregablesMockContext } from "@/lib/entregables";
 import { ClientesView } from "@/components/admin/clientes-view";
 import { CorreosView } from "@/components/admin/correos-view";
 import { DashboardView } from "@/components/admin/dashboard-view";
@@ -42,6 +43,9 @@ import { AgendaMockContext, AnfitrionMockContext } from "@/lib/agenda";
 import { AGENDA_MOCK, SOL_MOCK, ZACK_MOCK } from "./agenda-preview-data";
 import MiAgenda from "@/club/pages/MiAgenda";
 
+
+/** Un solo juego de entregables de ejemplo: lo que anota la clienta lo ve la Torre. */
+const ENTREGABLES_MOCK = entregablesMock();
 /**
  * Vista previa de desarrollo: las pantallas REALES del club y de la sección
  * ECOS del admin, alimentadas con datos de ejemplo. Solo se monta con
@@ -191,6 +195,7 @@ export default function EcosPreview() {
           element={
             <ProcesoMockContext.Provider value={PROCESO_ADMIN_MOCK}>
               <RedesMockContext.Provider value={REDES_MOCK}>
+              <EntregablesMockContext.Provider value={ENTREGABLES_MOCK}>
                 <div className="adm-shell">
                   <AdminSidebar />
                   <div className="adm-main">
@@ -202,6 +207,7 @@ export default function EcosPreview() {
                     </div>
                   </div>
                 </div>
+              </EntregablesMockContext.Provider>
               </RedesMockContext.Provider>
             </ProcesoMockContext.Provider>
           }
@@ -212,11 +218,13 @@ export default function EcosPreview() {
             <ProcesoMockContext.Provider value={PROCESO_MARCA_MOCK}>
               {/* La clienta no es del equipo: sin «Mis clientes» en su menú. */}
               <RedesMockContext.Provider value={{ ...REDES_MOCK, misClientes: [] }}>
+              <EntregablesMockContext.Provider value={ENTREGABLES_MOCK}>
                 <ClubMockContext.Provider value={CLUB_MOCK}>
                   <ClubContext.Provider value={CLUB_CTX}>
                     <ClubLayout base="/ecos/preview/marca" />
                   </ClubContext.Provider>
                 </ClubMockContext.Provider>
+              </EntregablesMockContext.Provider>
               </RedesMockContext.Provider>
             </ProcesoMockContext.Provider>
           }

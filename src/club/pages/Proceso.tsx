@@ -6,6 +6,7 @@ import {
 } from "@/lib/proceso";
 import { Candado } from "@/club/PanelBloqueado";
 import { RedesPanel } from "@/components/redes-panel";
+import { EntregablesPanel } from "@/components/entregables-panel";
 
 /**
  * «Mi proceso»: el avance del cliente de HGG. Quien está en el club sin un
@@ -49,6 +50,14 @@ export default function Proceso() {
       {!esCaminoDePasos(programa) && <Camino programa={programa} />}
 
       <Rueda mediciones={mediciones} />
+
+      <section className="proc-bloque">
+        <EntregablesPanel
+          programaId={programa.id}
+          modo="cliente"
+          encabezado={<div className="club-row-head"><h2>Tus entregables</h2></div>}
+        />
+      </section>
 
       <section className="proc-bloque">
         <RedesPanel

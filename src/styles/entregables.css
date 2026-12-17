@@ -1,0 +1,74 @@
+/* Entregables del cliente con notas por página (Mi proceso y Torre). Prefijo .ent- */
+
+.ent { display: grid; gap: 14px; }
+.ent-lista { list-style: none; display: grid; gap: 12px; }
+.ent-grupo { display: grid; gap: 12px; padding: 18px; background: var(--bg-2); border: 1px solid var(--hairline); border-radius: 14px; min-width: 0; }
+.ent-grupo-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ent-grupo-head h3 { font-family: var(--f-display); font-weight: 400; font-size: 19px; color: var(--white); margin-bottom: 2px; }
+.ent-versiones { list-style: none; display: grid; gap: 8px; }
+.ent-version { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ent-version-btn {
+  flex: 1; min-width: 0; display: grid; gap: 2px; text-align: left; padding: 10px 14px;
+  border-radius: 10px; border: 1px solid var(--hairline); background: rgba(255, 255, 255, 0.02);
+  color: var(--white); font: inherit; cursor: pointer; transition: border-color 0.2s ease;
+}
+.ent-version-btn:hover { border-color: var(--gold-line); }
+.ent-version-btn strong { font-weight: 500; font-size: 14px; }
+.ent-version-btn span { color: var(--muted); font-size: 12.5px; }
+.ent-version.is-aprobado .ent-version-btn span { color: var(--gold); }
+.ent-version.is-archivado { opacity: 0.55; }
+
+/* Visor a pantalla completa */
+.ent-visor { position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; background: var(--bg); }
+.ent-visor-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 18px; border-bottom: 1px solid var(--hairline);
+  padding-top: max(12px, env(safe-area-inset-top));
+}
+.ent-visor-titulo { display: flex; align-items: center; gap: 14px; min-width: 0; flex-wrap: wrap; }
+.ent-visor-titulo strong { font-family: var(--f-display); font-weight: 400; font-size: 18px; color: var(--white); }
+.ent-cerrar {
+  flex: none; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--hairline-strong);
+  background: transparent; color: var(--white); font-size: 15px; cursor: pointer;
+}
+.ent-cerrar:hover { border-color: var(--gold-line); color: var(--gold); }
+
+.ent-visor-cuerpo { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 360px; }
+.ent-hoja { min-width: 0; min-height: 0; display: flex; flex-direction: column; background: #0a0d12; }
+.ent-lienzo { flex: 1; min-height: 0; display: grid; place-items: center; padding: 20px; overflow: auto; }
+.ent-pagina { width: 100%; height: 100%; display: grid; place-items: center; }
+.ent-pagina canvas { display: block; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45); border-radius: 2px; background: #fff; }
+.ent-paginas { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 10px; border-top: 1px solid var(--hairline); color: var(--muted); font-size: 13px; }
+.ent-paginas .rp-btn { width: 40px; height: 40px; padding: 0; font-size: 18px; }
+.ent-paginas .rp-btn:disabled { opacity: 0.35; cursor: default; }
+
+.ent-notas { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 18px; border-left: 1px solid var(--hairline); background: var(--bg-2); }
+.ent-notas-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.ent-notas-head h3 { font-family: var(--f-display); font-weight: 400; font-size: 18px; color: var(--white); }
+.ent-notas-lista { list-style: none; display: grid; gap: 10px; }
+.ent-nota { display: grid; gap: 6px; padding: 12px 14px; border-left: 2px solid var(--gold-line); background: rgba(255, 255, 255, 0.03); border-radius: 0 10px 10px 0; }
+.ent-nota.is-equipo { border-left-color: var(--hairline-strong); }
+.ent-nota.is-resuelta { opacity: 0.6; }
+.ent-nota p { color: var(--white); font-size: 14px; line-height: 1.55; white-space: pre-line; }
+.ent-nota-quien { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.ent-nota-acciones { display: flex; gap: 14px; flex-wrap: wrap; }
+.ent-nota-editar { display: grid; gap: 8px; }
+.ent-nueva { display: grid; gap: 8px; }
+.ent-nueva textarea, .ent-nota-editar textarea {
+  width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--hairline-strong);
+  background: var(--bg); color: var(--white); font: inherit; font-size: 14px; line-height: 1.5; resize: vertical;
+}
+.ent-nueva textarea:focus, .ent-nota-editar textarea:focus { outline: none; border-color: var(--gold-line); }
+.ent-nueva .rp-btn { justify-self: start; }
+.ent-nueva .rp-btn:disabled { opacity: 0.45; cursor: default; }
+.ent-otras { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--hairline); }
+.ent-aprobar { margin-top: auto; display: grid; gap: 10px; padding-top: 14px; border-top: 1px solid var(--hairline); }
+.ent-aprobar > .rp-btn { justify-self: start; }
+
+/* Celular: la página arriba y las notas debajo */
+@media (max-width: 820px) {
+  .ent-visor-cuerpo { display: flex; flex-direction: column; overflow-y: auto; }
+  .ent-hoja { flex: none; height: 68vh; }
+  .ent-lienzo { padding: 10px; }
+  .ent-notas { flex: none; overflow: visible; border-left: 0; border-top: 1px solid var(--hairline); padding-bottom: max(18px, env(safe-area-inset-bottom)); }
+}

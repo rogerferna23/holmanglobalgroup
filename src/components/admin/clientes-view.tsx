@@ -8,6 +8,7 @@ import {
 } from "@/lib/proceso";
 import type { AreaId } from "@/lib/test-heridas";
 import { RedesPanel } from "@/components/redes-panel";
+import { EntregablesPanel } from "@/components/entregables-panel";
 import { ResumenVisual } from "@/components/admin/cliente-ficha";
 import { useRedes, type MiembroEquipo } from "@/lib/redes-cliente";
 
@@ -140,10 +141,11 @@ function NuevoPrograma({ alCrear, escribir }: { alCrear: (id: string) => void; e
   );
 }
 
-type TabFicha = "resumen" | "sesiones" | "m2h2" | "rueda" | "redes" | "ajustes";
+type TabFicha = "resumen" | "sesiones" | "entregables" | "m2h2" | "rueda" | "redes" | "ajustes";
 const TABS_FICHA: { id: TabFicha; label: string }[] = [
   { id: "resumen", label: "Resumen" },
   { id: "sesiones", label: "Sesiones y compromisos" },
+  { id: "entregables", label: "Entregables" },
   { id: "m2h2", label: "Fórmula M2H2" },
   { id: "rueda", label: "Rueda de la Vida" },
   { id: "redes", label: "Redes y equipo" },
@@ -183,6 +185,7 @@ function Detalle({ programa: p, sesiones, compromisos, mediciones, escribir, sub
             <ListaSesiones sesiones={sesiones} escribir={escribir} />
           </>
         )}
+        {tab === "entregables" && <EntregablesPanel programaId={p.id} modo="admin" autor="Holman" />}
         {tab === "m2h2" && <CuatroPasos programa={p} escribir={escribir} />}
         {tab === "rueda" && <NuevaMedicion programa={p} mediciones={mediciones} escribir={escribir} />}
         {tab === "redes" && <EquipoYRedes programa={p} />}

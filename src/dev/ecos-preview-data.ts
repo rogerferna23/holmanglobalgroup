@@ -6,6 +6,8 @@ import type { Compromiso, Programa, ProcesoData, SesionPrograma } from "@/lib/pr
 import type { Contacto } from "@/lib/contactos";
 import type { RedesMock } from "@/lib/redes-cliente";
 import type { ContactoEmbajador } from "@/lib/embajador-contactos";
+import type { Entregable, EntregablesMock, NotaEntregable } from "@/lib/entregables";
+import muestraPdf from "./muestra-entregable.pdf?url";
 
 const at = (d: string, h = 19) => new Date(`${d}T${String(h).padStart(2, "0")}:00:00-05:00`).toISOString();
 
@@ -365,3 +367,22 @@ export const CONTACTOS_EMBAJADOR_MOCK: ContactoEmbajador[] = [
   ce("e10", "Carlos (número viejo)", "+573001231231", { activo: false, notas: "Cambió de número, pedirle el nuevo a Marta." }),
   ce("e11", "Diana Fusa", null, { origen: "manual" }),
 ];
+
+// ---- Entregables con notas por página (dic 2026) ----
+const ent = (id: string, version: string, created_at: string, estado: Entregable["estado"] = "revision"): Entregable =>
+  ({ id, programa_id: "prog-3", titulo: "Manual de marca", version, archivo_path: `prog-3/${id}.pdf`, paginas: 5, estado, aprobado_at: null, created_at });
+const nota = (id: string, entregable_id: string, pagina: number, texto: string, autor: NotaEntregable["autor"] = "cliente", resuelta = false): NotaEntregable =>
+  ({ id, entregable_id, programa_id: "prog-3", pagina, texto, autor, autor_nombre: autor === "equipo" ? "Holman" : null, resuelta, created_at: "2026-12-16T18:00:00Z" });
+
+/** Valentina (Marca con Huella) con el manual en dos versiones y algunas notas. */
+export function entregablesMock(): EntregablesMock {
+  return {
+    entregables: [ent("ent-claro", "Versión clara", "2026-12-16T15:00:00Z"), ent("ent-oscuro", "Versión oscura", "2026-12-16T15:01:00Z")],
+    notas: [
+      nota("en1", "ent-claro", 3, "Me encanta el logo B. ¿Se puede ver con el verde un poco más oscuro?"),
+      nota("en2", "ent-claro", 3, "Sí, te lo mostramos en la versión 2 con dos tonos.", "equipo"),
+      nota("en3", "ent-claro", 4, "El carbón lo siento muy fuerte para mi marca."),
+    ],
+    archivos: { "prog-3/ent-claro.pdf": muestraPdf, "prog-3/ent-oscuro.pdf": muestraPdf },
+  };
+}
