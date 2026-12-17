@@ -222,7 +222,7 @@ function Visor({ grupo, inicial, ent, modo, autor, cerrar }: {
       </header>
 
       <div className="ent-visor-cuerpo">
-        <section className="ent-hoja" aria-label={`Página ${pagina} de ${total}`}>
+        <div className="ent-hoja" role="region" aria-label={`Página ${pagina} de ${total}`}>
           <div className="ent-lienzo">
             {falla ? <p className="rp-muted">{falla}</p> : doc ? <Pagina doc={doc} numero={pagina} /> : <p className="rp-muted">Abriendo…</p>}
           </div>
@@ -231,7 +231,7 @@ function Visor({ grupo, inicial, ent, modo, autor, cerrar }: {
             <span>Página {pagina} de {total}</span>
             <button type="button" className="rp-btn" disabled={pagina >= total} onClick={() => setPagina((p) => p + 1)} aria-label="Página siguiente">›</button>
           </nav>
-        </section>
+        </div>
 
         <Notas
           key={actual.id}
