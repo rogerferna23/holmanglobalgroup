@@ -6,17 +6,15 @@ import { enPrueba, nivelEcos, nombrePrueba, tieneAcceso } from "@/lib/ecos";
 import { ADMIN, CLUB } from "@/lib/routes";
 import { ICONOS } from "@/club/iconos";
 import { Candado } from "@/club/PanelBloqueado";
-import { useTienePrograma } from "@/lib/proceso";
 import { useMiAnfitrion } from "@/lib/agenda";
 import { useMisClientesEquipo } from "@/lib/redes-cliente";
-import { CLARIDAD_WA_URL } from "@/lib/config";
 
 const I = ICONOS;
 
 type Fila = { to: string; titulo: string; sub: string; icon: ReactNode; externo?: boolean; candado?: boolean };
 
 /**
- * «Yo» (dic 2026, app ECOS): todo lo personal en una lista. Mi proceso, las metas,
+ * «Perfil» (dic 2026, app ECOS; ruta /yo): todo lo personal en una lista. Las metas,
  * el diario y las áreas de ECOS Life, la comunidad y la cuenta. Lo del equipo
  * (profesores, Sesiones de Claridad, redes de clientes) sale solo a quien le toca.
  */
@@ -27,7 +25,6 @@ export default function Yo() {
   const { pathname } = useLocation();
   const base = pathname.startsWith("/ecos/preview") ? pathname.replace(/\/yo\/?$/, "") : CLUB.panel;
   const acceso = tieneAcceso(member);
-  const tienePrograma = useTienePrograma();
   const anfitrion = useMiAnfitrion();
   const misClientes = useMisClientesEquipo();
   const esAdmin = !!profile && ROLES_ADMIN.includes(profile.role);
@@ -39,9 +36,6 @@ export default function Yo() {
     : "Plan Básico";
 
   const personales: Fila[] = [
-    tienePrograma
-      ? { to: `${base}/proceso`, titulo: "Mi proceso", sub: "Tu meta a 90 días, tus sesiones y compromisos", icon: I.proceso }
-      : { to: CLARIDAD_WA_URL, titulo: "Mi proceso", sub: "Empieza con una Sesión de Claridad gratis", icon: I.proceso, externo: true },
     { to: `${base}/vida/metas`, titulo: "Metas", sub: "Lo que quieres lograr, paso a paso", icon: I.flecha },
     { to: `${base}/vida/diario`, titulo: "Diario", sub: "Gratitud, lo mejor del día y aprendizajes", icon: I.book },
     { to: `${base}/vida/areas`, titulo: "Áreas de mi vida", sub: "Salud, espiritualidad, finanzas y más", icon: I.sol },

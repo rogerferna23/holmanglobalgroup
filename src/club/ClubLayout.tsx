@@ -10,16 +10,18 @@ import { ICONOS } from "@/club/iconos";
 
 const I = ICONOS;
 
-// App ECOS (dic 2026): cuatro botones, abajo en el celular y al lado en el computador.
-// Hoy (clase + ECOS Life), Aprender (clases en vivo, grabaciones, cursos, material),
-// Negocio (embajador) y Yo (proceso, metas, diario, comunidad, cuenta y lo del equipo).
+// App ECOS (dic 2026): cinco botones, abajo en el celular y al lado en el computador.
+// Life (clase + ECOS Life), Aprender (clases en vivo, grabaciones, cursos, material),
+// Negocio (embajador), Mi progreso (el avance del cliente de HGG) y Perfil (metas,
+// diario, comunidad, cuenta y lo del equipo; la ruta sigue siendo /yo).
 // Las direcciones de siempre siguen iguales: cada botón solo agrupa las suyas.
-type Boton = { key: "hoy" | "aprender" | "negocio" | "yo"; path: string; label: string; icon: ReactNode };
+type Boton = { key: "hoy" | "aprender" | "negocio" | "progreso" | "yo"; path: string; label: string; icon: ReactNode };
 const BOTONES: Boton[] = [
   { key: "hoy", path: "", label: "Life", icon: I.sol },
   { key: "aprender", path: "/clases", label: "Aprender", icon: I.book },
   { key: "negocio", path: "/negocio", label: "Negocio", icon: I.gift },
-  { key: "yo", path: "/yo", label: "Yo", icon: I.user },
+  { key: "progreso", path: "/proceso", label: "Mi progreso", icon: I.proceso },
+  { key: "yo", path: "/yo", label: "Perfil", icon: I.user },
 ];
 
 /** Qué botón se ilumina según la sección en la que está la persona. */
@@ -27,10 +29,11 @@ export function botonDe(seccion: string): Boton["key"] {
   if (seccion === "") return "hoy";
   if (["clases", "grabaciones", "cursos", "material"].includes(seccion)) return "aprender";
   if (seccion === "negocio" || seccion === "referidos") return "negocio";
+  if (seccion === "proceso") return "progreso";
   return "yo";
 }
 
-/** Se abren sin membresía: Hoy (con el plan Básico adentro), ECOS Life, Yo y lo del equipo. */
+/** Se abren sin membresía: Life (con el plan Básico adentro), ECOS Life, Mi progreso, Perfil y lo del equipo. */
 const ABIERTAS_SIN_ACCESO = ["", "vida", "yo", "proceso", "agenda", "equipo"];
 
 /** Cascarón del panel: menú lateral fino con íconos, barra superior con avatar. */
@@ -115,7 +118,7 @@ export default function ClubLayout({ base = CLUB.panel }: { base?: string }) {
             <Link to={CLUB.activar} className="club-prueba-btn">Activar</Link>
           </div>
         )}
-        {/* Mi proceso se abre aunque el club esté cerrado: quien terminó su
+        {/* Mi progreso se abre aunque el club esté cerrado: quien terminó su
             programa conserva su historial (la página decide qué mostrar). */}
         {acceso || ABIERTAS_SIN_ACCESO.includes(seccion) ? <Outlet />
           : seccion === "clases" ? <PlanGratis vista="clases" />

@@ -209,7 +209,7 @@ export const ADMIN_MOCK: Record<string, unknown[]> = {
   ecos_course_access: [{ id: "m-holman-c2", member_id: "m-holman", library_id: "c2", granted_by: "admin", created_at: "2026-09-01T00:00:00Z" }],
 };
 
-// ---- Mi proceso (clientes de HGG) ----
+// ---- Mi progreso (clientes de HGG) ----
 const PROG: Programa = {
   id: "prog-1", user_id: "m-holman", email: "laura@ejemplo.com", nombre: "Laura Pineda",
   producto: "sentido-elite", titulo: "Programa Sentido Elite", etapas: ["Metas", "Mentalidad", "Habilidades", "Hábitos"],
@@ -291,7 +291,7 @@ export const PROCESO_ADMIN_MOCK: ProcesoData = {
   sesiones: [...SES_MARCA, ...PROCESO_MOCK.sesiones],
 };
 
-/** «Mi proceso» de una clienta de Marca con Huella (con sus redes). */
+/** «Mi progreso» de una clienta de Marca con Huella (con sus redes). */
 export const PROCESO_MARCA_MOCK: ProcesoData = {
   programas: [PROG_3],
   sesiones: SES_MARCA,

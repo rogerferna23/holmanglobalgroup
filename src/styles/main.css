@@ -7968,7 +7968,7 @@ a.pod-fila:hover .pod-fila-titulo { color: var(--gold); }
 .club-aviso-ref a { color: var(--gold); white-space: nowrap; }
 
 /* ===================================================================
-   MI PROCESO (oct 2026): el avance del cliente de HGG dentro del club
+   MI PROGRESO (oct 2026): el avance del cliente de HGG dentro del club
    =================================================================== */
 .proc { gap: 28px; }
 .proc-label { font-family: var(--f-display); font-size: 10px; letter-spacing: 0.26em; text-transform: uppercase; color: var(--gold); }

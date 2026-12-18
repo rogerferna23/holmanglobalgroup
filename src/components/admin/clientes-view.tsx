@@ -22,7 +22,7 @@ const enDias = (iso: string, dias: number) => {
 /**
  * Torre → Clientes. Holman abre el programa de cada cliente y, después de cada
  * sesión, deja aquí el acta, los compromisos y la medición. El cliente lo ve
- * en «Mi proceso» dentro del club, que queda incluido mientras dure su programa.
+ * en «Mi progreso» dentro del club, que queda incluido mientras dure su programa.
  */
 export function ClientesView() {
   // Nov 2026: dos mundos separados. «Mis clientes» (los que ya compraron) va
@@ -34,7 +34,7 @@ export function ClientesView() {
         <h1>Clientes</h1>
         <p>{tab === "prospeccion"
           ? "Tu agenda de WhatsApp para conseguir clientes: impórtala, ponle etiquetas y lleva en qué va cada persona. Escríbele y marca «Le escribí»: el seguimiento queda a los 2 días."
-          : "Los que ya están contigo, por bloques. Toca uno para ver su avance en gráficas; ellos lo ven en «Mi proceso», dentro del club."}</p>
+          : "Los que ya están contigo, por bloques. Toca uno para ver su avance en gráficas; ellos lo ven en «Mi progreso», dentro del club."}</p>
       </header>
       <nav className="adm-tabs" aria-label="Clientes">
         <button type="button" className={`adm-tab${tab === "clientes" ? " active" : ""}`} onClick={() => setTab("clientes")}>Mis clientes</button>
@@ -265,7 +265,7 @@ function CuatroPasos({ programa: p, escribir }: { programa: Programa; escribir: 
         },
       },
     });
-    setMsg(err ? (err.includes("column") ? `${err} — falta correr la migración 20261028_hgg_proceso_4_pasos.sql` : err) : "Guardado. Ya lo ve en «Mi proceso».");
+    setMsg(err ? (err.includes("column") ? `${err} — falta correr la migración 20261028_hgg_proceso_4_pasos.sql` : err) : "Guardado. Ya lo ve en «Mi progreso».");
   }
 
   return (
@@ -638,7 +638,7 @@ function EquipoYRedes({ programa: p }: { programa: Programa }) {
     <div className="adm-card adm-card-pad">
       <div className="adm-card-head">
         <div className="adm-card-titlerow"><h2 className="adm-card-title">Equipo y redes</h2></div>
-        <span className="adm-card-sub">lo ve en «Mi proceso»</span>
+        <span className="adm-card-sub">lo ve en «Mi progreso»</span>
       </div>
 
       {redes.error && <p className="adm-ecos-error">{redes.error.includes("does not exist") || redes.error.includes("schema cache") ? "Falta correr la migración 20261123_hgg_redes_equipo.sql." : redes.error}</p>}

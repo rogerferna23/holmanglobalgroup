@@ -12,7 +12,7 @@ const hoy = () => new Date().toISOString().slice(0, 10);
  * Lo mismo en tres lugares:
  *   · «equipo»  → Sol en su panel: anota y edita.
  *   · «admin»   → Holman en la Torre: igual que Sol.
- *   · «cliente» → el cliente en «Mi proceso»: lee y aprueba piezas.
+ *   · «cliente» → el cliente en «Mi progreso»: lee y aprueba piezas.
  */
 export function RedesPanel({ programaId, modo, autor, encabezado }: {
   programaId: string; modo: "equipo" | "admin" | "cliente"; autor?: string;

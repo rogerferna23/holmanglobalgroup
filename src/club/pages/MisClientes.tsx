@@ -26,7 +26,7 @@ export default function MisClientes() {
         <p className="club-eyebrow">Equipo HGG</p>
         <h1>Mis clientes</h1>
         <p className="club-page-sub">
-          Los clientes cuyas redes llevas. Lo que anotes aquí lo ve Holman y lo ve el cliente en su panel, en «Mi proceso».
+          Los clientes cuyas redes llevas. Lo que anotes aquí lo ve Holman y lo ve el cliente en su panel, en «Mi progreso».
         </p>
       </header>
 

@@ -1,5 +1,5 @@
 /**
- * «Mi proceso»: el avance de cada cliente de HGG (fase 1, oct 2026).
+ * «Mi progreso»: el avance de cada cliente de HGG (fase 1, oct 2026).
  *
  * Holman abre un programa por cliente desde la Torre (Clientes). El cliente lo
  * ve dentro del club, en /ecos/panel/proceso: su meta, su camino por etapas,

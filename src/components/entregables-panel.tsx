@@ -10,7 +10,7 @@ type PdfDoc = Awaited<ReturnType<typeof abrirPdf>>;
 
 /**
  * Entregables de un cliente (manual de marca, propuestas…). Lo mismo en dos lugares:
- *   · «cliente» → «Mi proceso»: abre cada versión, deja notas por página y aprueba.
+ *   · «cliente» → «Mi progreso»: abre cada versión, deja notas por página y aprueba.
  *   · «admin»   → Torre → ficha del cliente: sube versiones, lee y resuelve notas.
  */
 export function EntregablesPanel({ programaId, modo, autor, encabezado }: {
@@ -43,7 +43,7 @@ export function EntregablesPanel({ programaId, modo, autor, encabezado }: {
           ))}
         </ul>
       ) : (
-        <p className="rp-muted">Todavía no hay entregables. Sube el PDF del manual, la propuesta o la maqueta y el cliente lo ve en su «Mi proceso».</p>
+        <p className="rp-muted">Todavía no hay entregables. Sube el PDF del manual, la propuesta o la maqueta y el cliente lo ve en su «Mi progreso».</p>
       )}
 
       {grupoAbierto && abierto && (
@@ -120,7 +120,7 @@ function Subir({ ent, titulos }: { ent: Entregables; titulos: string[] }) {
     const err = await ent.subir({ titulo: titulo.trim(), version: version.trim() || "Versión 1", archivo, paginas });
     setBusy(false);
     if (err) { setMsg(err); return; }
-    setMsg(`Listo: ${titulo.trim()} · ${version.trim() || "Versión 1"} ya está en su «Mi proceso».`);
+    setMsg(`Listo: ${titulo.trim()} · ${version.trim() || "Versión 1"} ya está en su «Mi progreso».`);
     setTitulo(""); setVersion(""); setArchivo(null); setAbierto(false);
   }
 

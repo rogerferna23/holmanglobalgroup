@@ -57,11 +57,11 @@ const ENTREGABLES_MOCK = entregablesMock();
  *   /ecos/preview/prueba   → el panel de quien está en su mes gratis (con el aviso)
  *   /ecos/preview/bloqueado → el plan gratis: clases de regalo + grupo, lo demás con candado
  *   /ecos/preview/basico    → Básico desde la masterclass: lo mismo + «Activa tus 7 días VIP»
- *   /ecos/preview/proceso   → «Mi proceso» de un cliente de Sentido
- *   /ecos/preview/sin-proceso/proceso → «Mi proceso» con candado (miembro sin programa)
+ *   /ecos/preview/proceso   → «Mi progreso» de un cliente de Sentido
+ *   /ecos/preview/sin-proceso/proceso → «Mi progreso» con candado (miembro sin programa)
  *   /ecos/preview/negocio/contactos → «Mis contactos» del embajador (su CRM)
  *   /ecos/preview/clientes  → Torre → Clientes (resumen por línea, equipo y redes)
- *   /ecos/preview/marca/proceso → «Mi proceso» de una clienta de Marca con «Tus redes»
+ *   /ecos/preview/marca/proceso → «Mi progreso» de una clienta de Marca con «Tus redes»
  *   /ecos/preview/sol/equipo → «Mis clientes» de Sol (redes de sus clientes)
  *   /ecos/preview/correos   → Torre → Correos (sin Resend)
  *   /ecos/preview/torre     → portada del panel (Dashboard)
@@ -116,10 +116,10 @@ export default function EcosPreview() {
         <Link to="/ecos/preview/prueba-14">Prueba 14 días</Link> ·{" "}
         <Link to="/ecos/preview/bloqueado">Plan gratis</Link> ·{" "}
         <Link to="/ecos/preview/vida">ECOS Life</Link> ·{" "}
-        <Link to="/ecos/preview/proceso">Mi proceso</Link> ·{" "}
-        <Link to="/ecos/preview/sin-proceso/proceso">Mi proceso (candado)</Link> ·{" "}
+        <Link to="/ecos/preview/proceso">Mi progreso</Link> ·{" "}
+        <Link to="/ecos/preview/sin-proceso/proceso">Mi progreso (candado)</Link> ·{" "}
         <Link to="/ecos/preview/clientes">Admin · Clientes</Link> ·{" "}
-        <Link to="/ecos/preview/marca/proceso">Mi proceso (Marca)</Link> ·{" "}
+        <Link to="/ecos/preview/marca/proceso">Mi progreso (Marca)</Link> ·{" "}
         <Link to="/ecos/preview/sol/equipo">Sol · Mis clientes</Link> ·{" "}
         <Link to="/ecos/preview/correos">Admin · Correos</Link> ·{" "}
         <Link to="/ecos/preview/torre">Admin · Portada</Link> ·{" "}

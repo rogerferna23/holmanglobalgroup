@@ -9,7 +9,7 @@ import { RedesPanel } from "@/components/redes-panel";
 import { EntregablesPanel } from "@/components/entregables-panel";
 
 /**
- * «Mi proceso»: el avance del cliente de HGG. Quien está en el club sin un
+ * «Mi progreso»: el avance del cliente de HGG. Quien está en el club sin un
  * programa ve la sección con candado y una muestra de lo que tendría: es la
  * invitación a la Sesión de Claridad, no un regaño.
  */
@@ -28,7 +28,7 @@ export default function Proceso() {
   return (
     <div className="club-page proc">
       <header className="club-page-head">
-        <p className="club-eyebrow">Mi proceso</p>
+        <p className="club-eyebrow">Mi progreso</p>
         <h1>{programa.titulo}</h1>
         <p className="club-page-sub">
           Desde el {fechaCorta(programa.inicio)}
@@ -392,7 +392,7 @@ function ProcesoBloqueado() {
       </div>
       <div className="club-lock-caja">
         <span className="club-lock-icono"><Candado /></span>
-        <h1>Mi proceso</h1>
+        <h1>Mi progreso</h1>
         <p>
           Así acompañamos a quienes trabajan su proceso con nosotros, con la fórmula M2H2: tus metas,
           tu mentalidad, tus habilidades y tus hábitos de cada semana. Con tus sesiones, su acta

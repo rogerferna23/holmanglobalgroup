@@ -51,7 +51,7 @@ const OFERTAS: Oferta[] = [
       { t: "Tu web para vender", d: "Sitio profesional con SEO y WhatsApp." },
       { t: "Tu plan financiero", d: "Tu meta mensual convertida en ventas por producto y canal." },
       { t: "Tu guion de venta", d: "Para cerrar a tus clientes con naturalidad." },
-      { t: "60 días de seguimiento", d: "4 sesiones y tu meta a la vista en «Mi proceso»." },
+      { t: "60 días de seguimiento", d: "4 sesiones y tu meta a la vista en «Mi progreso»." },
     ],
     valor: [
       { t: "Marca con Huella Elite", usd: 2497 },
@@ -69,11 +69,11 @@ const OFERTAS: Oferta[] = [
     nombre: "Programa Sentido Elite",
     promesa: "Sabes qué ofrecer, a quién y cuánto cobrar, y tienes el plan para empezar a vivir de aquello que amas.",
     para: "Para quien sabe que tiene algo valioso, pero aún no tiene claro cómo vivir de eso.",
-    imagen: { src: "/tienda/sentido-elite.webp", alt: "Rueda de la Vida de inicio frente a la de ahora en el panel «Mi proceso»" },
+    imagen: { src: "/tienda/sentido-elite.webp", alt: "Rueda de la Vida de inicio frente a la de ahora en el panel «Mi progreso»" },
     entregables: [
       { t: "10 sesiones uno a uno", d: "Cada semana o cada 15 días." },
       { t: "La fórmula M2H2 completa", d: "Metas, Mentalidad, Habilidades y Hábitos." },
-      { t: "«Mi proceso»", d: "Tu meta a 90 días, tus compromisos y el acta de cada sesión." },
+      { t: "«Mi progreso»", d: "Tu meta a 90 días, tus compromisos y el acta de cada sesión." },
     ],
     valor: [
       { t: "Programa Sentido Elite", usd: 997 },

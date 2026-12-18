@@ -192,7 +192,7 @@ const PRODUCTS: Product[] = [
     subtitle: "90 días para cumplir tu primera meta.",
     features: [
       "8 sesiones 1 a 1 en 12 semanas",
-      "Tu avance en «Mi proceso»",
+      "Tu avance en «Mi progreso»",
       "Test del patrón del dinero",
       "ECOS Business Club mientras dura tu programa",
     ],
@@ -202,7 +202,7 @@ const PRODUCTS: Product[] = [
     visual: {
       src: "/tienda/sentido-pro.webp",
       portada: { kicker: "90 días · 8 sesiones 1 a 1", titulo: ["Programa Sentido", "Pro"] },
-      alt: "Sesión por Zoom con Holman y el panel Mi proceso con los 4 pasos en el celular",
+      alt: "Sesión por Zoom con Holman y el panel Mi progreso con los 4 pasos en el celular",
     },
   },
   {
@@ -872,12 +872,12 @@ const GROUPS: Group[] = [
     // Datos de muestra: «Camila» no existe (mockups: scripts/mockups/render.sh sentido).
     vitrina: {
       img: "/tienda/sentido-hero.webp",
-      alt: "Sesión por Zoom con Holman, el panel Mi proceso en el celular, el informe de la Rueda de la Vida y el acta de la sesión",
+      alt: "Sesión por Zoom con Holman, el panel Mi progreso en el celular, el informe de la Rueda de la Vida y el acta de la sesión",
       kicker: "Así se vive el Programa Sentido",
       titulo: "Tu proceso, a la vista.",
       pasos: [
         { nombre: "Tu punto de partida", texto: "La Rueda de la Vida y el test de autodescubrimiento: ves dónde estás hoy." },
-        { nombre: "Tu camino", texto: "Sesiones 1 a 1 por Zoom y tu panel «Mi proceso», con tu meta a 90 días, tus compromisos y el acta de cada sesión.", nivel: "Pro" },
+        { nombre: "Tu camino", texto: "Sesiones 1 a 1 por Zoom y tu panel «Mi progreso», con tu meta a 90 días, tus compromisos y el acta de cada sesión.", nivel: "Pro" },
         { nombre: "Tu avance", texto: "Tu Rueda del inicio junto a la de ahora: ves cuánto has crecido.", nivel: "Pro" },
       ],
       nota: "Ejemplo con datos de muestra.",

@@ -1,4 +1,4 @@
-/* Entregables del cliente con notas por página (Mi proceso y Torre). Prefijo .ent- */
+/* Entregables del cliente con notas por página (Mi progreso y Torre). Prefijo .ent- */
 
 .ent { display: grid; gap: 14px; }
 .ent-lista { list-style: none; display: grid; gap: 12px; }

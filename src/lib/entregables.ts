@@ -2,7 +2,7 @@
  * Entregables del cliente con notas por página (dic 2026).
  *
  * Lo que se le entrega a un cliente (manual de marca, propuesta, maqueta) se
- * sube a su «Mi proceso»: lo ve página por página y deja sus notas al lado.
+ * sube a su «Mi progreso»: lo ve página por página y deja sus notas al lado.
  * Holman las lee en Torre → Clientes → ficha → Entregables, las resuelve y
  * sube la versión nueva.
  *

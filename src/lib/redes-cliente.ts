@@ -4,7 +4,7 @@
  * Sol (o quien Holman asigne) lleva las redes de algunos clientes. Lo ve en su
  * panel del club, en «Mis clientes» (CLUB.equipo), y anota tres cosas:
  * publicaciones con su estado, números del mes por red y notas de avance.
- * El cliente lo ve en «Mi proceso» → «Tus redes» y aprueba las piezas.
+ * El cliente lo ve en «Mi progreso» → «Tus redes» y aprueba las piezas.
  * Holman lo ve y lo edita todo desde Torre → Clientes → Programas.
  *
  * Datos: hgg_programa_equipo, hgg_redes_publicaciones, hgg_redes_numeros,

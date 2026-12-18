@@ -66,7 +66,7 @@ export const CLUB = {
   referidos: "/ecos/panel/negocio",
   misclases: "/ecos/panel/mis-clases",
   cuenta: "/ecos/panel/cuenta",
-  /** Mi proceso: el avance del cliente de HGG (meta, sesiones, compromisos, rueda). */
+  /** Mi progreso: el avance del cliente de HGG (meta, sesiones, compromisos, rueda). */
   proceso: "/ecos/panel/proceso",
   /** ECOS Life dentro del club (hábitos, racha, metas, diario, Biblia): abierto para toda cuenta. */
   vida: "/ecos/panel/vida",

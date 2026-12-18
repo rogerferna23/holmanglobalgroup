@@ -16,7 +16,7 @@ import LifeApp from "@/life/LifeApp";
 /**
  * «Hoy» (dic 2026, app ECOS): la portada del panel. Lo de todos los días, en este orden:
  * la clase (la próxima, o la de regalo en el plan Básico), los hábitos y la racha de
- * ECOS Life, y el reto del mes. El avance completo vive en «Yo» → Mi cuenta; las
+ * ECOS Life, y el reto del mes. El avance completo vive en «Perfil» → Mi cuenta; las
  * grabaciones y el calendario, en «Aprender».
  */
 export default function Inicio() {
