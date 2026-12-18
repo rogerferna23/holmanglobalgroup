@@ -28,6 +28,8 @@ export const ADMIN = {
   ecos: `${ADMIN_BASE}/ecos`,
   /** Clientes con programa: su proceso (meta, sesiones, actas, compromisos, rueda). */
   clientes: `${ADMIN_BASE}/clientes`,
+  /** Pendientes del equipo: tablero de tareas por cliente (Holman y Sol). */
+  tareas: `${ADMIN_BASE}/tareas`,
   /** Email marketing con Resend: redactar, contactos, historial, bloqueados. */
   correos: `${ADMIN_BASE}/correos`,
   /** Agenda propia: citas (mini-CRM), horario semanal y bloqueos. */
@@ -72,6 +74,8 @@ export const CLUB = {
   vida: "/ecos/panel/vida",
   /** Mis clientes: para quien lleva las redes de clientes de HGG (Sol). Anota avances, piezas y números. */
   equipo: "/ecos/panel/equipo",
+  /** Pendientes del equipo: el mismo tablero de tareas de la Torre (Sol). */
+  tareas: "/ecos/panel/tareas",
   /** Mi agenda: solo para quien da Sesiones de Claridad del equipo (Zack). */
   agenda: "/ecos/panel/agenda",
   /** Condiciones de la membresía: se aceptan al crear la cuenta. */

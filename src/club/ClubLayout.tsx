@@ -34,7 +34,7 @@ export function botonDe(seccion: string): Boton["key"] {
 }
 
 /** Se abren sin membresía: Life (con el plan Básico adentro), ECOS Life, Mi progreso, Perfil y lo del equipo. */
-const ABIERTAS_SIN_ACCESO = ["", "vida", "yo", "proceso", "agenda", "equipo"];
+const ABIERTAS_SIN_ACCESO = ["", "vida", "yo", "proceso", "agenda", "equipo", "tareas"];
 
 /** Cascarón del panel: menú lateral fino con íconos, barra superior con avatar. */
 export default function ClubLayout({ base = CLUB.panel }: { base?: string }) {

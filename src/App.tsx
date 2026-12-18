@@ -63,6 +63,7 @@ const ClubCuenta = lazy(() => import("@/club/pages/Cuenta"));
 const ClubProceso = lazy(() => import("@/club/pages/Proceso"));
 const ClubMiAgenda = lazy(() => import("@/club/pages/MiAgenda"));
 const ClubMisClientes = lazy(() => import("@/club/pages/MisClientes"));
+const ClubTareas = lazy(() => import("@/club/pages/Tareas"));
 const ClubVida = lazy(() => import("@/club/pages/Vida"));
 const ClubYo = lazy(() => import("@/club/pages/Yo"));
 
@@ -84,6 +85,7 @@ const Instagram = lazy(() => import("@/admin/pages/Instagram"));
 const Configuracion = lazy(() => import("@/admin/pages/Configuracion"));
 const AdminEcos = lazy(() => import("@/admin/pages/Ecos"));
 const AdminClientes = lazy(() => import("@/admin/pages/Clientes"));
+const AdminTareas = lazy(() => import("@/admin/pages/Tareas"));
 const AdminCorreos = lazy(() => import("@/admin/pages/Correos"));
 const AdminAgenda = lazy(() => import("@/admin/pages/Agenda"));
 const AdminFinanzas = lazy(() => import("@/admin/pages/Finanzas"));
@@ -237,6 +239,7 @@ export default function App() {
           <Route path="proceso" element={<ClubProceso />} />
           <Route path="agenda" element={<ClubMiAgenda />} />
           <Route path="equipo" element={<ClubMisClientes />} />
+          <Route path="tareas" element={<ClubTareas />} />
           <Route path="vida/*" element={<ClubVida />} />
         </Route>
 
@@ -289,6 +292,7 @@ export default function App() {
           <Route path="configuracion" element={<Configuracion />} />
           <Route path="ecos" element={<AdminEcos />} />
           <Route path="clientes" element={<AdminClientes />} />
+          <Route path="tareas" element={<AdminTareas />} />
           <Route path="correos" element={<AdminCorreos />} />
           <Route path="agenda" element={<AdminAgenda />} />
           <Route path="finanzas" element={<AdminFinanzas />} />

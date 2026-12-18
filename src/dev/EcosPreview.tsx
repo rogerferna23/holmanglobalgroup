@@ -42,7 +42,14 @@ import { AgendaView } from "@/components/admin/agenda-view";
 import { AgendaMockContext, AnfitrionMockContext } from "@/lib/agenda";
 import { AGENDA_MOCK, SOL_MOCK, ZACK_MOCK } from "./agenda-preview-data";
 import MiAgenda from "@/club/pages/MiAgenda";
+import TareasClub from "@/club/pages/Tareas";
+import { TareasTablero } from "@/components/tareas-tablero";
+import { TareasMockContext } from "@/lib/tareas";
+import { TAREAS_MOCK } from "./tareas-preview-data";
 
+
+/** En el panel de Sol, la cuenta de ejemplo es la de ella en el tablero. */
+const TAREAS_SOL = { ...TAREAS_MOCK, equipo: [{ email: CLUB_CTX.member?.email ?? "sol@ejemplo.com", nombre: "Sol", created_at: TAREAS_MOCK.equipo[0].created_at }] };
 
 /** Un solo juego de entregables de ejemplo: lo que anota la clienta lo ve la Torre. */
 const ENTREGABLES_MOCK = entregablesMock();
@@ -69,6 +76,8 @@ const ENTREGABLES_MOCK = entregablesMock();
  *   /ecos/preview/agenda    → Torre → Agenda con el equipo (Holman y Zack)
  *   /ecos/preview/zack/agenda → «Mi agenda» de Zack en su panel
  *   /ecos/preview/sol/agenda → «Mi agenda» de Sol (citas conjuntas con Holman)
+ *   /ecos/preview/tareas    → Torre → Clientes → Pendientes (tablero del equipo)
+ *   /ecos/preview/sol/tareas → «Pendientes del equipo» en el panel de Sol
  */
 // El mismo miembro de ejemplo, pero registrado y sin activar, en su mes gratis.
 const CLUB_PRUEBA = CLUB_CTX.member
@@ -125,6 +134,8 @@ export default function EcosPreview() {
         <Link to="/ecos/preview/torre">Admin · Portada</Link> ·{" "}
         <Link to="/ecos/preview/finanzas">Admin · Finanzas</Link> ·{" "}
         <Link to="/ecos/preview/agenda">Admin · Agenda</Link> ·{" "}
+        <Link to="/ecos/preview/tareas">Pendientes</Link> ·{" "}
+        <Link to="/ecos/preview/sol/tareas">Pendientes (Sol)</Link> ·{" "}
         <Link to="/ecos/preview/zack/agenda">Mi agenda (Zack)</Link>
       </div>
       <Routes>
@@ -236,6 +247,7 @@ export default function EcosPreview() {
           path="sol"
           element={
             <AnfitrionMockContext.Provider value={SOL_MOCK}>
+            <TareasMockContext.Provider value={TAREAS_SOL}>
             <RedesMockContext.Provider value={REDES_MOCK}>
               <ProcesoMockContext.Provider value={PROCESO_VACIO}>
                 <ClubMockContext.Provider value={CLUB_MOCK}>
@@ -245,10 +257,13 @@ export default function EcosPreview() {
                 </ClubMockContext.Provider>
               </ProcesoMockContext.Provider>
             </RedesMockContext.Provider>
+            </TareasMockContext.Provider>
             </AnfitrionMockContext.Provider>
           }
         >
           <Route path="equipo" element={<MisClientes />} />
+          <Route path="tareas" element={<TareasClub />} />
+          <Route path="yo" element={<Yo />} />
           <Route path="agenda" element={<MiAgenda />} />
           <Route path="*" element={<Inicio />} />
         </Route>
@@ -303,6 +318,28 @@ export default function EcosPreview() {
                 </div>
               </div>
             </AgendaMockContext.Provider>
+          }
+        />
+        <Route
+          path="tareas"
+          element={
+            <TareasMockContext.Provider value={TAREAS_MOCK}>
+              <div className="adm-shell">
+                <AdminSidebar />
+                <div className="adm-main">
+                  <AdminTopbar />
+                  <div className="adm-content">
+                    <div className="adm-page">
+                      <header className="adm-page-head">
+                        <h1>Pendientes del equipo</h1>
+                        <p>Lo que falta entregarle a cada cliente, quién lo lleva y en qué va.</p>
+                      </header>
+                      <TareasTablero nombre="Holman" admin />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </TareasMockContext.Provider>
           }
         />
         <Route

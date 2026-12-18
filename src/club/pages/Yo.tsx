@@ -8,6 +8,7 @@ import { ICONOS } from "@/club/iconos";
 import { Candado } from "@/club/PanelBloqueado";
 import { useMiAnfitrion } from "@/lib/agenda";
 import { useMisClientesEquipo } from "@/lib/redes-cliente";
+import { useEsDelTablero } from "@/lib/tareas";
 
 const I = ICONOS;
 
@@ -27,6 +28,7 @@ export default function Yo() {
   const acceso = tieneAcceso(member);
   const anfitrion = useMiAnfitrion();
   const misClientes = useMisClientesEquipo();
+  const delTablero = useEsDelTablero();
   const esAdmin = !!profile && ROLES_ADMIN.includes(profile.role);
 
   const nombre = member?.name || member?.email || "";
@@ -49,6 +51,7 @@ export default function Yo() {
   const equipo: Fila[] = [
     ...(member?.teacher ? [{ to: `${base}/mis-clases`, titulo: "Mis clases", sub: "Lo que das como profesor", icon: I.board }] : []),
     ...(anfitrion ? [{ to: `${base}/agenda`, titulo: "Mi agenda", sub: "Tus Sesiones de Claridad", icon: I.reloj }] : []),
+    ...(delTablero ? [{ to: `${base}/tareas`, titulo: "Pendientes del equipo", sub: "Lo que falta entregarle a cada cliente", icon: I.board }] : []),
     ...(misClientes?.length ? [{ to: `${base}/equipo`, titulo: "Mis clientes", sub: "Las redes de los clientes que llevas", icon: I.maletin }] : []),
     ...(esAdmin ? [{ to: ADMIN.home, titulo: "Administración", sub: "La Torre", icon: I.admin }] : []),
   ];

@@ -17,6 +17,7 @@ const GRUPOS: Tab[][] = [
   ],
   [
     { href: ADMIN.clientes, label: "Clientes" },
+    { href: ADMIN.tareas, label: "Pendientes" },
     { href: ADMIN.agenda, label: "Agenda" },
     { href: ADMIN.test, label: "Tests" },
   ],

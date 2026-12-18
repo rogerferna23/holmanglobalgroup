@@ -53,7 +53,7 @@ export const NAV: Item[] = [
   },
   {
     href: ADMIN.clientes,
-    also: [ADMIN.agenda, ADMIN.test],
+    also: [ADMIN.tareas, ADMIN.agenda, ADMIN.test],
     label: "Clientes",
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
