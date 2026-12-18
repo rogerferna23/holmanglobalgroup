@@ -99,6 +99,31 @@ function routeHtml(template, route) {
   return html;
 }
 
+
+// ECOS como app (dic 2026): el panel y la puerta salen del servidor ya con el
+// ícono, el nombre y el manifiesto de ECOS. Antes solo los cambiaba React al
+// cargar, y Safari («Agregar al Dock» / «Agregar a inicio») y a veces Chrome
+// tomaban los del sitio (la H). /ecos/panel/* llega aquí por vercel.json.
+function ecosAppHtml(template) {
+  const set = (html, re, val) => {
+    if (!re.test(html)) throw new Error(`ecosAppHtml: no encontré ${re}`);
+    return html.replace(re, (_m, p1, p2) => `${p1}${val}${p2}`);
+  };
+  let html = template.replace(/<title>[\s\S]*?<\/title>/, () => "<title>ECOS · Business Club</title>");
+  html = set(html, /(<link\s+rel="icon"\s+type="image\/png"\s+href=")[^"]*(")/, "/ecos-app/icon-192.png");
+  html = set(html, /(<link\s+rel="apple-touch-icon"\s+href=")[^"]*(")/, "/ecos-app/apple-touch-icon.png");
+  html = set(html, /(<link\s+rel="manifest"\s+href=")[^"]*(")/, "/ecos-app/manifest.webmanifest");
+  return html.replace("</head>", () => [
+    '    <meta name="apple-mobile-web-app-title" content="ECOS" />',
+    '    <meta name="application-name" content="ECOS" />',
+    '    <meta name="apple-mobile-web-app-capable" content="yes" />',
+    '    <meta name="mobile-web-app-capable" content="yes" />',
+    '    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />',
+    '    <meta name="robots" content="noindex, nofollow" />',
+    "  </head>",
+  ].join("\n"));
+}
+
 /**
  * Genera, en cada build (local o Vercel CI, sin navegador):
  *  - robots.txt según entorno (VERCEL_ENV: producción = indexable; preview = Disallow /)
@@ -135,6 +160,13 @@ export function seoFiles() {
           mkdirSync(path.dirname(outFile), { recursive: true });
           writeFileSync(outFile, routeHtml(template, r), "utf8");
           pages++;
+        }
+        // Panel y puerta de ECOS con su ícono (ver ecosAppHtml).
+        const ecos = ecosAppHtml(template);
+        for (const ruta of ["ecos/panel", "ecos/entrar"]) {
+          const outFile = path.join(dir, ruta, "index.html");
+          mkdirSync(path.dirname(outFile), { recursive: true });
+          writeFileSync(outFile, ecos, "utf8");
         }
       } catch (e) {
         console.warn("[hgg-seo-files] no se pudo generar el HTML por ruta:", e.message);
