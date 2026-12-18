@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- Ícono de ECOS Life (favicon y pantalla de inicio). Mismo diseño que src/components/Logo.tsx. -->
+  <defs>
+    <linearGradient id="oro" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFE38A"/><stop offset="0.35" stop-color="#F0B800"/>
+      <stop offset="0.7" stop-color="#9A6E00"/><stop offset="1" stop-color="#E7B53A"/>
+    </linearGradient>
+    <linearGradient id="oroTexto" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE9A6"/><stop offset="1" stop-color="#C99400"/>
+    </linearGradient>
+    <radialGradient id="cara" cx="0.35" cy="0.25" r="0.9">
+      <stop offset="0" stop-color="#26313E"/><stop offset="0.6" stop-color="#121A23"/><stop offset="1" stop-color="#0A0F15"/>
+    </radialGradient>
+    <linearGradient id="brillo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.22"/><stop offset="0.45" stop-color="#FFFFFF" stop-opacity="0.04"/>
+      <stop offset="0.46" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="116" height="116" rx="27" fill="url(#cara)"/>
+  <rect x="2" y="2" width="116" height="116" rx="27" fill="url(#brillo)"/>
+  <rect x="2.7" y="2.7" width="114.6" height="114.6" rx="26.3" fill="none" stroke="url(#oro)" stroke-width="1.6"/>
+  <text x="60" y="64" text-anchor="middle" font-family="Questrial, Helvetica, Arial, sans-serif" font-size="27" fill="#F4F1EA" letter-spacing="1">ECOS</text>
+  <text x="62" y="81" text-anchor="middle" font-family="Josefin Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="10.5" fill="url(#oroTexto)" letter-spacing="4">LIFE</text>
+</svg>

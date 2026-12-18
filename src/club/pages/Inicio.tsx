@@ -12,6 +12,7 @@ import { CLARIDAD_WA_URL } from "@/lib/config";
 import { trackEvent } from "@/lib/analytics";
 import { CLUB } from "@/lib/routes";
 import LifeApp from "@/life/LifeApp";
+import { MiRpg, useTieneRpg } from "@/club/MiRpg";
 
 /**
  * «Hoy» (dic 2026, app ECOS): la portada del panel. Lo de todos los días, en este orden:
@@ -20,6 +21,13 @@ import LifeApp from "@/life/LifeApp";
  * grabaciones y el calendario, en «Aprender».
  */
 export default function Inicio() {
+  // En la cuenta de Holman, Life es su RPG (ver MiRpg); para los demás, la portada de siempre.
+  const rpg = useTieneRpg();
+  const { pathname } = useLocation();
+  return rpg && !pathname.startsWith("/ecos/preview") ? <MiRpg /> : <InicioClub />;
+}
+
+function InicioClub() {
   const { member, progress, markReto, markAttendance } = useClub();
   const { user, signOut } = useAuth();
   const { sessions, loading } = useClubSessions();

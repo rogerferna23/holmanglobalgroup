@@ -311,3 +311,11 @@
 .club-hoy-life .ui-screen { max-width: none; padding-left: 0; padding-right: 0; padding-top: 0; }
 /* Dentro del panel, ECOS Life va sobre el fondo del club: sin su brillo dorado propio. */
 .club-main .life-root { background: transparent; }
+
+/* El RPG de Holman en Life (dic 2026): a todo lo alto, entre la barra de arriba y la de abajo. */
+.club-main:has(> .mi-rpg) { padding: 0; }
+.mi-rpg { --rpg-top: 72px; --rpg-abajo: 0px; }
+.mi-rpg-marco { display: block; width: 100%; height: calc(100dvh - var(--rpg-top) - var(--rpg-abajo)); border: 0; background: #0B1016; }
+@media (max-width: 900px) {
+  .mi-rpg { --rpg-abajo: calc(70px + env(safe-area-inset-bottom)); }
+}
