@@ -75,8 +75,7 @@ const STACK: { title: string; body: string }[] = [
   },
 ];
 
-/* Holman va primero y con la foto de siempre; Julio va a su lado porque se
-   turnan la oratoria (un martes cada uno). Las demás fotos viven en
+/* Holman va primero y con la foto de siempre (da la oratoria). Las demás fotos viven en
    /profesores/; mientras no existan, la tarjeta muestra la inicial sobre el
    fondo de marca y la página nunca se ve rota. La bio va en el reverso de la
    tarjeta (se voltea al pasar encima), igual que el Equipo de la home: por eso
@@ -88,13 +87,6 @@ const PROFES: { nombre: string; materia: string; foto: string; iniciales: string
     foto: "/holman.webp",
     iniciales: "H",
     bio: "Coach expansivo, coach musical y estratega de marca. Fundador de Holman Global Group y creador del método Corazón de Elefante, con más de 180 procesos acompañados. En ECOS enseña oratoria con el poder de la música: respiración, ritmo y presencia.",
-  },
-  {
-    nombre: "Julio Ballén",
-    materia: "Oratoria",
-    foto: "/profesores/julio.webp",
-    iniciales: "J",
-    bio: "Escritor, conferencista y coach en relaciones humanas; publica sus libros como Bobbie J. En ECOS enseña oratoria desde lo humano: conectar con quien te escucha para que tu mensaje llegue con propósito y coherencia.",
   },
   {
     nombre: "Zack",

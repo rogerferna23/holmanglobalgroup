@@ -36,6 +36,10 @@ export type ClubContextValue = {
   progress: Progress;
   loading: boolean;
   isActive: boolean;
+  /** Afiliado aprobado en la Torre (no paga el club): ve Negocio con su código y sus números. */
+  afiliado?: boolean;
+  /** Afiliado que cobra el 10% de todas las compras de su gente, no solo la primera. */
+  afiliadoTodas?: boolean;
   refresh: () => Promise<void>;
   signUp: (p: SignUpProfile) => Promise<{ error: string | null; needsConfirm: boolean }>;
   startCheckout: (ref?: string, plan?: Plan) => Promise<{ error: string | null; clientSecret: string | null }>;
@@ -81,6 +85,7 @@ export function ClubProvider({ children }: { children: ReactNode }) {
   const [member, setMember] = useState<EcosMember | null>(null);
   const [progress, setProgress] = useState<Progress>(EMPTY_PROGRESS);
   const [loading, setLoading] = useState(true);
+  const [afiliado, setAfiliado] = useState<{ ok: boolean; todas: boolean }>({ ok: false, todas: false });
 
   const loadProgress = useCallback(async () => {
     const { data } = await getSupabase().rpc("ecos_my_progress");
@@ -91,11 +96,19 @@ export function ClubProvider({ children }: { children: ReactNode }) {
     if (!session?.user) {
       setMember(null);
       setProgress(EMPTY_PROGRESS);
+      setAfiliado({ ok: false, todas: false });
       setLoading(false);
       return;
     }
     const sb = getSupabase();
-    const { data } = await sb.from("ecos_members").select("*").eq("id", session.user.id).maybeSingle();
+    const [{ data }, { data: ref }] = await Promise.all([
+      sb.from("ecos_members").select("*").eq("id", session.user.id).maybeSingle(),
+      // Su propia fila de afiliado (la policy deja leer solo la suya).
+      sb.from("hgg_referrers").select("approved, todas").eq("id", session.user.id).maybeSingle()
+        .then((r) => r, () => ({ data: null })),
+    ]);
+    const r = ref as { approved?: boolean; todas?: boolean } | null;
+    setAfiliado({ ok: !!r?.approved, todas: !!r?.approved && !!r?.todas });
     const m = (data as EcosMember | null) ?? null;
     setMember(m);
     // Profesores y cortesías también tienen avance: antes solo se cargaba a quien pagaba.
@@ -167,6 +180,7 @@ export function ClubProvider({ children }: { children: ReactNode }) {
     <ClubContext.Provider
       value={{
         member, progress, loading: authLoading || loading, isActive: tieneAcceso(member),
+        afiliado: afiliado.ok, afiliadoTodas: afiliado.todas,
         refresh, signUp, startCheckout, openPortal, updateProfile, markAttendance, markViewed, markReto,
       }}
     >

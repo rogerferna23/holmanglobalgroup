@@ -36,7 +36,7 @@ export function ClubHome() {
           en público, con una comunidad que te ve avanzar.
         </p>
         <ul className="club-home-materias">
-          {/* Oratoria tiene dos plazas (Holman y Julio) y se muestra una vez. */}
+          {/* Si una materia tiene dos plazas, se muestra una vez. */}
           {[...new Set(ECOS.plazas.map((p) => p.label))].map((label) => (
             <li key={label}>{label}</li>
           ))}

@@ -64,6 +64,7 @@ const ENTREGABLES_MOCK = entregablesMock();
  *   /ecos/preview/prueba   → el panel de quien está en su mes gratis (con el aviso)
  *   /ecos/preview/bloqueado → el plan gratis: clases de regalo + grupo, lo demás con candado
  *   /ecos/preview/basico    → Básico desde la masterclass: lo mismo + «Activa tus 7 días VIP»
+ *   /ecos/preview/afiliado/negocio → afiliado que cobra en todas (no paga el club): Negocio abierto
  *   /ecos/preview/proceso   → «Mi progreso» de un cliente de Sentido
  *   /ecos/preview/sin-proceso/proceso → «Mi progreso» con candado (miembro sin programa)
  *   /ecos/preview/negocio/contactos → «Mis contactos» del embajador (su CRM)
@@ -97,6 +98,8 @@ const CLUB_BLOQUEADO = CLUB_CTX.member
 const CLUB_BASICO = CLUB_CTX.member
   ? { ...CLUB_CTX, member: { ...CLUB_CTX.member, status: "pendiente" as const, founder: false, teacher: false, cortesia: false, prueba_hasta: null, prueba_guardada: true, stripe_subscription_id: null } }
   : CLUB_CTX;
+// Afiliado aprobado con «todas» (dic 2026, p. ej. Andrea con DelegaWork): Básico + Negocio abierto.
+const CLUB_AFILIADO = { ...CLUB_BASICO, afiliado: true, afiliadoTodas: true };
 
 // Plan gratis: lo que dejaría pasar la base a una cuenta sin acceso (solo las
 // clases abiertas y dos ajustes). Una clase de regalo empieza en 10 minutos
@@ -106,7 +109,7 @@ const CLUB_MOCK_GRATIS = {
   ...CLUB_MOCK,
   sessions: [
     ...CLUB_MOCK.sessions.filter((s) => s.open_to_guests),
-    { id: "g-regalo", starts_at: enMin(10), kind: "clase" as const, subject: "oratoria" as const, title: "Hablar con seguridad frente a cualquiera", teacher: "Julio", teacher_id: null, description: "Respiración, pausa y mirada para que tu mensaje llegue.", zoom_url: null, recording_id: null, open_to_guests: true, published: true },
+    { id: "g-regalo", starts_at: enMin(10), kind: "clase" as const, subject: "oratoria" as const, title: "Hablar con seguridad frente a cualquiera", teacher: "Holman", teacher_id: null, description: "Respiración, pausa y mirada para que tu mensaje llegue.", zoom_url: null, recording_id: null, open_to_guests: true, published: true },
     { id: "g-regalo-2", starts_at: enMin(7 * 24 * 60 + 2 * 60), kind: "clase" as const, subject: "ventas" as const, title: "Clase de ventas", teacher: "Zack", teacher_id: null, description: null, zoom_url: null, recording_id: null, open_to_guests: true, published: true },
     { id: "g-master", starts_at: enMin(4 * 24 * 60), kind: "masterclass" as const, subject: "abierta" as const, title: "Cómo generar ingresos con negocios digitales", teacher: "Holman", teacher_id: null, description: null, zoom_url: null, recording_id: null, open_to_guests: true, published: true },
   ],
@@ -124,6 +127,7 @@ export default function EcosPreview() {
         <Link to="/ecos/preview/prueba">Mes gratis</Link> ·{" "}
         <Link to="/ecos/preview/prueba-14">Prueba 14 días</Link> ·{" "}
         <Link to="/ecos/preview/bloqueado">Plan gratis</Link> ·{" "}
+        <Link to="/ecos/preview/afiliado/negocio">Afiliado</Link> ·{" "}
         <Link to="/ecos/preview/vida">ECOS Life</Link> ·{" "}
         <Link to="/ecos/preview/proceso">Mi progreso</Link> ·{" "}
         <Link to="/ecos/preview/sin-proceso/proceso">Mi progreso (candado)</Link> ·{" "}
@@ -160,6 +164,24 @@ export default function EcosPreview() {
           <Route index element={<Inicio />} />
           <Route path="yo" element={<Yo />} />
           <Route path="vida/*" element={<LifeApp user={{ id: "preview", email: "ana@ejemplo.com" }} base="/ecos/preview/basico/vida" hoy="/ecos/preview/basico" modo="local" />} />
+          <Route path="*" element={null} />
+        </Route>
+        <Route
+          path="afiliado/*"
+          element={
+            <ClubMockContext.Provider value={CLUB_MOCK_GRATIS}>
+              <ClubContext.Provider value={CLUB_AFILIADO}>
+                <ClubLayout base="/ecos/preview/afiliado" />
+              </ClubContext.Provider>
+            </ClubMockContext.Provider>
+          }
+        >
+          <Route index element={<Inicio />} />
+          <Route path="yo" element={<Yo />} />
+          <Route path="negocio" element={<Referidos />} />
+          <Route path="negocio/recomendar" element={<Recomendar />} />
+          <Route path="negocio/material" element={<MaterialPromo />} />
+          <Route path="negocio/material/catalogo" element={<Catalogo />} />
           <Route path="*" element={null} />
         </Route>
         <Route

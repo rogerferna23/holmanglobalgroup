@@ -39,7 +39,7 @@ const ABIERTAS_SIN_ACCESO = ["", "vida", "yo", "proceso", "agenda", "equipo", "t
 /** Cascarón del panel: menú lateral fino con íconos, barra superior con avatar. */
 export default function ClubLayout({ base = CLUB.panel }: { base?: string }) {
   const { signOut, profile } = useAuth();
-  const { member, progress } = useClub();
+  const { member, progress, afiliado } = useClub();
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
@@ -61,6 +61,10 @@ export default function ClubLayout({ base = CLUB.panel }: { base?: string }) {
   // abiertas (la de regalo de la semana y la masterclass) y el grupo.
   const seccion = pathname.slice(base.length).replace(/^\//, "").split("/")[0] ?? "";
   const activo = botonDe(seccion);
+  // El afiliado aprobado (no paga el club) ve Negocio: su código, su gente y sus comisiones.
+  const negocioAbierto = acceso || !!afiliado;
+  const abierta = acceso || ABIERTAS_SIN_ACCESO.includes(seccion)
+    || (negocioAbierto && (seccion === "negocio" || seccion === "referidos"));
 
   async function logout() { await signOut(); navigate(CLUB.entrar, { replace: true }); }
 
@@ -91,7 +95,7 @@ export default function ClubLayout({ base = CLUB.panel }: { base?: string }) {
           {BOTONES.map((it) => (
             <Link key={it.key} to={`${base}${it.path}`} title={it.label} aria-current={activo === it.key ? "page" : undefined} className={`club-nav-item${activo === it.key ? " active" : ""}`}>
               <span className="club-nav-icon">{it.icon}</span><span className="club-nav-label">{it.label}</span>
-              {it.key === "negocio" && !acceso && <span className="club-nav-lock" aria-label="Bloqueado"><Candado /></span>}
+              {it.key === "negocio" && !negocioAbierto && <span className="club-nav-lock" aria-label="Bloqueado"><Candado /></span>}
             </Link>
           ))}
         </nav>
@@ -120,7 +124,7 @@ export default function ClubLayout({ base = CLUB.panel }: { base?: string }) {
         )}
         {/* Mi progreso se abre aunque el club esté cerrado: quien terminó su
             programa conserva su historial (la página decide qué mostrar). */}
-        {acceso || ABIERTAS_SIN_ACCESO.includes(seccion) ? <Outlet />
+        {abierta ? <Outlet />
           : seccion === "clases" ? <PlanGratis vista="clases" />
           : <PanelBloqueado member={member} base={base} />}
       </main>

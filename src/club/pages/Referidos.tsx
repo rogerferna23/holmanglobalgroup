@@ -18,7 +18,8 @@ import { InvitaMasterclass } from "@/club/InvitaMasterclass";
  *  - EMBAJADOR: miembro activo. Gana 10% de TODO lo que compren las personas
  *    que trajo —el club y cualquier producto de HGG—, mientras siga activo.
  *  - AFILIADO: no es del club. Gana 10% solo de la primera compra de cada
- *    persona que trae.
+ *    persona que trae, salvo el que Holman marca con «todas» (dic 2026):
+ *    ese gana en todas las compras, como un embajador.
  * La figura no se administra a mano: entra al club y sube a embajador; sale
  * del club y vuelve a afiliado.
  *
@@ -49,6 +50,7 @@ type Movimiento = {
 
 type Comisiones = {
   kind: Kind;
+  todas: boolean;
   code: string | null;
   pendiente: number;
   pagado: number;
@@ -59,6 +61,7 @@ type Comisiones = {
 
 const VACIO: Comisiones = {
   kind: null,
+  todas: false,
   code: null,
   pendiente: 0,
   pagado: 0,
@@ -80,6 +83,7 @@ function normalizar(raw: unknown): Comisiones {
   const lista = Array.isArray(d.movimientos) ? (d.movimientos as Record<string, unknown>[]) : [];
   return {
     kind,
+    todas: d.todas === true,
     code: typeof d.code === "string" && d.code.trim() !== "" ? d.code : null,
     pendiente: num(d.pendiente),
     pagado: num(d.pagado),
@@ -113,7 +117,7 @@ const ESTADO: Record<Estado, string> = {
 };
 
 export default function Referidos() {
-  const { member } = useClub();
+  const { member, afiliado, afiliadoTodas } = useClub();
   const { personas, loading: cargandoPersonas } = useMisPersonas();
   const aperturas = useAperturasAgenda();
   // Ver la lista cuenta como «ya lo vi»: el aviso de Inicio no se repite.
@@ -159,7 +163,8 @@ export default function Referidos() {
   // es el mismo que quedó registrado para referir.
   const code = datos.code ?? member?.referral_code ?? "";
   // En el club se es embajador por estarlo, aunque la función aún no responda.
-  const kind: Kind = datos.kind ?? (tieneBeneficios(member) ? "embajador" : null);
+  const kind: Kind = datos.kind ?? (tieneBeneficios(member) ? "embajador" : afiliado ? "afiliado" : null);
+  const todas = datos.todas || !!afiliadoTodas;
   // Lo más reciente primero; se ven los primeros y el resto con «Ver todos».
   const movs = [...datos.movimientos].sort((a, b) => b.created_at.localeCompare(a.created_at));
   const [todosMovs, setTodosMovs] = useState(false);
@@ -177,6 +182,8 @@ export default function Referidos() {
             ? `Con tu comisión Elite ganas el ${pctProd}% de los programas y servicios que compren las personas que traes (Sentido, Marca con Huella, DelegaWork…) y el ${ECOS.comisionReferidoPct}% de su membresía de ECOS.`
             : kind === "embajador"
             ? `Ganas el ${ECOS.comisionReferidoPct}% de todo lo que compren las personas que traes, mientras tu membresía siga activa.`
+            : kind === "afiliado" && todas
+              ? `Ganas el ${ECOS.comisionReferidoPct}% de todo lo que compren las personas que traes con tu código, cada vez que compren.`
             : kind === "afiliado"
               ? `Ganas el ${ECOS.comisionReferidoPct}% de la primera compra de cada persona. En el club ganas en todas.`
               : "Tus comisiones se abren al activar tu membresía."}

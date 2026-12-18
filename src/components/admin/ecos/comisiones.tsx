@@ -34,6 +34,8 @@ type ReferrerRow = {
   id: string;
   code: string;
   approved: boolean;
+  /** Afiliado que cobra en todas las compras de su gente, no solo la primera (dic 2026). */
+  todas?: boolean;
   created_at: string;
 };
 
@@ -106,6 +108,8 @@ export function EcosComisiones() {
   const [perfiles, setPerfiles] = useState<ProfileRow[]>([]);
   const [filtro, setFiltro] = useState<Filtro>("pendiente");
   const [email, setEmail] = useState("");
+  // Afiliado que cobra el 10% de todas las compras (personas puntuales, como Andrea).
+  const [todas, setTodas] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -258,12 +262,13 @@ export function EcosComisiones() {
 
     const { error: e2 } = await sb
       .from("hgg_referrers")
-      .upsert({ id: perfil.id, code, approved: true }, { onConflict: "id" });
+      .upsert({ id: perfil.id, code, approved: true, todas }, { onConflict: "id" });
     if (e2) { setError(e2.message); setBusy(false); return; }
 
     await referrers.refresh();
     setEmail("");
-    setMsg(`${perfil.name || correo} ya puede referir. Su código es ${code}.`);
+    setTodas(false);
+    setMsg(`${perfil.name || correo} ya puede referir${todas ? " y gana en todas las compras de su gente" : ""}. Su código es ${code}.`);
     setBusy(false);
   }
 
@@ -276,6 +281,20 @@ export function EcosComisiones() {
     if (e) { setError(e.message); setBusy(false); return; }
     await referrers.refresh();
     setMsg(`${nombre} ya no está aprobado como afiliado.`);
+    setBusy(false);
+  }
+
+  async function cambiarTodas(id: string, nombre: string, valor: boolean) {
+    if (bloqueadoEnPrevia()) return;
+    setBusy(true);
+    setError(null);
+    setMsg(null);
+    const { error: e } = await getSupabase().from("hgg_referrers").update({ todas: valor }).eq("id", id);
+    if (e) { setError(e.message); setBusy(false); return; }
+    await referrers.refresh();
+    setMsg(valor
+      ? `${nombre} ahora gana el 10% de todas las compras de su gente.`
+      : `${nombre} vuelve a ganar solo la primera compra de cada persona.`);
     setBusy(false);
   }
 
@@ -467,7 +486,8 @@ export function EcosComisiones() {
         </div>
         <p className="adm-ecos-note">
           El afiliado no es del club: gana el 10% de la primera compra de cada persona que
-          trae. Se aprueba uno por uno, según el perfil. Los miembros activos del club no
+          trae, o de todas sus compras si marcas la casilla (para personas puntuales que venden
+          por ti, como DelegaWork). En su panel ve Negocio con su código y sus números. Se aprueba uno por uno, según el perfil. Los miembros activos del club no
           necesitan pasar por aquí: son embajadores desde el día que entran, y ganan el 10%
           de todo lo que compre su gente mientras sigan activos.
         </p>
@@ -487,6 +507,10 @@ export function EcosComisiones() {
               {busy ? "…" : "Aprobar"}
             </button>
           </div>
+          <label className="adm-check" style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 8 }}>
+            <input type="checkbox" checked={todas} onChange={(e) => setTodas(e.target.checked)} disabled={busy} />
+            Gana el 10% de todas las compras de su gente (no solo la primera)
+          </label>
           <span className="adm-ecos-sub">
             Si la persona todavía no tiene cuenta, pídele que se registre en /ecos/entrar y
             vuelve aquí. El código se genera solo; si ya tenía uno, se conserva.
@@ -518,6 +542,15 @@ export function EcosComisiones() {
                     : <span className={`adm-pill${h.figura === "embajador" ? " ok" : " off"}`}>
                         {h.figura === "embajador" ? "Embajador" : "Afiliado"}
                       </span>}
+                  {h.figura === "afiliado" && (
+                    <label className="adm-ecos-sub" style={{ display: "flex", gap: 6, alignItems: "center", marginTop: 6 }}>
+                      <input
+                        type="checkbox" checked={!!h.row.todas} disabled={busy}
+                        onChange={(e) => void cambiarTodas(h.row.id, h.nombre, e.target.checked)}
+                      />
+                      Todas las compras
+                    </label>
+                  )}
                 </td>
                 <td><code className="adm-com-code">{h.row.code}</code></td>
                 <td>
