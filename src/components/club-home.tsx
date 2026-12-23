@@ -46,7 +46,7 @@ export function ClubHome() {
           <ArrowRightIcon className="arrow" />
         </Link>
         <p className="club-home-nota">
-          {`Sin tarjeta para empezar · luego $${ECOS.priceUsd} al mes`}
+          {`Con tarjeta; el primer cobro llega al terminar la prueba: $${ECOS.priceUsd} al mes. El plan Básico es gratis y sin tarjeta.`}
         </p>
       </Reveal>
     </section>
