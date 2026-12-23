@@ -45,6 +45,21 @@ type Product = { id: string; title: string; basePrice: number };
 const DESCUENTO_MIEMBRO_PCT = 0;
 
 /**
+ * La clave de servidor de Supabase. Desde dic 2026 es la que se llama
+ * «hgg_servidor» (Settings → API Keys), no la «default»: así se puede cambiar
+ * una clave sin tocar las demás. Sin ella, usa la que pone Supabase.
+ */
+function claveServidor(): string {
+  try {
+    const claves = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
+    if (claves.hgg_servidor) return claves.hgg_servidor;
+  } catch {
+    // sin claves nuevas: sigue con la de siempre
+  }
+  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+}
+
+/**
  * Quien compra, si viene con su sesion abierta, y si es miembro activo del club.
  * Se identifica a cualquier comprador con sesion, no solo a los miembros: asi
  * tampoco un afiliado puede cobrarse comision por su propia compra.
@@ -55,7 +70,7 @@ const DESCUENTO_MIEMBRO_PCT = 0;
  */
 async function quienCompra(req: Request): Promise<{ userId: string | null; miembro: boolean }> {
   const url = Deno.env.get("SUPABASE_URL");
-  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const key = claveServidor();
   const jwt = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
   const nadie = { userId: null, miembro: false };
   if (!url || !key || !jwt) return nadie;
@@ -99,7 +114,7 @@ async function productoStripe(stripe: Stripe, id: string, nombre: string): Promi
 
 async function loadProduct(id: string): Promise<Product | null> {
   const url = Deno.env.get("SUPABASE_URL");
-  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const key = claveServidor();
   if (!url || !key) return null;
   const sb = createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },

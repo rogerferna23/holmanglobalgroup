@@ -27,6 +27,12 @@ AGENDA_FEED_TOKEN            48 hex (agenda: enlace privado del calendario «HGG
 
 `SUPABASE_URL`, `SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY` las inyecta Supabase.
 
+Desde el 22 dic 2026 las funciones entran a la base con la clave secreta
+**`hgg_servidor`** (Settings → API Keys), que leen con `claveServidor()` de
+`SUPABASE_SECRET_KEYS`. **No borrarla sin crear antes otra** y cambiar el nombre
+en `claveServidor()` (está en `_shared/ecos.ts`, `stripe-webhook`,
+`create-payment-intent`, `admin-create-user` y `admin-delete-user`).
+
 ## Desplegar
 
 ```bash

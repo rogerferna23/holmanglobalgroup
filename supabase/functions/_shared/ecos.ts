@@ -18,9 +18,24 @@ export function stripeClient() {
   return new Stripe(env("STRIPE_SECRET_KEY"), { apiVersion: "2026-04-22.dahlia" });
 }
 
+/**
+ * La clave de servidor de Supabase. Desde dic 2026 es la que se llama
+ * «hgg_servidor» (Settings → API Keys), no la «default»: así se puede cambiar
+ * una clave sin tocar las demás. Sin ella, usa la que pone Supabase.
+ */
+export function claveServidor(): string {
+  try {
+    const claves = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
+    if (claves.hgg_servidor) return claves.hgg_servidor;
+  } catch {
+    // sin claves nuevas: sigue con la de siempre
+  }
+  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+}
+
 /** Cliente con service_role: salta RLS. Solo se usa dentro de la funcion. */
 export function adminClient() {
-  return createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), {
+  return createClient(env("SUPABASE_URL"), claveServidor(), {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }

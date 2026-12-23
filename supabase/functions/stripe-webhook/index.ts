@@ -42,9 +42,24 @@ async function loadProduct(sb: ReturnType<typeof getSupabaseAdmin>, id: string):
   return { id: data.id, title: data.title, basePrice: Number(data.base_price) };
 }
 
+/**
+ * La clave de servidor de Supabase. Desde dic 2026 es la que se llama
+ * «hgg_servidor» (Settings → API Keys), no la «default»: así se puede cambiar
+ * una clave sin tocar las demás. Sin ella, usa la que pone Supabase.
+ */
+function claveServidor(): string {
+  try {
+    const claves = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
+    if (claves.hgg_servidor) return claves.hgg_servidor;
+  } catch {
+    // sin claves nuevas: sigue con la de siempre
+  }
+  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+}
+
 function getSupabaseAdmin() {
   const url = Deno.env.get("SUPABASE_URL")!;
-  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const key = claveServidor();
   return createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
@@ -350,6 +365,9 @@ async function handleEnlaceDePago(stripe: Stripe, intent: Stripe.PaymentIntent) 
     return;
   }
   if (!sesion?.payment_link) return;
+  // El primer mes de un enlace mensual también llega como pago suelto: lo
+  // registra handleMensualDeEnlace con su factura. Aquí quedaría repetido.
+  if (sesion.mode === "subscription") return;
 
   const linkId = typeof sesion.payment_link === "string" ? sesion.payment_link : sesion.payment_link.id;
   const item = sesion.line_items?.data?.[0];
@@ -614,8 +632,8 @@ async function sesionDeEnlace(stripe: Stripe, subId: string): Promise<Stripe.Che
 
 /**
  * Un cobro mensual de un plan vendido por enlace de pago (dic 2026: DelegaWork
- * Básico). Stripe lo cobra como factura de la suscripción, no como pago
- * suelto, así que handleEnlaceDePago no lo ve. Cada mes pagado queda como
+ * Básico). Se registra por la factura de la suscripción, nunca por el pago
+ * suelto (handleEnlaceDePago lo salta). Cada mes pagado queda como
  * venta en manual_sales, con el mismo service_id del enlace.
  */
 // deno-lint-ignore no-explicit-any

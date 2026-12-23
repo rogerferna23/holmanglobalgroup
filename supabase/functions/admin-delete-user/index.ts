@@ -27,10 +27,25 @@ function corsHeaders(req: Request) {
   };
 }
 
+/**
+ * La clave de servidor de Supabase. Desde dic 2026 es la que se llama
+ * «hgg_servidor» (Settings → API Keys), no la «default»: así se puede cambiar
+ * una clave sin tocar las demás. Sin ella, usa la que pone Supabase.
+ */
+function claveServidor(): string {
+  try {
+    const claves = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
+    if (claves.hgg_servidor) return claves.hgg_servidor;
+  } catch {
+    // sin claves nuevas: sigue con la de siempre
+  }
+  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+}
+
 function getAdmin() {
   return createClient(
     Deno.env.get("SUPABASE_URL")!,
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    claveServidor(),
     { auth: { persistSession: false, autoRefreshToken: false } }
   );
 }
