@@ -41,6 +41,16 @@ export const PODCAST_PORTADA = "/podcast/portada.jpg";
 
 export const EPISODIOS: Episodio[] = [
   {
+    slug: "especial-graduacion",
+    titulo: "Se atrevieron a contar su historia · Especial de graduación",
+    fecha: "2026-12-24",
+    minutos: 40,
+    resumen:
+      "Genaro, Ida, José y Evelyn llegaron a ECOS Business Club con ganas de hablar mejor en público, y en su graduación cada uno dio su propio discurso en vivo. Los escuchas completos: la valentía, el cristal con el que miras la vida, la familia y cómo transformar tu historia. Presenta Sol Alarcón y yo hablo del Corazón de Elefante.",
+    imagen: "/podcast/especial-graduacion.jpg",
+    youtube: "hZTY-d7aMAw",
+  },
+  {
     slug: "musica-dormir",
     titulo: "¿Cómo usar la música para dormir mejor?",
     fecha: "2026-12-21",
