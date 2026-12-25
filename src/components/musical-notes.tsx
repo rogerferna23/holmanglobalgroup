@@ -3,8 +3,9 @@ import { useEffect, useRef } from "react";
 // Notas musicales flotando como fondo del sitio. Port fiel del HTML que envió
 // Holman (notas_azul_gris.html): mismos símbolos, color azul-gris #8899AA,
 // tamaños, velocidades, wobble y lógica de fundido (entrada abajo, salida al
-// pasar la mitad hacia arriba). Adaptado a un canvas fijo a pantalla completa,
-// detrás del contenido (z-index -1). Respeta prefers-reduced-motion.
+// pasar la mitad hacia arriba). Desde dic 2026 van solo donde se habla de música
+// (la sección Corazón de Elefante): el canvas llena a su contenedor, detrás del
+// contenido, y se detiene cuando la sección no se ve. Respeta prefers-reduced-motion.
 const NOTES = ["♩", "♪", "♫", "♬"];
 const COLOR = "136,153,170"; // #8899AA en RGB
 
@@ -111,15 +112,21 @@ export function MusicalNotes() {
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+    let io: IntersectionObserver | null = null;
     if (reduce) {
       drawFrame(); // un fotograma estático, sin animación
     } else {
-      loop();
+      io = new IntersectionObserver(([entry]) => {
+        cancelAnimationFrame(raf);
+        if (entry.isIntersecting) loop();
+      });
+      io.observe(canvas);
     }
 
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
+      io?.disconnect();
     };
   }, []);
 

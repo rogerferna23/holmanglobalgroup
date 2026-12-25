@@ -1,4 +1,4 @@
-﻿/* ============================================
+/* ============================================
    HGG · Holman Global Group
    Corazón de Elefante
    ============================================ */
@@ -21,6 +21,8 @@
   --brand-gradient: linear-gradient(90deg, #F0B800, #1877F2);
   --white: #FFFFFF;
   --muted: #B8BEC7;
+  /* Párrafos de la portada: más claro que --muted para leer sin esfuerzo. */
+  --texto: #CDD3DB;
   --muted-2: #6B7380;
   --hairline: rgba(255, 255, 255, 0.08);
   --hairline-strong: rgba(255, 255, 255, 0.16);
@@ -63,11 +65,12 @@ body {
 
 /* ------- Notas musicales de fondo (componente MusicalNotes) ------- */
 .musical-notes {
-  position: fixed;
+  position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: -1;
+  z-index: 0;
+  opacity: 0.7;
   pointer-events: none;
 }
 
@@ -85,8 +88,8 @@ a { color: inherit; text-decoration: none; }
 .body { font-family: var(--f-body); }
 .eyebrow {
   font-family: var(--f-body);
-  font-size: 9px;
-  letter-spacing: 0.32em;
+  font-size: 11px;
+  letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--gold);
   font-weight: 500;
@@ -320,153 +323,72 @@ a { color: inherit; text-decoration: none; }
 .hero {
   position: relative;
   min-height: 100vh;
-  padding: 140px 0 100px;
+  padding: 132px 0 90px;
   overflow: hidden;
   isolation: isolate;
 }
-.hero-glow {
+/* Retrato del hero en círculo, con halo dorado. Al pasar el cursor aparece el
+   elefante (en celular, al tocarlo). */
+.hero-circulo {
   position: absolute;
-  bottom: -40%;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 1200px;
-  height: 1200px;
-  background: radial-gradient(circle at center,
-    rgba(240, 184, 0, 0.18) 0%,
-    rgba(240, 184, 0, 0.08) 25%,
-    rgba(240, 184, 0, 0.02) 45%,
-    transparent 60%);
-  z-index: -1;
-  filter: blur(20px);
-  will-change: transform;
+  top: 190px;
+  right: max(9vw, calc((100vw - 1440px) / 2 + 130px));
+  width: clamp(300px, 30vw, 440px);
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  z-index: 1;
+  box-shadow:
+    0 0 0 1px rgba(240, 184, 0, 0.28),
+    0 0 60px rgba(240, 130, 0, 0.32),
+    0 0 130px rgba(240, 184, 0, 0.14);
+  transition: box-shadow 900ms ease;
 }
-.hero-vignette {
-  position: absolute; inset: 0;
-  background: radial-gradient(ellipse at center, transparent 30%, var(--bg) 90%);
-  z-index: -1;
-}
-
-/* Canvas de particulas (componente ParallaxBackground). position/inset/tamano
-   van inline en el componente; aqui solo el stacking: capa atmosferica sobre los
-   fondos (glow/vineta/spark) y por debajo del contenido del hero. */
-.parallax-bg {
-  z-index: -1;
-}
-
-.hero-spark {
+.hero-circulo::before {
+  content: "";
   position: absolute;
-  top: 16%;
-  right: 5%;
-  width: 500px;
-  height: 500px;
-  z-index: -1;
-  will-change: transform;
-  display: grid;
-  place-items: center;
-}
-.hero-spark-rings {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
+  inset: -9%;
+  border-radius: 50%;
+  border: 1px solid rgba(240, 184, 0, 0.14);
   pointer-events: none;
 }
-.hero-spark-rings span {
-  position: absolute;
-  border-radius: 50%;
-  border: 1px solid rgba(240, 184, 0, 0.18);
-  animation: hero-ring 5s ease-in-out infinite;
-}
-.hero-spark-rings span:nth-child(1) { width: 100%; height: 100%; opacity: 0.4; }
-.hero-spark-rings span:nth-child(2) { width: 78%; height: 78%; opacity: 0.6; animation-delay: 1s; }
-.hero-spark-rings span:nth-child(3) { width: 56%; height: 56%; opacity: 0.85; animation-delay: 2s; }
-@keyframes hero-ring {
-  0%, 100% { transform: scale(1); opacity: 0.4; }
-  50%      { transform: scale(1.04); opacity: 0.7; }
-}
-/* Imagen del hero: foto de Holman por defecto, con transición suave (crossfade)
-   al elefante al hover (desktop) o al hacer scroll (mobile, clase .revealed).
-   Si no hay foto de Holman (sin .has-holman) el elefante es la imagen por
-   defecto, conservando el comportamiento original. */
-.hero-portrait-wrap {
-  position: relative;
-  z-index: 1;
-  width: 76%;
-  aspect-ratio: 1 / 1;
-}
-.hero-portrait {
-  position: absolute;
-  inset: 0;
-  animation: hero-breathe 7s ease-in-out infinite;
-  filter:
-    drop-shadow(0 0 40px rgba(240, 100, 0, 0.45))
-    drop-shadow(0 0 80px rgba(240, 184, 0, 0.25));
-}
-.hero-portrait-img {
+.hero-circulo img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   border-radius: 50%;
-  mask-image: radial-gradient(circle at center, black 65%, transparent 100%);
-  -webkit-mask-image: radial-gradient(circle at center, black 65%, transparent 100%);
-  transition: opacity 1000ms ease;
+  transition: opacity 900ms ease;
 }
-/* Fallback (sin foto): el elefante es la imagen por defecto. */
-/* Reencuadre: subimos el foco para dejar aire sobre la cabeza y dejar fuera las
-   manos cortadas de abajo (la foto es vertical y el contenedor es cuadrado). */
-.hero-portrait-holman { opacity: 0; object-position: center 18%; }
-.hero-portrait-elephant { opacity: 1; }
-/* Con foto: Holman por defecto, elefante al revelar (hover o scroll). */
-.hero-spark.has-holman .hero-portrait-holman { opacity: 1; }
-.hero-spark.has-holman .hero-portrait-elephant { opacity: 0; }
-.hero-spark.has-holman:hover .hero-portrait-holman,
-.hero-spark.has-holman.revealed .hero-portrait-holman { opacity: 0; }
-.hero-spark.has-holman:hover .hero-portrait-elephant,
-.hero-spark.has-holman.revealed .hero-portrait-elephant { opacity: 1; }
-/* Pie del retrato del hero (mismo estilo que Historia). Solo visible con la
-   foto de Holman; se desvanece junto con ella al revelar el elefante. */
-.hero-portrait-cap {
-  position: absolute;
-  top: calc(100% + 14px);
-  left: 0;
-  right: 0;
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--muted-2);
-  text-align: center;
-  transition: opacity 1000ms ease;
+.hero-circulo-holman { object-position: center 18%; }
+.hero-circulo-elefante { opacity: 0; }
+.hero-circulo.con-elefante .hero-circulo-elefante { opacity: 1; }
+@media (hover: hover) {
+  .hero-circulo:hover .hero-circulo-elefante { opacity: 1; }
+  .hero-circulo:hover {
+    box-shadow:
+      0 0 0 1px rgba(240, 184, 0, 0.45),
+      0 0 80px rgba(240, 120, 0, 0.5),
+      0 0 160px rgba(240, 184, 0, 0.2);
+  }
 }
-.hero-spark.has-holman:hover .hero-portrait-cap,
-.hero-spark.has-holman.revealed .hero-portrait-cap { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
-  .hero-portrait { animation: none; }
-  .hero-portrait-img { transition: none; }
+  .hero-circulo, .hero-circulo img { transition: none; }
 }
-@keyframes hero-breathe {
-  0%, 100% { transform: scale(1); }
-  50%      { transform: scale(1.03); }
-}
-@media (max-width: 1200px) {
-  .hero-spark { width: 420px; height: 420px; right: 0%; }
-}
+.hero-content { position: relative; }
+.hero-texto { max-width: 660px; }
+/* La entrada del texto se lee enseguida: menos espera que en el resto. */
+.hero .reveal { transition-duration: 600ms; }
+/* En celular el círculo va arriba, centrado, y el texto debajo: no se cruzan. */
 @media (max-width: 900px) {
-  .hero-spark { width: 320px; height: 320px; top: 10%; right: -6%; opacity: 0.55; }
+  .hero { padding-top: 282px; }
+  .hero-circulo { top: 98px; left: 50%; right: auto; width: 152px; margin-left: -76px; }
+  .hero .hero-eyebrow { margin-bottom: 16px; }
+  .hero h1 { margin-bottom: 18px; }
+  .hero .hero-sub-stairs { margin-bottom: 18px; }
+  .hero .hero-promesa { margin-bottom: 24px; }
 }
 
-.hero-content {
-  position: relative;
-  max-width: 920px;
-  /* Mac/Safari: el contenido (z-index normal) tapaba la foto del hero
-     (z-index -1) e impedia que el :hover del elefante se disparara de forma
-     fiable. Lo hacemos transparente al puntero y reactivamos solo lo
-     interactivo, para que el hover sobre la foto funcione en todos lados. */
-  pointer-events: none;
-}
-.hero-content a,
-.hero-content button { pointer-events: auto; }
 .hero-eyebrow {
   display: inline-flex; align-items: center; gap: 12px;
   margin-bottom: 36px;
@@ -499,19 +421,19 @@ a { color: inherit; text-decoration: none; }
 }
 
 .hero h1 {
-  font-size: clamp(46px, 7.6vw, 110px);
-  margin-bottom: 32px;
+  font-size: clamp(46px, 6.7vw, 98px);
+  margin-bottom: 28px;
 }
 .hero h1 .gold { color: var(--gold); font-style: italic; }
 .hero h1 .thin { color: var(--muted); }
 
 .hero-sub {
-  font-size: clamp(16px, 1.75vw, 21px);
-  color: var(--muted);
+  font-size: clamp(18px, 1.75vw, 22px);
+  color: var(--texto);
   max-width: 760px;
   line-height: 1.55;
   margin-bottom: 14px;
-  font-weight: 300;
+  font-weight: 400;
 }
 /* Efecto "escalera" — líneas alineadas a la izquierda, escalonado natural por longitud */
 .hero-sub-stairs span {
@@ -550,10 +472,10 @@ a { color: inherit; text-decoration: none; }
   flex: none;
 }
 .hero-nota {
-  margin-top: 14px;
-  font-size: 12px;
-  color: var(--muted);
-  font-weight: 300;
+  margin-top: 16px;
+  font-size: 14px;
+  color: var(--texto);
+  font-weight: 400;
   letter-spacing: 0.02em;
 }
 @media (max-width: 640px) {
@@ -609,17 +531,25 @@ a { color: inherit; text-decoration: none; }
 }
 .btn:hover .arrow { transform: translateX(3px); }
 
+.hero .btn, .cta-final .btn, .destacada .btn { font-size: 15px; padding: 15px 26px; }
+
+/* Letra pequeña de la portada: nada por debajo de 13 px (salvo rótulos). */
+.home-letra .club-home-materias, .home-letra .club-home-nota,
+.home-letra .cta-trust, .home-letra .equipo-bio, .home-letra .equipo-pos,
+.home-letra .vitrina-rubro, .home-letra .coaching-kind { font-size: 13px; }
+.home-letra .club-home-nota, .home-letra .cta-trust, .home-letra .equipo-role { color: var(--texto); font-weight: 400; }
+.home-letra .equipo-role, .home-letra .club-home-nota { font-size: 14px; }
+.home-letra .club-home-body { font-size: 17px; line-height: 1.65; font-weight: 400; color: var(--texto); }
+.home-letra .club-home .btn { font-size: 15px; padding: 15px 26px; }
+
 /* hero stats */
 .hero-stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 24px;
-  margin-top: 140px;
-  padding-top: 36px;
+  margin-top: 88px;
+  padding-top: 40px;
   border-top: 1px solid var(--hairline);
-  max-width: 720px;
-  margin-left: auto;
-  margin-right: auto;
   text-align: center;
   justify-items: center;
 }
@@ -632,42 +562,10 @@ a { color: inherit; text-decoration: none; }
   margin-bottom: 8px;
 }
 .hero-stat .lbl {
-  font-size: 10px;
-  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--texto);
   letter-spacing: 0.02em;
-}
-
-/* hero scroll cue */
-.scroll-cue {
-  position: absolute;
-  bottom: -28px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex; flex-direction: column; align-items: center;
-  gap: 8px;
-  font-size: 8px;
-  letter-spacing: 0.32em;
-  color: var(--muted-2);
-  text-transform: uppercase;
-  opacity: 0.6;
-}
-.scroll-cue .line {
-  width: 1px; height: 56px;
-  background: linear-gradient(to bottom, transparent, var(--gold));
-  position: relative;
-  overflow: hidden;
-}
-.scroll-cue .line::after {
-  content: "";
-  position: absolute;
-  top: 0; left: 0;
-  width: 100%; height: 12px;
-  background: var(--gold);
-  animation: scroll-down 2.2s ease-in-out infinite;
-}
-@keyframes scroll-down {
-  0% { transform: translateY(-100%); }
-  100% { transform: translateY(560%); }
 }
 
 /* ============================================
@@ -819,59 +717,56 @@ section {
   position: relative;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 0;
+  gap: 32px;
   margin-top: 52px;
 }
 /* Descripción de etapa (solo ECO por ahora): coaching musical como base. */
 .process-step-desc {
-  font-size: 12.5px;
+  font-size: 16px;
   line-height: 1.6;
-  color: var(--muted);
-  font-weight: 300;
+  color: var(--texto);
+  font-weight: 400;
   margin-top: 6px;
-  max-width: 340px;
+  max-width: 380px;
 }
 /* Primera línea de la descripción: frase corta y directa, resaltada. */
 .process-step-desc.lead {
   font-family: var(--f-display);
-  font-size: 15px;
-  line-height: 1.3;
+  font-size: 18px;
+  line-height: 1.35;
   color: var(--white);
   letter-spacing: -0.01em;
 }
 .process-step-desc.lead + .process-step-desc { margin-top: 10px; }
-.process-line {
-  position: absolute;
-  top: 36px;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: var(--hairline);
-  z-index: 0;
+/* Foto de la etapa: en blanco y negro para que las tres se vean como una serie. */
+.process-foto {
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid var(--hairline);
+  background: var(--bg);
 }
-.process-line .fill {
-  position: absolute;
-  top: 0; left: 0;
-  height: 100%;
-  width: 0%;
-  background: linear-gradient(to right, var(--gold), rgba(240, 184, 0, 0.2));
-  box-shadow: 0 0 12px var(--gold);
-  transition: width 1400ms cubic-bezier(.2, .8, .2, 1);
+.process-foto img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  height: auto;
+  object-fit: cover;
+  opacity: 0.86;
+  transition: transform 900ms cubic-bezier(.2, .8, .2, 1), opacity 500ms ease;
 }
+.process-step:hover .process-foto img { transform: scale(1.03); opacity: 1; }
 
 .process-step {
   position: relative;
-  padding: 0 40px 0 0;
+  padding: 0;
   z-index: 1;
 }
-.process-step:last-child { padding-right: 0; }
 .process-node {
-  width: 72px; height: 72px;
+  width: 60px; height: 60px;
   border-radius: 50%;
   border: 1px solid var(--hairline-strong);
   background: var(--bg);
   display: grid; place-items: center;
-  margin-bottom: 32px;
+  margin: -30px 0 22px 22px;
   font-family: var(--f-display);
   font-size: 16px;
   color: var(--gold);
@@ -901,7 +796,7 @@ section {
 }
 /* Nombre de la etapa (Eco · Fuego · Huella): segundo nivel visual. */
 .process-step .stage {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--gold);
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -911,9 +806,7 @@ section {
 
 @media (max-width: 900px) {
   .process-track { grid-template-columns: 1fr; gap: 48px; }
-  .process-line { display: none; }
-  .process-step { padding-right: 0; }
-}
+    }
 
 /* ============================================
    CORAZÓN DE ELEFANTE
@@ -985,10 +878,10 @@ section {
   font-style: italic;
 }
 .corazon-text p {
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.7;
-  font-weight: 300;
+  color: var(--texto);
+  font-size: 17px;
+  line-height: 1.65;
+  font-weight: 400;
   max-width: 540px;
 }
 .corazon-text p + p { margin-top: 18px; }
@@ -1003,9 +896,9 @@ section {
   padding: 8px 14px;
   border: 1px solid var(--gold-line);
   border-radius: 999px;
-  font-size: 10px;
+  font-size: 13px;
   color: var(--gold);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   transition: filter 360ms ease, transform 360ms ease, border-color 360ms ease;
   cursor: default;
 }
@@ -1077,17 +970,17 @@ section {
 }
 .coaching-card p {
   position: relative;
-  color: var(--muted);
-  font-size: 13.5px;
-  line-height: 1.78;
-  font-weight: 300;
+  color: var(--texto);
+  font-size: 16px;
+  line-height: 1.65;
+  font-weight: 400;
 }
 .coaching-card p + p { margin-top: 12px; }
 /* Frase de apertura de una tarjeta de coaching (cuando la hay). */
 .coaching-lead {
   font-family: var(--f-display);
   color: var(--white) !important;
-  font-size: 15px;
+  font-size: 18px;
   line-height: 1.35;
   letter-spacing: -0.01em;
 }
@@ -1127,9 +1020,9 @@ section {
   margin: 34px auto 0;
   max-width: 60ch;
   text-align: center;
-  font-size: 15px;
-  line-height: 1.75;
-  color: var(--muted);
+  font-size: 17px;
+  line-height: 1.7;
+  color: var(--texto);
 }
 .corazon-fuerzas-cierre .gold { color: var(--gold); }
 
@@ -1199,21 +1092,17 @@ section {
 .service:hover { background: var(--bg-3); }
 .service:hover::after { opacity: 1; }
 
-.service-tag {
-  display: flex; align-items: center; justify-content: space-between;
-  margin-bottom: 56px;
+.service-foto {
+  margin: -8px -8px 30px;
 }
-.service-tag .num {
-  font-family: var(--f-display);
-  font-size: 10px;
-  color: var(--muted-2);
-  letter-spacing: 0.08em;
+.service-foto img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10.4;
+  object-fit: contain;
+  transition: transform 700ms cubic-bezier(.2, .8, .2, 1);
 }
-.service-tag .price {
-  font-family: var(--f-display);
-  font-size: 11px;
-  color: var(--gold);
-}
+.service:hover .service-foto img { transform: translateY(-4px) scale(1.02); }
 .service h3 {
   font-family: var(--f-display);
   font-size: 30px;
@@ -1222,10 +1111,10 @@ section {
 }
 .service h3 .accent { color: var(--gold); font-style: italic; }
 .service p {
-  color: var(--muted);
-  font-size: 13px;
+  color: var(--texto);
+  font-size: 16px;
   line-height: 1.6;
-  font-weight: 300;
+  font-weight: 400;
   margin-bottom: 24px;
   max-width: 460px;
 }
@@ -1235,16 +1124,16 @@ section {
 }
 .service ul li {
   padding: 8px 0;
-  font-size: 11px;
-  color: var(--muted);
+  font-size: 15px;
+  color: var(--white);
   display: flex; align-items: center; gap: 10px;
 }
-.service ul li svg { width: 12px; height: 12px; color: var(--gold); flex-shrink: 0; }
+.service ul li svg { width: 14px; height: 14px; color: var(--gold); flex-shrink: 0; }
 
 .service-cta {
   margin-top: 32px;
   display: inline-flex; align-items: center; gap: 8px;
-  font-size: 11px;
+  font-size: 15px;
   color: var(--white);
   letter-spacing: 0.02em;
   padding-top: 20px;
@@ -1298,16 +1187,15 @@ section {
 @media (max-width: 900px) {
   .services-grid { grid-template-columns: 1fr; }
   .service { padding: 40px 28px; min-height: auto; }
-  .service-tag { margin-bottom: 32px; }
 }
 
 /* Línea bajo las tarjetas: el resto de soluciones vive en la Tienda. */
 .services-mas {
   margin-top: 32px;
   text-align: center;
-  color: var(--muted);
-  font-size: 14px;
-  font-weight: 300;
+  color: var(--texto);
+  font-size: 16px;
+  font-weight: 400;
   line-height: 1.7;
 }
 .services-mas a {
@@ -2243,12 +2131,75 @@ body.viewport-mobile .product-category-head { grid-template-columns: 1fr; gap: 1
 .vitrina-cta svg { transition: transform 220ms ease; }
 .vitrina-card:hover .vitrina-cta { border-color: var(--marca); color: var(--marca); }
 .vitrina-card:hover .vitrina-cta svg { transform: translateX(3px); }
+/* Carrusel de historias: todas ocupan el mismo sitio y se funden una en otra,
+   así el alto no salta al cambiar. */
+.historias { margin-bottom: 84px; }
+.historias-pila { display: grid; }
+.historias-pila > .destacada {
+  grid-area: 1 / 1;
+  margin: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 800ms ease, visibility 0s linear 800ms;
+}
+.historias-pila > .destacada.activa {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 800ms ease, visibility 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .historias-pila > .destacada, .historias-pila > .destacada.activa { transition: none; }
+}
+.destacada {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  border: 1px solid var(--hairline);
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--bg-2);
+  margin-bottom: 84px;
+}
+.destacada > img {
+  width: 100%;
+  height: 580px;
+  object-fit: cover;
+  object-position: 50% 12%;
+}
+.destacada-texto {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 56px 60px;
+}
+.destacada .quote-mark {
+  font-family: var(--f-display);
+  font-size: 72px;
+  line-height: 0.6;
+  height: 34px;
+  color: var(--gold);
+}
+.destacada blockquote {
+  font-family: var(--f-display);
+  font-size: clamp(20px, 2vw, 28px);
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+.destacada figcaption { margin: 32px 0 34px; }
+.destacada-nombre { font-family: var(--f-display); font-size: 19px; }
+.destacada-rol { margin-top: 4px; font-size: 15px; color: var(--texto); }
+@media (max-width: 900px) {
+  .historias { margin-bottom: 60px; }
+  .destacada { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .destacada > img { aspect-ratio: 1 / 1; height: auto; }
+  .destacada-texto { padding: 34px 26px 32px; justify-content: flex-start; }
+}
 .testimonials-sub {
-  margin-bottom: 20px;
-  font-size: 11px;
-  letter-spacing: 0.18em;
+  margin-bottom: 24px;
+  font-size: 13px;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--muted-2);
+  color: var(--muted);
 }
 /* En la home las reseñas van cortas (4 líneas); completas en /experiencias. */
 .testimonials-stages .testimonials-track > .testimonial.feature .quote {

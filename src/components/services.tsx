@@ -1,14 +1,14 @@
-﻿import type { MouseEvent } from "react";
+import type { MouseEvent } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRightIcon, CheckIcon } from "./icons";
 import { Reveal } from "./reveal";
 
 type Service = {
   id: string;
-  num: string;
-  /** "hgg" → dorado · "delegaweb" → azul · "nexco" → ámbar (marcas aliadas). */
-  brand: "hgg" | "delegaweb" | "nexco";
-  brandLabel: string;
+  /** Muestra de lo que recibe (las mismas imágenes de la Tienda). */
+  img: string;
+  imgAlt: string;
+  brand: "hgg";
   titlePre: string;
   titleAccent: string;
   titleSuffix?: string;
@@ -27,9 +27,9 @@ const SERVICES: Service[] = [
   {
     id: "sesiones",
     cat: "sentido",
-    num: "— 01",
+    img: "/tienda/sentido-hero.webp",
+    imgAlt: "Informe, Rueda de la Vida y seguimiento del programa Sentido",
     brand: "hgg",
-    brandLabel: "HGG",
     // Brief 13-ago-2026: cambia SOLO el título de esta tarjeta; la descripción,
     // los bullets y el botón se quedan exactamente igual.
     titlePre: "Programa ",
@@ -42,9 +42,9 @@ const SERVICES: Service[] = [
   {
     id: "marca",
     cat: "marca",
-    num: "— 02",
+    img: "/tienda/marca-hero.webp",
+    imgAlt: "Ejemplo de logo, sitio web y redes de una marca",
     brand: "hgg",
-    brandLabel: "HGG",
     titlePre: "Creación de ",
     titleAccent: "marca",
     titleSuffix: ".",
@@ -60,9 +60,9 @@ const SERVICES: Service[] = [
     id: "sistema",
     // Abre la tienda de empresas completa (DelegaWork + servicios).
     cat: "empresa",
-    num: "— 03",
+    img: "/tienda/delegawork-hero.webp",
+    imgAlt: "Panel de un CRM en computador y celular",
     brand: "hgg",
-    brandLabel: "HGG",
     titlePre: "Software ",
     titleAccent: "a medida",
     titleSuffix: ".",
@@ -108,9 +108,8 @@ export function Services() {
               data-brand={s.brand}
               onMouseMove={onMouseMove}
             >
-              <div className="service-tag">
-                <span className="num">{s.num}</span>
-                <span className="service-brand">{s.brandLabel}</span>
+              <div className="service-foto">
+                <img src={s.img} alt={s.imgAlt} width={1600} height={1034} loading="lazy" />
               </div>
               <h3>
                 {s.titlePre}

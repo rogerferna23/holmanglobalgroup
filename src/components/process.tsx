@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 
 // Cada paso del camino: el pilar (Sentido · Marca · Sistema) es el
 // protagonista visual (primer nivel); la etapa (Eco · Fuego · Huella) es el
@@ -9,15 +9,29 @@
 // Instagram del panel: así la web y las destacadas dicen exactamente lo mismo.
 import { CAMINO as STEPS } from "@/lib/camino";
 
+// La foto de cada etapa (dic 2026): lo que ama, él hablando de eso, y el sistema.
+const FOTOS: Record<string, { src: string; alt: string }> = {
+  sentido: {
+    src: "/portada/camino-sentido.webp",
+    alt: "Holman Orjuela tocando la batería",
+  },
+  marca: {
+    src: "/portada/camino-marca.webp",
+    alt: "Holman Orjuela hablando en público con un micrófono",
+  },
+  sistema: {
+    src: "/portada/camino-sistema.webp",
+    alt: "Panel de DelegaWork en un computador y un celular",
+  },
+};
+
 export function Process() {
   const sectionRef = useRef<HTMLElement | null>(null);
-  const fillRef = useRef<HTMLDivElement | null>(null);
   const stepRefs = useRef<Array<HTMLDivElement | null>>([]);
 
   useEffect(() => {
     const section = sectionRef.current;
-    const fill = fillRef.current;
-    if (!section || !fill) return;
+    if (!section) return;
 
     let ticking = false;
     const update = () => {
@@ -26,7 +40,6 @@ export function Process() {
       const total = rect.height + vh * 0.4;
       const scrolled = vh - rect.top;
       const pct = Math.max(0, Math.min(1, scrolled / total));
-      fill.style.width = `${pct * 100}%`;
       stepRefs.current.forEach((s, i) => {
         if (!s) return;
         const threshold = 0.25 + i * 0.22;
@@ -78,10 +91,6 @@ export function Process() {
         </div>
 
         <div className="process-track">
-          <div className="process-line" aria-hidden="true">
-            <div ref={fillRef} className="fill" />
-          </div>
-
           {STEPS.map((s, i) => (
             <div
               key={s.n}
@@ -91,6 +100,15 @@ export function Process() {
               className="process-step"
               data-step={i + 1}
             >
+              <div className="process-foto">
+                <img
+                  src={FOTOS[s.id].src}
+                  alt={FOTOS[s.id].alt}
+                  width={1000}
+                  height={750}
+                  loading="lazy"
+                />
+              </div>
               <div className="process-node">{s.n}</div>
               <span className="stage">{s.stage}</span>
               <h3 className="display">{s.pillar}</h3>

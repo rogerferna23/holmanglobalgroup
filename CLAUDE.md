@@ -90,6 +90,10 @@ Los tokens CSS y la estructura deben permanecer estables; los componentes se con
 
 **Seguridad de Tipos**: `tsconfig.json` enforza `strict: true`. Todos los componentes deben estar correctamente tipados. Usa `React.ReactNode` o interfaces de props específicas.
 
+## Portada (dic 2026)
+
+Retrato de Holman en círculo; el elefante aparece al pasar el cursor (al tocarlo en el celular). Holman no quiere su foto a toda pantalla: le parece pretencioso. Notas musicales solo en «Corazón de Elefante». «Nuestro camino» y «Soluciones» llevan imagen (`public/portada/`, `public/tienda/`). Experiencias: carrusel de historias con foto en `HISTORIAS` (`src/components/testimonials.tsx`), con textos literales de las reseñas; solo clientes, no socios (Alberto, Valeria). Para sumar a alguien: foto vertical en `public/portada/` y una entrada ahí.
+
 ## ECOS Business Club (zona de miembros) y panel de administración
 
 Desde sep 2026 el sitio tiene dos zonas privadas **separadas a propósito** (documento maestro: https://claude.ai/code/artifact/bafa0f68-ee42-4b42-ba9d-5d6a28259ae1):

@@ -16,7 +16,7 @@ import { PAGE_SEO } from "@/lib/seo";
 // el club → la conversación.
 export default function Home() {
   return (
-    <>
+    <div className="home-letra">
       <Seo {...PAGE_SEO.home} />
       <Hero />
       <Podcast />
@@ -27,6 +27,6 @@ export default function Home() {
       <Equipo />
       <ClubHome />
       <CtaFinal />
-    </>
+    </div>
   );
 }

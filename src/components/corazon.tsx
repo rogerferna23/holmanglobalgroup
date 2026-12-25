@@ -1,3 +1,4 @@
+import { MusicalNotes } from "./musical-notes";
 import { Reveal } from "./reveal";
 import { CUALIDADES, FUERZAS, METODO } from "@/lib/metodo";
 
@@ -21,6 +22,7 @@ export function Corazon() {
   return (
     <section id="corazon" className="corazon">
       <div className="corazon-glow" aria-hidden="true" />
+      <MusicalNotes />
       <div className="shell corazon-content">
         <Reveal className="corazon-elephant">
           <div className="ring-bg" aria-hidden="true" />

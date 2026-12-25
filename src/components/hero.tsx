@@ -1,8 +1,7 @@
-﻿import { useEffect, useRef, useState } from "react";
-import { CLARIDAD_WA_URL, SITE } from "@/lib/config";
+import { useEffect, useRef, useState } from "react";
+import { CLARIDAD_WA_URL } from "@/lib/config";
 import { ArrowRightIcon } from "./icons";
 import { Reveal } from "./reveal";
-import ParallaxBackground from "./parallax-background";
 
 function useCounter(target: number, suffix = "+", duration = 1600) {
   const ref = useRef<HTMLDivElement | null>(null);
@@ -39,97 +38,37 @@ function useCounter(target: number, suffix = "+", duration = 1600) {
 }
 
 export function Hero() {
-  const glowRef = useRef<HTMLDivElement | null>(null);
-  const sparkRef = useRef<HTMLDivElement | null>(null);
-  // Imagen del hero: foto de Holman por defecto, con transición suave al
-  // elefante al hover (desktop) o al hacer scroll (mobile). `holmanOk` solo se
-  // pone a true cuando /holman.webp carga como imagen válida (naturalWidth > 0);
-  // mientras Holman no aporte la foto, el elefante queda como imagen por defecto
-  // y el hero conserva su comportamiento actual.
-  const [holmanOk, setHolmanOk] = useState(false);
-  const [revealed, setRevealed] = useState(false);
-
-  useEffect(() => {
-    let ticking = false;
-    const onScroll = () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => {
-        const y = window.scrollY || 0;
-        // Pausar el parallax cuando el hero ya esta totalmente fuera de pantalla
-        // (mas barato que un magic number, y siempre correcto al volver arriba).
-        const cap = window.innerHeight * 1.5;
-        const py = Math.min(y, cap);
-        if (glowRef.current) {
-          glowRef.current.style.transform = `translateX(-50%) translateY(${py * 0.25}px)`;
-        }
-        if (sparkRef.current) {
-          sparkRef.current.style.transform = `translateY(${py * 0.18}px)`;
-        }
-        ticking = false;
-      });
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  // En mobile (sin hover) la transición Holman → elefante se dispara al hacer
-  // scroll. En desktop la gestiona el :hover por CSS. Solo activo si hay foto.
-  useEffect(() => {
-    if (!holmanOk) return;
-    if (typeof window === "undefined") return;
-    if (!window.matchMedia("(hover: none)").matches) return;
-    const onScroll = () => setRevealed((window.scrollY || 0) > 60);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [holmanOk]);
-
+  const [elefante, setElefante] = useState(false);
   const [marcasRef, marcasText] = useCounter(180);
   const [pilaresRef, pilaresText] = useCounter(3);
 
   return (
     <header className="hero">
-      <div ref={glowRef} className="hero-glow" aria-hidden="true" />
-      <div className="hero-vignette" aria-hidden="true" />
-
+      {/* Retrato en círculo: al pasar el cursor (o al tocarlo en el celular)
+          aparece el elefante. La foto va primero; el elefante nunca sale antes. */}
       <div
-        ref={sparkRef}
-        className={`hero-spark${holmanOk ? " has-holman" : ""}${revealed ? " revealed" : ""}`}
-        aria-hidden="true"
+        className={`hero-circulo${elefante ? " con-elefante" : ""}`}
+        onClick={() => setElefante((v) => !v)}
       >
-        <div className="hero-spark-rings">
-          <span /><span /><span />
-        </div>
-        <div className="hero-portrait-wrap">
-          <div className="hero-portrait">
-            <img
-              src="/holman.webp"
-              alt="Holman Orjuela, fundador de Holman Global Group"
-              width={512}
-              height={512}
-              onLoad={(e) => setHolmanOk(e.currentTarget.naturalWidth > 0)}
-              onError={() => setHolmanOk(false)}
-              className="hero-portrait-img hero-portrait-holman"
-            />
-            <img
-              src="/hero-elefante-bg.jpg"
-              alt="Holman Global Group — Coaching, branding y sistemas digitales con propósito"
-              width={512}
-              height={512}
-              className="hero-portrait-img hero-portrait-elephant"
-            />
-          </div>
-          {holmanOk && (
-            <span className="hero-portrait-cap">{SITE.founder} · Fundador</span>
-          )}
-        </div>
+        <img
+          src="/holman.webp"
+          alt="Holman Orjuela, fundador de Holman Global Group"
+          width={1086}
+          height={1448}
+          fetchPriority="high"
+          className="hero-circulo-holman"
+        />
+        <img
+          src="/portada/hero-elefante.webp"
+          alt=""
+          width={900}
+          height={900}
+          className="hero-circulo-elefante"
+        />
       </div>
 
-      <ParallaxBackground />
-
       <div className="shell hero-content">
+        <div className="hero-texto">
         <Reveal className="hero-eyebrow">
           <span className="heart" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="currentColor">
@@ -174,7 +113,11 @@ export function Hero() {
             Conoce el camino
           </a>
         </Reveal>
-        <p className="hero-nota">Gratis · 45 minutos · Sales con tu siguiente paso claro</p>
+        <Reveal as="p" className="hero-nota">
+          Gratis · 45 minutos · Sales con tu siguiente paso claro
+        </Reveal>
+
+        </div>
 
         <Reveal className="hero-stats">
           <div className="hero-stat">
@@ -194,11 +137,6 @@ export function Hero() {
             <div className="lbl">Posibilidades cuando hay propósito</div>
           </div>
         </Reveal>
-      </div>
-
-      <div className="scroll-cue" aria-hidden="true">
-        <span>Scroll</span>
-        <div className="line" />
       </div>
     </header>
   );
