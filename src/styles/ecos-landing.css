@@ -118,9 +118,18 @@
    foto delante, bio detrás al pasar encima. Aquí solo va la grilla. */
 .ecos-profes {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 28px;
 }
+/* Tres tarjetas a todo el ancho: un poco menos altas para que la foto no
+   se vea enorme, y la bio con letra más cómoda. */
+@media (min-width: 901px) {
+  .ecos-profes .equipo-flip { aspect-ratio: 10 / 11; }
+  .ecos-profes .equipo-front img { object-position: center 12%; }
+  .ecos-profes .equipo-bio { font-size: 14px; }
+}
+/* De tableta para abajo: dos arriba y el tercero centrado debajo (lo centra
+   .equipo-card:last-child:nth-child(odd), en main.css). */
 @media (max-width: 900px) {
   .ecos-profes { grid-template-columns: repeat(2, 1fr); gap: 20px; }
 }
