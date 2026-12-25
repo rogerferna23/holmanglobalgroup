@@ -125,7 +125,7 @@ export function Hero() {
             <div ref={marcasRef} className="num">
               {marcasText}
             </div>
-            <div className="lbl">+180 Procesos de claridad y transformación</div>
+            <div className="lbl">Procesos de claridad y transformación</div>
           </div>
           <div className="hero-stat">
             <div ref={pilaresRef} className="num">

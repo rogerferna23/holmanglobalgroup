@@ -6,10 +6,10 @@
 .ecos-hero-sub {
   margin-top: 22px;
   max-width: 56ch;
-  color: var(--muted);
-  font-size: 15.5px;
+  color: var(--texto);
+  font-size: 16px;
   line-height: 1.7;
-  font-weight: 300;
+  font-weight: 400;
 }
 .ecos-hero-sub strong { color: var(--white); font-weight: 500; }
 .ecos-hero-sub + .ecos-hero-cta { margin-top: 40px; }
@@ -159,18 +159,18 @@
 }
 .ecos-logro:hover { border-color: var(--gold-line); transform: translateY(-3px); }
 .ecos-logro-materia {
-  font-size: 9px;
-  letter-spacing: 0.3em;
+  font-size: 11px;
+  letter-spacing: 0.24em;
   text-transform: uppercase;
   font-weight: 500;
   color: var(--gold);
   margin-bottom: 22px;
 }
 .ecos-logro-antes {
-  color: var(--muted-2);
-  font-size: 13.5px;
+  color: var(--muted);
+  font-size: 15px;
   line-height: 1.6;
-  font-weight: 300;
+  font-weight: 400;
 }
 .ecos-logro-flecha {
   display: inline-flex;
@@ -388,8 +388,8 @@
 .ecos-ventajas-lado-titulo {
   display: block;
   margin-bottom: 16px;
-  font-size: 9px;
-  letter-spacing: 0.3em;
+  font-size: 11px;
+  letter-spacing: 0.24em;
   text-transform: uppercase;
   font-weight: 500;
   color: var(--gold);

@@ -439,7 +439,7 @@ export default function Ecos() {
         <div className="shell">
           <Reveal className="section-head">
             <div className="meta">
-              <div className="eyebrow-row"><span className="num">06</span><span className="bar" /><span className="eyebrow">Preguntas</span></div>
+              <div className="eyebrow-row"><span className="num">{founder ? "06" : "05"}</span><span className="bar" /><span className="eyebrow">Preguntas</span></div>
               <h2 className="display">Preguntas frecuentes.</h2>
             </div>
           </Reveal>

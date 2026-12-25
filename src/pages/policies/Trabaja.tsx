@@ -4,6 +4,7 @@ import PolicyLayout from "./PolicyLayout";
 export default function Trabaja() {
   return (
     <PolicyLayout
+      eyebrow="Equipo"
       title="Trabaja con nosotros"
       intro="¿Te identificas con la metodología Corazón de Elefante y quieres formar parte del equipo Holman Global Group LLC?"
     >
