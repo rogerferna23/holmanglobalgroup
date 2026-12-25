@@ -915,7 +915,7 @@ const GROUPS: Group[] = [
     perfil: "emprendedor",
     label: "Growth",
     name: "Growth System",
-    headline: "Tu equipo de crecimiento. Ganamos cuando tú ganas.",
+    headline: "Tu equipo de crecimiento.\nGanamos cuando tú ganas.",
     portadaAncha: true,
     // Nov 2026: mockups con «Raíz», una marca de muestra (render.sh growth).
     vitrina: {

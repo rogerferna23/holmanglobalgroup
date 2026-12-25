@@ -1,5 +1,4 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { CookieBanner } from "@/components/cookie-banner";
 import { SelloAcademy } from "@/components/sello-academy";
 import { trackEvent } from "@/lib/analytics";
 import { AREAS, unirseListaAcademy } from "@/lib/academy";
@@ -75,13 +74,8 @@ export default function Academy() {
   }, []);
 
   return (
-    <main className="sr ac">
+    <div className="sr ac">
       <div className="sr-glow" aria-hidden />
-
-      <header className="sr-marca">
-        <img src="/marca/logo-h-claro.png" alt="" width={36} height={36} />
-        <span>Holman Global Group</span>
-      </header>
 
       <section className="ac-pronto">
         <SelloAcademy size={168} className="ac-sello" />
@@ -98,11 +92,6 @@ export default function Academy() {
         </ul>
         <Lista id="lista" />
       </section>
-
-      <footer className="sr-pie">
-        <a href="/">holmanglobalgroup.com</a>
-      </footer>
-      <CookieBanner />
-    </main>
+    </div>
   );
 }

@@ -7,7 +7,8 @@ import { ARTICULOS, fechaArticulo, rutaArticulo } from "@/lib/blog";
 import { PAGE_SEO } from "@/lib/seo";
 
 // Lista de artículos del blog (del más nuevo al más viejo). Los artículos viven
-// en src/content/blog/articulos.json.
+// en src/content/blog/articulos.json. Solo el más nuevo lleva portada: las del
+// podcast comparten la misma foto y, una debajo de otra, se veían repetidas.
 export default function Blog() {
   return (
     <>
@@ -29,11 +30,12 @@ export default function Blog() {
 
       <section className="blog-lista-sec">
         <Reveal stagger className="shell blog-lista">
-          {ARTICULOS.map((a) => (
-            <Link key={a.slug} to={rutaArticulo(a)} className="blog-card">
-              <img src={a.imagen} alt={a.imagenAlt} loading="lazy" width={1280} height={720} />
+          {ARTICULOS.map((a, i) => (
+            <Link key={a.slug} to={rutaArticulo(a)} className={`blog-card${i === 0 ? " es-nuevo" : ""}`}>
+              {i === 0 && <img src={a.imagen} alt={a.imagenAlt} width={1280} height={720} />}
               <div className="blog-card-info">
                 <span className="blog-meta">
+                  {i === 0 && <b>Nuevo</b>}
                   {fechaArticulo(a.fecha)} · {a.lectura} min de lectura
                 </span>
                 <h2 className="display">{a.titulo}</h2>

@@ -1,18 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth, ROLES_ADMIN } from "@/contexts/AuthContext";
-import { useClub } from "@/contexts/ClubContext";
 import { CLARIDAD_WA_URL } from "@/lib/config";
 import { ACADEMY, ADMIN, CLUB } from "@/lib/routes";
-import { tieneAcceso } from "@/lib/ecos";
 import { ArrowRightIcon } from "./icons";
 
 /**
  * Menú (24 dic 2026). Cuatro entradas en el orden en que alguien nos conoce:
  * quiénes somos, qué ofrecemos, el mundo ECOS (club, podcast y Academy) y el blog.
  * Lo que está dentro de cada una se abre al pasar el cursor o al tocarla. A la
- * derecha: «Ingresar» (o «Mi panel»), el botón de ECOS Club, que Holman quiere a
- * la vista además de la pestaña, y la Sesión de Claridad en dorado.
+ * derecha, el botón de ECOS Club, que al pasar el cursor cambia a «Ingresar» (o
+ * «Mi panel» con la sesión abierta), y la Sesión de Claridad en dorado.
  */
 type Enlace = { href: string; label: string; nota: string };
 type Entrada = { label: string; href?: string; hijos?: Enlace[] };
@@ -57,9 +55,9 @@ function Flecha() {
 export function Nav() {
   // Con sesión abierta «Ingresar» deja de ser una puerta y pasa a ser un atajo.
   const { session, profile } = useAuth();
-  const { member } = useClub();
   const esAdmin = !!profile && ROLES_ADMIN.includes(profile.role);
-  const dentro = !!session && tieneAcceso(member);
+  // Toda cuenta tiene panel, también la del plan Básico.
+  const dentro = !!session;
   const destinoClub = dentro ? CLUB.panel : CLUB.entrar;
   const accionClub = dentro ? "Mi panel" : "Ingresar";
 
@@ -206,18 +204,23 @@ export function Nav() {
               Torre
             </Link>
           )}
-          <Link to={destinoClub} className="nav-item nav-ingresar">
-            {accionClub}
-          </Link>
-          <Link to={CLUB.landing} className="nav-ecos" onClick={() => alElegir(CLUB.landing)}>
-            ECOS Club
+          {/* Un solo botón: al pasar el cursor (o llegar con el teclado) dice a dónde lleva. */}
+          <Link
+            to={destinoClub}
+            className="nav-ecos nav-ecos-doble"
+            aria-label={`ECOS Club: ${accionClub.toLowerCase()}`}
+            onClick={() => alElegir(destinoClub)}
+          >
+            <span aria-hidden>ECOS Club</span>
+            <span aria-hidden>{accionClub}</span>
           </Link>
           <a href={CLARIDAD_WA_URL} target="_blank" rel="noopener noreferrer" className="nav-cta">
             Sesión de Claridad
           </a>
         </div>
 
-        <Link to={CLUB.landing} className="nav-ecos nav-ecos-movil" onClick={() => alElegir(CLUB.landing)}>
+        {/* En el celular no hay cursor: a quien no ha entrado lo lleva a conocer el club. */}
+        <Link to={dentro ? CLUB.panel : CLUB.landing} className="nav-ecos nav-ecos-movil" onClick={() => alElegir(CLUB.landing)}>
           ECOS Club
         </Link>
 

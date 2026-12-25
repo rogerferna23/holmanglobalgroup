@@ -151,6 +151,8 @@ export default function App() {
       <Routes>
         {/* Sitio público */}
         <Route element={<SiteLayout />}>
+          {/* ECOS Academy, en «Próximamente» (enlazada en el menú, noindex). */}
+          <Route path={ACADEMY} element={<Academy />} />
           <Route path="/" element={<Home />} />
           <Route path="/historia" element={<Historia />} />
           <Route path="/experiencias" element={<Experiencias />} />
@@ -198,8 +200,6 @@ export default function App() {
         {/* La masterclass abierta (lead magnet). El enlace de invitado de los miembros abre la misma. */}
         <Route path={MASTERCLASS} element={<Masterclass />} />
         <Route path={CLUB.invitado} element={<Masterclass />} />
-        {/* ECOS Academy, oculta mientras se construye (sin enlace, noindex). */}
-        <Route path={ACADEMY} element={<Academy />} />
         <Route path="/marisol" element={<Marisol />} />
         <Route path="/sol" element={<Navigate to="/marisol" replace />} />
         {EcosPreview && <Route path="/ecos/preview/*" element={<EcosPreview />} />}

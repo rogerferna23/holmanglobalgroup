@@ -96,7 +96,7 @@ Retrato de Holman en círculo; el elefante aparece al pasar el cursor (al tocarl
 
 ## Menú (25 dic 2026)
 
-`src/components/nav.tsx`, lista `MENU`: Nosotros (Historia, Experiencias), Tienda (Para ti, Para tu empresa, Cursos), ECOS (Club, Podcast, Academy «Próximamente») y Blog. A la derecha, «Ingresar» (o «Mi panel»), el botón «ECOS Club» en contorno (Holman lo quiere siempre a la vista, también en la barra del celular) y el dorado «Sesión de Claridad» (WhatsApp, igual que la portada). Hasta 1024 px se ve el menú del celular; hasta 600 px el nombre del logo va en dos líneas para que quepa el botón. Una página nueva va dentro de un grupo, no suelta en la barra.
+`src/components/nav.tsx`, lista `MENU`: Nosotros (Historia, Experiencias), Tienda (Para ti, Para tu empresa, Cursos), ECOS (Club, Podcast, Academy «Próximamente») y Blog. A la derecha, un solo botón «ECOS Club» en contorno que al pasar el cursor cambia a «Ingresar» (`/ecos/entrar`) o «Mi panel» con la sesión abierta (en el celular, sin cursor, lleva a `/ecos` o al panel) y el dorado «Sesión de Claridad» (WhatsApp, igual que la portada). Hasta 1024 px se ve el menú del celular; hasta 600 px el nombre del logo va en dos líneas para que quepa el botón. Una página nueva va dentro de un grupo, no suelta en la barra.
 
 ## Academy (25 dic 2026)
 

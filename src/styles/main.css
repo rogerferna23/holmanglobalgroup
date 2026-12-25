@@ -86,9 +86,11 @@ a { color: inherit; text-decoration: none; }
   line-height: 0.98;
 }
 .body { font-family: var(--f-body); }
+/* Los títulos reparten sus líneas: ninguna palabra queda sola abajo. */
+h1, h2, h3 { text-wrap: balance; }
 .eyebrow {
   font-family: var(--f-body);
-  font-size: 11px;
+  font-size: 12.5px;
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--gold);
@@ -345,6 +347,13 @@ body:has(.nav.menu-open) .fab { display: none; }
 }
 .nav-ecos:hover { background: var(--gold); color: var(--bg); }
 .nav-ecos-movil { display: none; }
+/* Los dos textos ocupan el mismo lugar: el botón no cambia de tamaño. */
+.nav-ecos-doble { display: inline-grid; justify-items: center; overflow: hidden; }
+.nav-ecos-doble span { grid-area: 1 / 1; transition: opacity 200ms ease, transform 240ms cubic-bezier(.2,.8,.2,1); }
+.nav-ecos-doble span + span { opacity: 0; transform: translateY(100%); }
+.nav-ecos-doble:is(:hover, :focus-visible) { background: var(--gold); color: var(--bg); }
+.nav-ecos-doble:is(:hover, :focus-visible) span { opacity: 0; transform: translateY(-100%); }
+.nav-ecos-doble:is(:hover, :focus-visible) span + span { opacity: 1; transform: none; }
 
 /* Entre tableta y laptop pequeño: el logo no se encoge y el menú se aprieta. */
 .nav .logo { flex-shrink: 0; }
@@ -1442,8 +1451,8 @@ section {
 .equipo-pos {
   margin-top: 18px;
   font-family: var(--f-display);
-  font-size: 10px;
-  letter-spacing: 0.18em;
+  font-size: 12px;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--gold);
 }
@@ -1472,13 +1481,12 @@ section {
   }
   .equipo-back { padding: 18px 16px; gap: 9px; }
   .equipo-back-name { font-size: 13px; }
-  .equipo-bio { font-size: 11px; line-height: 1.5; }
+  .equipo-bio { font-size: 13px; line-height: 1.5; }
 }
 @media (max-width: 520px) {
   .equipo-grid { gap: 14px; }
   .equipo-name { font-size: 17px; }
   .equipo-initials { font-size: 34px; }
-  .equipo-bio { font-size: 10.5px; }
 }
 
 /* ============================================
@@ -1802,13 +1810,10 @@ section {
 .blog-title { font-size: clamp(38px, 6vw, 68px); line-height: 1.02; }
 .blog-title em { font-style: normal; color: var(--gold); }
 .blog-lista-sec { padding: 20px 0 110px; }
-.blog-lista { display: grid; gap: 28px; }
+.blog-lista { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .blog-card {
-  display: grid;
-  grid-template-columns: minmax(280px, 460px) 1fr;
-  gap: 40px;
-  align-items: center;
-  padding: 22px;
+  display: flex;
+  padding: 28px;
   border: 1px solid var(--hairline);
   border-radius: 16px;
   background: var(--bg-2);
@@ -1816,10 +1821,26 @@ section {
 }
 .blog-card:hover { border-color: var(--gold-line); transform: translateY(-2px); }
 .blog-card img { width: 100%; height: auto; border-radius: 10px; }
-.blog-card h2 { font-size: clamp(24px, 2.8vw, 34px); letter-spacing: -0.015em; margin: 10px 0 12px; }
-.blog-card p { color: var(--muted); font-size: 15px; line-height: 1.7; font-weight: 300; margin-bottom: 18px; }
-.blog-meta { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); }
-.blog-leer { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--white); }
+.blog-card-info { display: flex; flex-direction: column; align-items: flex-start; }
+.blog-card h2 { font-size: 23px; line-height: 1.2; letter-spacing: -0.015em; margin: 14px 0 12px; }
+.blog-card p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  margin-bottom: 22px;
+  color: var(--muted);
+  font-size: 15.5px;
+  line-height: 1.6;
+}
+.blog-meta { line-height: 1.8; font-size: 13px; color: var(--gold); }
+.blog-meta b { margin-right: 10px; padding: 4px 10px; border-radius: 999px; background: var(--gold); color: var(--bg); font-weight: 500; }
+.blog-leer { display: inline-flex; align-items: center; gap: 8px; margin-top: auto; font-size: 14.5px; color: var(--white); }
+/* El más nuevo, a todo el ancho y con su portada. */
+.blog-card.es-nuevo { grid-column: 1 / -1; display: grid; grid-template-columns: 1.15fr 1fr; gap: 48px; align-items: center; padding: 24px; margin-bottom: 12px; }
+.es-nuevo h2 { font-size: clamp(26px, 3.1vw, 42px); line-height: 1.1; margin: 20px 0 16px; }
+.es-nuevo p { font-size: 17px; }
+.es-nuevo .blog-leer { margin-top: 0; }
 .blog-leer .arrow { transition: transform 260ms ease; }
 .blog-card:hover .blog-leer .arrow { transform: translateX(3px); }
 
@@ -1870,10 +1891,17 @@ section {
 
 @media (max-width: 900px) {
   .blog-head { padding: 130px 0 36px; }
-  .blog-card { grid-template-columns: 1fr; gap: 20px; padding: 16px; }
+  .blog-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .blog-card { padding: 22px; }
+  .blog-card.es-nuevo { grid-template-columns: 1fr; gap: 20px; padding: 16px; }
   .articulo { padding: 120px 0 80px; }
   .articulo-cuerpo p, .articulo-cuerpo li { font-size: 16px; }
   .no-encontrada { padding: 140px 0 90px; }
+}
+@media (max-width: 600px) {
+  .blog-lista { grid-template-columns: 1fr; }
+  .blog-card h2 { font-size: 21px; }
+  .blog-card p { -webkit-line-clamp: 2; margin-bottom: 16px; }
 }
 
 /* ============================================
@@ -2670,7 +2698,7 @@ body.viewport-mobile .vitrina { --vitrina-ancho: 78vw; --vitrina-gap: 18px; marg
 }
 .cta-final-content {
   position: relative; z-index: 1;
-  max-width: 980px;
+  max-width: 1080px;
   margin: 0 auto;
 }
 .cta-final h2 {
@@ -2724,14 +2752,15 @@ body.viewport-mobile .vitrina { --vitrina-ancho: 78vw; --vitrina-gap: 18px; marg
 .footer-brand .logo { margin-bottom: 24px; }
 .footer-brand p {
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 300;
+  font-size: 14.5px;
+  font-weight: 400;
   max-width: 320px;
+  text-wrap: balance;
   line-height: 1.6;
 }
 .footer-col h4 {
   font-family: var(--f-display);
-  font-size: 10px;
+  font-size: 12px;
   color: var(--gold);
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -2740,7 +2769,7 @@ body.viewport-mobile .vitrina { --vitrina-ancho: 78vw; --vitrina-gap: 18px; marg
 .footer-col ul { list-style: none; }
 .footer-col ul li { padding: 6px 0; }
 .footer-col ul li a {
-  font-size: 12px;
+  font-size: 14.5px;
   color: var(--muted);
   transition: color 200ms ease;
 }
@@ -2749,8 +2778,8 @@ body.viewport-mobile .vitrina { --vitrina-ancho: 78vw; --vitrina-gap: 18px; marg
 .footer-bottom {
   padding-top: 32px;
   display: flex; justify-content: center; align-items: center; text-align: center;
-  font-size: 10px;
-  color: var(--muted-2);
+  font-size: 12.5px;
+  color: var(--muted);
   flex-wrap: wrap;
   gap: 16px;
 }
@@ -3073,7 +3102,7 @@ body.viewport-mobile .vitrina { --vitrina-ancho: 78vw; --vitrina-gap: 18px; marg
   margin-bottom: 16px;
 }
 .tienda-item-cat {
-  font-size: 11px;
+  font-size: 12.5px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--gold);
@@ -3192,7 +3221,7 @@ body.viewport-mobile .vitrina { --vitrina-ancho: 78vw; --vitrina-gap: 18px; marg
   color: var(--white);
 }
 .tienda-item-price .unit {
-  font-size: 11px;
+  font-size: 12.5px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted-2);
@@ -3447,7 +3476,7 @@ body.viewport-mobile .vitrina { --vitrina-ancho: 78vw; --vitrina-gap: 18px; marg
   margin-top: 6px;
 }
 .tienda-anual-precio .unit {
-  font-size: 11px;
+  font-size: 12.5px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted-2);
@@ -6330,7 +6359,7 @@ body.viewport-mobile .vitrina { --vitrina-ancho: 78vw; --vitrina-gap: 18px; marg
 .policy-back {
   display: inline-flex;
   align-items: center;
-  font-size: 11px;
+  font-size: 12.5px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--muted);
@@ -6385,7 +6414,7 @@ body.viewport-mobile .vitrina { --vitrina-ancho: 78vw; --vitrina-gap: 18px; marg
   padding: 14px 22px;
   border: 1px solid var(--gold);
   color: var(--gold);
-  font-size: 11px;
+  font-size: 12.5px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   margin-top: 12px;
@@ -6816,7 +6845,7 @@ body.viewport-mobile .vitrina { --vitrina-ancho: 78vw; --vitrina-gap: 18px; marg
 .ecos-price-note { color: var(--muted); font-size: 13px; line-height: 1.6; margin-bottom: 22px; }
 .ecos-price-note strong { color: var(--gold); font-weight: 500; }
 .ecos-price-cta { width: 100%; justify-content: center; }
-.ecos-price-foot { margin-top: 14px; text-align: center; font-size: 11px; color: var(--muted-2); letter-spacing: 0.04em; }
+.ecos-price-foot { margin-top: 14px; text-align: center; font-size: 12.5px; color: var(--muted-2); letter-spacing: 0.04em; }
 
 .ecos-faq { display: flex; flex-direction: column; gap: 1px; background: var(--hairline); border: 1px solid var(--hairline); border-radius: 14px; overflow: hidden; }
 .ecos-faq details { background: var(--bg-2); }
@@ -7889,7 +7918,7 @@ a.pod-player:hover .pod-play, button.pod-player:hover .pod-play {
 
 .pod-destacado-info { padding: 22px 4px 0; }
 .pod-etiqueta {
-  font-size: 11px;
+  font-size: 12.5px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--gold);
@@ -7965,7 +7994,7 @@ a.pod-player:hover .pod-play, button.pod-player:hover .pod-play {
 a.pod-fila:hover { background: rgba(255, 255, 255, 0.025); }
 a.pod-fila:hover .pod-fila-titulo { color: var(--gold); }
 .pod-fila-fecha {
-  font-size: 11px;
+  font-size: 12.5px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted-2);
@@ -8517,7 +8546,7 @@ strong.proc-sube { font-size: inherit; }
 }
 .tienda-cupos-txt { display: flex; flex-direction: column; gap: 4px; }
 .tienda-cupos-kicker {
-  font-size: 11px;
+  font-size: 12.5px;
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--gold);
@@ -8576,7 +8605,7 @@ strong.proc-sube { font-size: inherit; }
 .tvc-portada-titulo { font-size: clamp(34px, 6vw, 64px); line-height: 1.05; color: #fff; }
 @media (max-width: 600px) {
   .tvc-portada { gap: 10px; padding: 0 16px 18px; }
-  .tvc-portada-kicker { font-size: 11px; letter-spacing: 0.2em; }
+  .tvc-portada-kicker { font-size: 12.5px; letter-spacing: 0.2em; }
   .tvc-portada-titulo { font-size: 32px; }
   /* En el celular las flechas bajan junto a los puntos para no tapar nada. */
   .tvc-flecha { top: auto; bottom: 6px; transform: none; width: 28px; height: 28px; }
@@ -8588,7 +8617,7 @@ strong.proc-sube { font-size: inherit; }
 }
 /* Portadas en las tarjetas de plan (más angostas que las de «Empieza aquí»). */
 .tienda-item:not(.tienda-item-wide) .tvc-portada { gap: 10px; padding: 0 14px 22px; }
-.tienda-item:not(.tienda-item-wide) .tvc-portada-kicker { font-size: 11px; letter-spacing: 0.2em; }
+.tienda-item:not(.tienda-item-wide) .tvc-portada-kicker { font-size: 12.5px; letter-spacing: 0.2em; }
 .tienda-item:not(.tienda-item-wide) .tvc-portada-titulo { font-size: clamp(22px, 2.2vw, 30px); line-height: 1.1; }
 /* En las tarjetas angostas las flechas van abajo, a los lados de los puntos. */
 .tienda-item:not(.tienda-item-wide) .tvc-flecha { top: auto; bottom: 6px; transform: none; width: 28px; height: 28px; }
@@ -8650,7 +8679,7 @@ strong.proc-sube { font-size: inherit; }
   gap: 22px; text-align: center; padding: 56px 32px 72px;
 }
 .tpe-kicker { font-family: var(--f-body); color: var(--gold); font-size: 13px; letter-spacing: 0.34em; text-transform: uppercase; }
-.tpe-titulo { margin: 0; font-size: clamp(34px, 5.4vw, 68px); line-height: 1.05; color: #fff; max-width: 20ch; }
+.tpe-titulo { margin: 0; font-size: clamp(34px, 5.4vw, 68px); line-height: 1.05; color: #fff; max-width: 24ch; white-space: pre-line; }
 .tpe-puntos { margin: 6px 0 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 10px 22px; color: var(--muted); font-size: 15px; letter-spacing: 0.04em; }
 .tpe-puntos-label { color: var(--gold); font-size: 12px; letter-spacing: 0.28em; text-transform: uppercase; }
 .tpe-punto em { font-style: normal; color: var(--gold); font-size: 13px; margin-right: 6px; }
@@ -8661,7 +8690,7 @@ strong.proc-sube { font-size: inherit; }
 .tpe-puntos-nav { bottom: 28px; }
 @media (max-width: 600px) {
   .tpe-portada { gap: 14px; padding: 40px 20px 64px; }
-  .tpe-kicker { font-size: 11.5px; letter-spacing: 0.24em; }
+  .tpe-kicker { font-size: 12.5px; letter-spacing: 0.24em; }
   .tpe-puntos { font-size: 13px; gap: 8px 14px; }
   .tienda-portada-etapa .tvc-flecha { width: 28px; height: 28px; bottom: 10px; }
   .tpe-ant { left: calc(50% - 62px); }
