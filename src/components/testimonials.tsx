@@ -60,11 +60,11 @@ const PROYECTOS: Proyecto[] = [
     color: "#C9A45A",
   },
   {
-    id: "arelis",
+    id: "arelis-vision",
     nombre: "Arelis Visión",
     rubro: "Conferencista y escritora",
     persona: "Arelis Estévez",
-    url: "https://arelisvision.com",
+    url: "https://masterclass.arelisvision.com",
     color: "#D2B589",
   },
 ];
