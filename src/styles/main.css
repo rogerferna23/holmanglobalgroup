@@ -2476,8 +2476,9 @@ body.viewport-mobile .vitrina { --vitrina-ancho: 78vw; --vitrina-gap: 18px; marg
   margin-bottom: 22px;
 }
 .experiencias-lede {
-  color: var(--muted);
-  font-size: 13px;
+  text-wrap: balance;
+  color: var(--texto);
+  font-size: 16px;
   max-width: 620px;
   margin: 0 auto;
   line-height: 1.7;
@@ -2497,12 +2498,14 @@ body.viewport-mobile .vitrina { --vitrina-ancho: 78vw; --vitrina-gap: 18px; marg
   grid-template-columns: repeat(2, 1fr);
   gap: 24px;
 }
+/* Con una reseña abierta, la de al lado no se estira. */
+.experiencias-grid:has(.abierta) { align-items: start; }
 
 /* Bloques por etapa (brief "Experiencias por etapa", ago 2026): Sentido, Marca
    y Sistema en el orden del camino, más "Otras experiencias" al final para las
    que todavía no tienen etapa asignada. */
-.experiencias-grupo { scroll-margin-top: 110px; }
-.experiencias-grupo + .experiencias-grupo { margin-top: 72px; }
+.experiencias-grupo { padding: 0; scroll-margin-top: 110px; }
+.experiencias-grupo + .experiencias-grupo { margin-top: 88px; }
 .experiencias-grupo-head {
   display: flex;
   align-items: baseline;
@@ -2517,45 +2520,23 @@ body.viewport-mobile .vitrina { --vitrina-ancho: 78vw; --vitrina-gap: 18px; marg
   line-height: 1.05;
 }
 .experiencias-grupo-lede {
-  font-size: 12px;
+  font-size: 15px;
   color: var(--muted);
   line-height: 1.6;
 }
 .experiencia {
   display: flex;
   flex-direction: column;
-  padding: 40px 36px;
+  padding: 32px;
+  scroll-margin-top: 96px;
   border: 1px solid var(--hairline);
-  border-radius: 16px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.015), rgba(255, 255, 255, 0));
-  transition: border-color 320ms ease, transform 320ms ease;
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0.005));
+  transition: border-color 320ms ease;
 }
-.experiencia:hover {
-  border-color: var(--gold-line);
-  transform: translateY(-3px);
-}
-.experiencia .quote-mark {
-  font-family: var(--f-display);
-  font-size: 54px;
-  color: var(--gold);
-  line-height: 0.6;
-  margin-bottom: 22px;
-}
-.experiencia-quote {
-  font-family: var(--f-display);
-  font-size: 18px;
-  line-height: 1.5;
-  letter-spacing: -0.005em;
-  margin-bottom: 32px;
-  flex: 1;
-}
-.experiencia-meta {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding-top: 22px;
-  border-top: 1px solid var(--hairline);
-}
+.experiencia:hover,
+.experiencia.abierta { border-color: var(--gold-line); }
+.experiencia-persona { display: flex; align-items: center; gap: 20px; }
 .experiencia-avatar {
   width: 56px;
   height: 56px;
@@ -2576,27 +2557,59 @@ body.viewport-mobile .vitrina { --vitrina-ancho: 78vw; --vitrina-gap: 18px; marg
   object-fit: cover;
   display: block;
 }
-.experiencia-meta .who .name {
-  font-size: 13px;
+.experiencia .experiencia-avatar { width: 96px; height: 96px; font-size: 24px; border-color: var(--gold-line); }
+.experiencia .name {
+  margin: 0;
   color: var(--white);
-  margin-bottom: 3px;
+  font-family: var(--f-display);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.2;
 }
-.experiencia-meta .who .role {
-  font-size: 11px;
-  color: var(--muted-2);
-}
-.experiencia-meta .stars {
-  margin-left: auto;
+.experiencia .role { margin: 5px 0 0; color: var(--muted); font-size: 14px; line-height: 1.4; }
+.experiencia .stars {
   display: flex;
-  gap: 2px;
+  margin-top: 9px;
   color: var(--gold);
-  font-size: 10px;
+  font-size: 13px;
+  letter-spacing: 2px;
 }
+.experiencia-quote {
+  margin: 24px 0 0;
+  color: var(--texto);
+  font-size: 17px;
+  line-height: 1.6;
+}
+.experiencia.larga:not(.abierta) .experiencia-quote {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  overflow: hidden;
+}
+.experiencia-mas {
+  align-self: flex-start;
+  margin: 8px 0 -12px;
+  padding: 12px 0;
+  border: 0;
+  background: none;
+  color: var(--gold);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--gold-line);
+  text-underline-offset: 5px;
+  transition: text-decoration-color 200ms ease;
+}
+.experiencia-mas:hover { text-decoration-color: var(--gold); }
 
 @media (max-width: 900px) {
-  .experiencias-grid { grid-template-columns: 1fr; }
-  .experiencia { padding: 32px 26px; }
-  .experiencia-quote { font-size: 16px; }
+  .experiencias-grid { grid-template-columns: 1fr; gap: 16px; }
+  .experiencia { padding: 24px 22px; }
+  .experiencia-persona { gap: 16px; }
+  .experiencia .experiencia-avatar { width: 84px; height: 84px; }
+  .experiencia .name { font-size: 18px; }
+  .experiencia-quote { margin-top: 20px; }
 }
 
 /* ============================================

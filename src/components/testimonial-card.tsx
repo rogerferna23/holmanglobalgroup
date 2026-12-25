@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { Testimonial } from "@/lib/testimonials";
 
 /** Estrellas de la reseña, tal y como las marcó Holman al subirla (1–5). */
@@ -46,22 +46,69 @@ export function PersonAvatar({
   );
 }
 
-/** Tarjeta grande de la página completa /experiencias. */
+/**
+ * Tarjeta de /experiencias: primero la persona (foto grande, nombre y rol) y
+ * luego sus palabras. Las reseñas largas muestran las primeras líneas y un
+ * «Leer más». Si apenas pasa de ahí se muestra entera: no vale la pena un botón
+ * para esconder una o dos líneas.
+ */
+const LINEAS_SIN_CORTAR = 8;
+
 export function ExperienciaCard({ t }: { t: Testimonial }) {
+  const [abierta, setAbierta] = useState(false);
+  const [larga, setLarga] = useState(false);
+  const cardRef = useRef<HTMLElement>(null);
+  const textoRef = useRef<HTMLParagraphElement>(null);
+  const id = useId();
+
+  // Depende del ancho de la tarjeta, así que se mide de nuevo si cambia.
+  // Abierta no hay nada escondido que medir: se queda como estaba.
+  useEffect(() => {
+    const el = textoRef.current;
+    if (!el || abierta) return;
+    const medir = () => {
+      const linea = parseFloat(getComputedStyle(el).lineHeight);
+      setLarga(el.scrollHeight > linea * (LINEAS_SIN_CORTAR + 0.5));
+    };
+    medir();
+    const ro = new ResizeObserver(medir);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [abierta, t.quote]);
+
+  const alternar = () => {
+    // Al cerrar una reseña larga, la persona vuelve al comienzo de esa tarjeta.
+    if (abierta && cardRef.current && cardRef.current.getBoundingClientRect().top < 90) {
+      cardRef.current.scrollIntoView({ block: "start", behavior: "instant" });
+    }
+    setAbierta(!abierta);
+  };
+
   return (
-    <article className="experiencia">
-      <div className="quote-mark" aria-hidden="true">
-        &ldquo;
-      </div>
-      <p className="experiencia-quote">{t.quote}</p>
-      <div className="experiencia-meta">
+    <article ref={cardRef} className={`experiencia${larga ? " larga" : ""}${abierta ? " abierta" : ""}`}>
+      <header className="experiencia-persona">
         <PersonAvatar t={t} className="experiencia-avatar" />
         <div className="who">
-          <div className="name">{t.name}</div>
-          {t.role && <div className="role">{t.role}</div>}
+          <h3 className="name">{t.name}</h3>
+          {t.role && <p className="role">{t.role}</p>}
+          <Stars rating={t.rating} />
         </div>
-        <Stars rating={t.rating} />
-      </div>
+      </header>
+      <p ref={textoRef} id={id} className="experiencia-quote">
+        {t.quote}
+      </p>
+      {larga && (
+        <button
+          type="button"
+          className="experiencia-mas"
+          aria-expanded={abierta}
+          aria-controls={id}
+          aria-label={`${abierta ? "Leer menos" : "Leer más"} de la reseña de ${t.name}`}
+          onClick={alternar}
+        >
+          {abierta ? "Leer menos" : "Leer más"}
+        </button>
+      )}
     </article>
   );
 }
