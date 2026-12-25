@@ -41,6 +41,16 @@ export const PODCAST_PORTADA = "/podcast/portada.jpg";
 
 export const EPISODIOS: Episodio[] = [
   {
+    slug: "bloopers",
+    titulo: "Tenemos más bloopers que podcast",
+    fecha: "2026-12-28",
+    minutos: 3,
+    resumen:
+      "Lo que no sale en los episodios: Ingrid y yo nos reímos, nos enredamos con las preguntas, olvidamos quién dice el reto y todavía no logramos decir bien la palabra «podcast».",
+    imagen: "/podcast/bloopers.jpg",
+    youtube: "A8JTgOzmuKM",
+  },
+  {
     slug: "especial-graduacion",
     titulo: "Se atrevieron a contar su historia · Especial de graduación",
     fecha: "2026-12-24",
