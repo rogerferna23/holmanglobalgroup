@@ -37,6 +37,14 @@ const PROYECTOS: Proyecto[] = [
     url: "https://nexco-nine.vercel.app",
     color: "var(--nexco)",
   },
+  // María del Carmen y Arelis se parecen: van separadas, a tres tarjetas una de otra.
+  {
+    id: "mariadelcarmen",
+    nombre: "María del Carmen Correa",
+    rubro: "Life & Executive Coach",
+    url: "https://mariadelcarmencoach.com",
+    color: "#C9A45A",
+  },
   // Marcas aliadas que ayudamos a crear y a las que damos publicidad.
   {
     id: "delegaweb",
@@ -51,13 +59,6 @@ const PROYECTOS: Proyecto[] = [
     rubro: "CRM con IA para agencias",
     url: "https://delegawork.com",
     color: "#9B6BFF",
-  },
-  {
-    id: "mariadelcarmen",
-    nombre: "María del Carmen Correa",
-    rubro: "Life & Executive Coach",
-    url: "https://mariadelcarmencoach.com",
-    color: "#C9A45A",
   },
   {
     id: "arelis-vision",
