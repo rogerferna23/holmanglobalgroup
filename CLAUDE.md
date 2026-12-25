@@ -98,6 +98,10 @@ Retrato de Holman en círculo; el elefante aparece al pasar el cursor (al tocarl
 
 `src/components/nav.tsx`, lista `MENU`: Nosotros (Historia, Experiencias), Tienda (Para ti, Para tu empresa, Cursos), ECOS Club y Contenido (Podcast, Blog). A la derecha, «Ingresar» (o «Mi panel») y el botón dorado «Sesión de Claridad» (WhatsApp, igual que la portada). Hasta 1024 px se ve el menú del celular, con los mismos grupos a la vista. Una página nueva va dentro de un grupo, no suelta en la barra.
 
+## Academy (25 dic 2026)
+
+`/academy` está en «Próximamente» y escondida (noindex, sin enlace). Quien deja sus datos queda en `hgg_academy_lista`; un trigger llama a la función `academy-aviso`, que le manda un correo a Holman (`hgg_agenda_ajustes.correo_avisos`), una vez por persona y hasta 30 por hora (migración `20261225_hgg_academy_aviso.sql`). La lista se ve en Torre → ECOS → Academy (`/torre/ecos?ver=academy`, `src/components/admin/ecos/academy.tsx`).
+
 ## ECOS Business Club (zona de miembros) y panel de administración
 
 Desde sep 2026 el sitio tiene dos zonas privadas **separadas a propósito** (documento maestro: https://claude.ai/code/artifact/bafa0f68-ee42-4b42-ba9d-5d6a28259ae1):

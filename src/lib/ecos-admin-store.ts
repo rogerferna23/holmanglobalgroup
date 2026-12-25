@@ -111,6 +111,15 @@ export function useEcosGuests() {
   return { ...t, setAttended };
 }
 
+/** Quien dejó sus datos en /academy para que le avisen cuando abra. */
+export type AcademyRow = {
+  id: string; nombre: string; email: string; whatsapp: string;
+  ref: string | null; campana: { utm_source?: string } | null; notas: string | null; created_at: string;
+};
+export function useAcademyLista() {
+  return useCrud<AcademyRow>("hgg_academy_lista", { col: "created_at", asc: false }, "aca");
+}
+
 export type PaymentRow = { id?: string; stripe_invoice_id: string; member_id: string | null; amount_usd: number; plan: string | null; paid_at: string };
 export function useEcosPayments() {
   return useTable<PaymentRow>("ecos_payments", { col: "paid_at", asc: false });

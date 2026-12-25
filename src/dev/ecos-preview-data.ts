@@ -163,6 +163,11 @@ export const ADMIN_MOCK: Record<string, unknown[]> = {
   ecos_library: LIBRARY,
   ecos_retos: RETOS,
   ecos_settings: Object.entries(CLUB_MOCK.settings).map(([key, value]) => ({ id: key, key, value, updated_at: "2026-09-14T00:00:00Z" })),
+  hgg_academy_lista: [
+    { id: "aca-1", nombre: "Lucía Herrera", email: "lucia@ejemplo.com", whatsapp: "+57 300 555 0110", ref: null, campana: null, notas: null, created_at: hace(1) },
+    { id: "aca-2", nombre: "Andrés Molina", email: "andres@ejemplo.com", whatsapp: "+1 305 555 0111", ref: "K7MPQ2XA", campana: null, notas: "Le interesa oratoria", created_at: hace(3) },
+    { id: "aca-3", nombre: "Paula Cárdenas", email: "paula@ejemplo.com", whatsapp: "+34 600 555 012", ref: null, campana: { utm_source: "instagram" }, notas: null, created_at: hace(5) },
+  ],
   ecos_guests: [
     { id: 1, session_id: "s0", name: "Paola Ruiz", email: "paola@ejemplo.com", phone: null, whatsapp: "+1 305 555 0102", invited_by: "m2", attended: true, converted_id: null, created_at: "2026-09-13T00:00:00Z" },
     { id: 2, session_id: "s0", name: "Julián Ospina", email: "julian@ejemplo.com", phone: null, whatsapp: null, invited_by: "m3", attended: false, converted_id: null, created_at: "2026-09-13T00:00:00Z" },

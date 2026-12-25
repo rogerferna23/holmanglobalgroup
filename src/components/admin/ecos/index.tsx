@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { EcosMiembros } from "./miembros";
 import { EcosReparto } from "./reparto";
 import { EcosClases } from "./clases";
@@ -9,6 +10,7 @@ import { EcosReportes } from "./reportes";
 import { EcosProfesores } from "./profesores";
 import { EcosComisiones } from "./comisiones";
 import { EcosPromocion } from "./promocion";
+import { EcosAcademy } from "./academy";
 import { EcosLifeProbadoras } from "./life-probadoras";
 
 const TABS = [
@@ -20,6 +22,7 @@ const TABS = [
   { id: "retos", label: "Retos y XP" },
   { id: "comisiones", label: "Comisiones" },
   { id: "promocion", label: "Promoción" },
+  { id: "academy", label: "Academy" },
   { id: "reportes", label: "Reportes" },
   { id: "life", label: "ECOS Life" },
   { id: "ajustes", label: "Ajustes" },
@@ -28,14 +31,16 @@ const TABS = [
 type Tab = (typeof TABS)[number]["id"];
 
 export function EcosAdminView() {
-  const [tab, setTab] = useState<Tab>("miembros");
+  // `?ver=academy` abre esa pestaña (el enlace del correo de aviso).
+  const [params] = useSearchParams();
+  const [tab, setTab] = useState<Tab>(() => TABS.find((t) => t.id === params.get("ver"))?.id ?? "miembros");
 
   return (
     <div className="adm-page">
       <header className="adm-page-head adm-page-head-row">
         <div>
           <h1>ECOS Business Club</h1>
-          <p>Miembros, reparto, calendario, profesores, biblioteca, retos y XP, comisiones, promoción, reportes y ajustes del club.</p>
+          <p>Miembros, reparto, calendario, profesores, biblioteca, retos y XP, comisiones, promoción, Academy, reportes y ajustes del club.</p>
         </div>
       </header>
 
@@ -55,6 +60,7 @@ export function EcosAdminView() {
       {tab === "retos" && <EcosRetos />}
       {tab === "comisiones" && <EcosComisiones />}
       {tab === "promocion" && <EcosPromocion />}
+      {tab === "academy" && <EcosAcademy />}
       {tab === "reportes" && <EcosReportes />}
       {tab === "ajustes" && <EcosAjustes />}
       {tab === "life" && <EcosLifeProbadoras />}

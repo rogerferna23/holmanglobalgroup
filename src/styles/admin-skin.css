@@ -293,3 +293,10 @@
 @media (max-width: 480px) {
   .adm-hoy-tarjetas, .adm-hoy-accesos { grid-template-columns: 1fr; }
 }
+
+/* Torre → ECOS → Academy: la lista de quien espera que abra. */
+.adm-academy-tabla { overflow-x: auto; }
+.adm-academy-tabla table { min-width: 660px; }
+.adm-academy-tabla a:hover { color: var(--gold); }
+.adm-academy-nota { width: 100%; min-width: 150px; background: transparent; border: 1px solid var(--hairline); border-radius: 8px; padding: 6px 9px; color: var(--white); font: inherit; }
+.adm-academy-nota:focus { outline: none; border-color: var(--gold-line); }
