@@ -100,7 +100,7 @@
   border-left: 1px solid var(--gold);
 }
 .tj-eyebrow {
-  font-size: 11px;
+  font-size: 12.5px;
   letter-spacing: 0.3em;
   text-transform: uppercase;
   color: var(--gold);
@@ -198,7 +198,7 @@
 .tj-datos svg { flex: none; color: var(--gold); }
 .tj-datos span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .tj-datos small {
-  font-size: 11px;
+  font-size: 12.5px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--muted-2);

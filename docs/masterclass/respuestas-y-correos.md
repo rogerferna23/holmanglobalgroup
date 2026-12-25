@@ -19,7 +19,7 @@ En el iPhone: **Ajustes → General → Teclado → Reemplazo de texto → +**. 
 | `ofecual` | No sabe cuál elegir | Te hago una pregunta: ¿ya tienes claro qué ofrecer y a quién? Si es sí, Negocio Digital te deja todo listo para vender. Si todavía no, empieza por el club o por una Sesión de Claridad gratis con Holman o alguien de su equipo. |
 | `ofepienso` | «Déjame pensarlo» | Claro. ¿Qué es exactamente lo que necesitas pensar? Tal vez te pueda ayudar ahora mismo. |
 | `ofeplata` | «Ahora no tengo el dinero» | Te entiendo. Para empezar con un paso pequeño está ECOS Business Club: clases en vivo cada semana, 14 días de regalo y $47 al mes: holmanglobalgroup.com/ecos |
-| `clar` | Quiere hablar antes de decidir | Con gusto. Agenda una Sesión de Claridad de 30 minutos conmigo o con alguien de mi equipo, sin costo: holmanglobalgroup.com/agendar |
+| `clar` | Quiere hablar antes de decidir | Con gusto. Agenda una Sesión de Claridad de 45 minutos conmigo o con alguien de mi equipo, sin costo: holmanglobalgroup.com/agendar |
 | `ofecierra` | Miércoles 4, última llamada | Te escribo porque hoy a las 11:59 p. m. cierran los beneficios de la masterclass y quedan pocos cupos. Si lo quieres, este es el momento: holmanglobalgroup.com/oferta |
 
 ---

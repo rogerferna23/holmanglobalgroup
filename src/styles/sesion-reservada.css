@@ -254,8 +254,8 @@
 }
 .sr-resena .stars { color: var(--gold); letter-spacing: 0.12em; font-size: 14px; }
 .sr-resena blockquote {
-  margin: 0;
-  flex: 1;
+  /* Sin flex: 1: al estirarse dejaba ver media línea cortada. */
+  margin: 0 0 auto;
   line-height: 1.6;
   color: var(--muted);
   display: -webkit-box;

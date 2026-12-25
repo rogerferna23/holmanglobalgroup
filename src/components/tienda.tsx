@@ -1924,7 +1924,6 @@ export function Tienda() {
       <div className="shell">
         <header className="tienda-head">
           <div className="eyebrow-row">
-            <span className="num">·</span>
             <span className="bar" />
             <span className="eyebrow eyebrow-w">Tienda HGG</span>
           </div>

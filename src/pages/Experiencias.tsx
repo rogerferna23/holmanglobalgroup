@@ -65,7 +65,6 @@ export default function Experiencias() {
         <div className="shell">
           <header className="experiencias-head">
             <div className="eyebrow-row">
-              <span className="num">·</span>
               <span className="bar" />
               <span className="eyebrow eyebrow-w">Experiencias</span>
             </div>

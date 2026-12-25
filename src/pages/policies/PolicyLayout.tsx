@@ -40,7 +40,6 @@ export default function PolicyLayout({
           </Link>
           <header className="policy-head">
             <div className="eyebrow-row">
-              <span className="num">·</span>
               <span className="bar" />
               <span className="eyebrow eyebrow-w">{eyebrow}</span>
             </div>

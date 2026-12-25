@@ -33,7 +33,6 @@ export default function Podcast() {
           />
           <div>
             <div className="eyebrow-row">
-              <span className="num">·</span>
               <span className="bar" />
               <span className="eyebrow eyebrow-w">ECOS Podcast</span>
             </div>
@@ -84,7 +83,6 @@ export default function Podcast() {
         <div className="shell">
           <Reveal className="pod-club-box" as="div">
             <div className="eyebrow-row">
-              <span className="num">·</span>
               <span className="bar" />
               <span className="eyebrow eyebrow-w">ECOS Business Club</span>
             </div>

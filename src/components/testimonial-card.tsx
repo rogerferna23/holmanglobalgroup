@@ -90,7 +90,8 @@ export function ExperienciaCard({ t }: { t: Testimonial }) {
         <PersonAvatar t={t} className="experiencia-avatar" />
         <div className="who">
           <h3 className="name">{t.name}</h3>
-          {t.role && <p className="role">{t.role}</p>}
+          {/* Unas llegan con «-» y otras con «·»: se ven iguales, y el punto no empieza línea. */}
+          {t.role && <p className="role">{t.role.replace(/\s+[·-]\s+/g, "\u00a0· ")}</p>}
           <Stars rating={t.rating} />
         </div>
       </header>

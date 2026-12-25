@@ -16,7 +16,6 @@ export default function Blog() {
       <section className="blog-head">
         <div className="shell">
           <div className="eyebrow-row">
-            <span className="num">·</span>
             <span className="bar" />
             <span className="eyebrow eyebrow-w">Blog</span>
           </div>

@@ -64,7 +64,7 @@ export function primerMensaje(c: Pick<Contacto, "nombre" | "grupo">): string {
   if (c.grupo === "fundador") {
     return `Hola ${nombre}, ¿cómo estás? Estoy abriendo el Programa Fundador: 30 días conmigo para que tengas claro hacia dónde vas y cómo llegar, con dos sesiones 1 a 1 y un plan para tus próximos 90 días. Son solo 7 cupos y pensé en ti. ¿Te cuento cómo funciona?`;
   }
-  return `Hola ${nombre}, ¿cómo vas? Estoy regalando algunas Sesiones de Claridad: media hora conmigo o con alguien de mi equipo para ver dónde estás hoy y cuál es tu siguiente paso. Si te regalo una, ¿la agendarías?`;
+  return `Hola ${nombre}, ¿cómo vas? Estoy regalando algunas Sesiones de Claridad: 45 minutos conmigo o con alguien de mi equipo para ver dónde estás hoy y cuál es tu siguiente paso. Si te regalo una, ¿la agendarías?`;
 }
 
 /**

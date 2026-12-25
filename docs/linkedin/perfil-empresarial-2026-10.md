@@ -30,7 +30,7 @@ Lo que cambia en tu empresa:
 → Un equipo enfocado en cerrar ventas
 → Decisiones tomadas con datos y más tiempo para dirigir
 
-Conversemos 30 minutos sobre tu empresa: holmanglobalgroup.com/agendar
+Conversemos 45 minutos sobre tu empresa: holmanglobalgroup.com/agendar
 
 ---
 
@@ -62,7 +62,7 @@ DelegaWork es un software de ventas y atención al cliente para empresas: un asi
 1. **Software para tu empresa** → holmanglobalgroup.com/tienda
    «Atención por WhatsApp, seguimiento de cada cliente y ventas a la vista.»
 2. **Conversemos sobre tu empresa** → holmanglobalgroup.com/agendar
-   «30 minutos para ver qué necesita tu empresa hoy.»
+   «45 minutos para ver qué necesita tu empresa hoy.»
 3. **ECOS Business Club** → holmanglobalgroup.com/ecos
    «La comunidad donde dueños de negocio se forman cada semana.»
 

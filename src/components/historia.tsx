@@ -14,7 +14,6 @@ export function Historia() {
       <div className="shell">
         <div className="historia-head">
           <div className="eyebrow-row">
-            <span className="num">·</span>
             <span className="bar" />
             <span className="eyebrow eyebrow-w">Nuestra historia</span>
           </div>

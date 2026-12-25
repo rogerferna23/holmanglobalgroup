@@ -35,7 +35,7 @@ const DIALOGOS: Dialogo[] = [
       {
         quien: "tu",
         texto:
-          "Yo estoy en ECOS, un club de empresarios donde entrenamos justo eso cada semana: vender, comunicar y hablar con seguridad. Holman, quien lo dirige, y su equipo abren unos espacios de Sesión de Claridad: media hora contigo para ver dónde se te está yendo la venta. Si te consigo uno de regalo, ¿lo agendarías?",
+          "Yo estoy en ECOS, un club de empresarios donde entrenamos justo eso cada semana: vender, comunicar y hablar con seguridad. Holman, quien lo dirige, y su equipo abren unos espacios de Sesión de Claridad: 45 minutos contigo para ver dónde se te está yendo la venta. Si te consigo uno de regalo, ¿lo agendarías?",
       },
       { quien: "ellos", texto: "Sí, claro." },
       { quien: "tu", texto: "Perfecto. Te paso el enlace y lo escoges ahora que lo tienes presente: [tu enlace]. Cuando quede, me cuentas qué día te tocó." },
@@ -114,7 +114,7 @@ const DIALOGOS: Dialogo[] = [
       {
         quien: "tu",
         texto:
-          "Es muy común al empezar, y tiene solución. Trabajo con Holman Global Group, y ellos dan unas Sesiones de Claridad: media hora para mirar tu caso y definir tu siguiente paso. Si te regalo una, ¿la agendarías?",
+          "Es muy común al empezar, y tiene solución. Trabajo con Holman Global Group, y ellos dan unas Sesiones de Claridad: 45 minutos para mirar tu caso y definir tu siguiente paso. Si te regalo una, ¿la agendarías?",
       },
       { quien: "ellos", texto: "Sí, dale." },
       { quien: "tu", texto: "Genial. Escoge tu horario hoy que lo tienes presente: [tu enlace]" },
@@ -129,7 +129,7 @@ const PREGUNTAS = [
   },
   {
     p: "«¿Es una llamada de ventas?»",
-    r: "Esa media hora es tuya: tú cuentas y ellos escuchan. Al final, si hay algo que te sirva, te lo dicen con toda claridad.",
+    r: "Esos 45 minutos son tuyos: tú cuentas y ellos escuchan. Al final, si hay algo que te sirva, te lo dicen con toda claridad.",
   },
   {
     p: "«¿Y tú qué ganas?»",
@@ -141,7 +141,7 @@ const PREGUNTAS = [
   },
   {
     p: "«Ando sin tiempo.»",
-    r: "Es media hora y la agendas cuando te quede cómodo. Sales con claridad de tu siguiente paso.",
+    r: "Son 45 minutos y la agendas cuando te quede cómodo. Sales con claridad de tu siguiente paso.",
   },
 ];
 

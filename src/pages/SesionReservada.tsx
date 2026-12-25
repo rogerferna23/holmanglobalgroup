@@ -103,7 +103,7 @@ export default function SesionReservada() {
         <h1>Tu Sesión de Claridad está reservada</h1>
         <p className="sr-lede">
           Antes de conectarnos, mira este video de 2 minutos. Te cuento qué vamos a ver y cómo aprovechar al máximo
-          nuestra media hora.
+          nuestra sesión.
         </p>
         <Video />
       </section>
@@ -111,7 +111,7 @@ export default function SesionReservada() {
       {/* Prepararse: resumen corto */}
       <section className="sr-sec">
         <p className="sr-kicker">Antes de conectarte</p>
-        <h2>Para que la media hora rinda el doble</h2>
+        <h2>Para que la sesión rinda el doble</h2>
         <ul className="sr-checks sr-checks-fila">
           {ANTES.map((a) => (
             <li key={a.t}>

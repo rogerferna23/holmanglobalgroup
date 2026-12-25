@@ -88,6 +88,7 @@ a { color: inherit; text-decoration: none; }
 .body { font-family: var(--f-body); }
 /* Los títulos reparten sus líneas: ninguna palabra queda sola abajo. */
 h1, h2, h3 { text-wrap: balance; }
+p, li, figcaption, blockquote { text-wrap: pretty; }
 .eyebrow {
   font-family: var(--f-body);
   font-size: 12.5px;
@@ -649,6 +650,8 @@ body:has(.nav.menu-open) .fab { display: none; }
   letter-spacing: 0.02em;
 }
 @media (max-width: 640px) {
+  .hero-eyebrow .eyebrow { font-size: 11.5px; letter-spacing: 0.14em; white-space: nowrap; }
+  .hero-nota { text-wrap: balance; }
   .hero-promesa { flex-direction: column; gap: 8px; }
 }
 
@@ -1882,15 +1885,16 @@ section {
 .articulo-volver { display: inline-block; font-size: 13px; color: var(--muted); margin-bottom: 26px; transition: color 220ms ease; }
 .articulo-volver:hover { color: var(--gold); }
 .articulo-head h1 { font-size: clamp(32px, 5vw, 54px); line-height: 1.08; letter-spacing: -0.02em; margin-bottom: 18px; }
+.articulo .blog-meta { display: block; text-wrap: balance; }
 .articulo-imagen { max-width: 960px; margin-top: 36px; margin-bottom: 48px; }
 .articulo-imagen > img { width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--gold-line); }
 .articulo-imagen .pod-player { border-radius: 14px; }
 .articulo-cuerpo p,
 .articulo-cuerpo li {
-  font-size: 17px;
-  line-height: 1.8;
-  font-weight: 300;
-  color: var(--muted);
+  font-size: 17.5px;
+  line-height: 1.75;
+  font-weight: 400;
+  color: var(--texto);
 }
 .articulo-cuerpo p { margin-bottom: 22px; }
 .articulo-cuerpo .blog-lead { font-family: var(--f-display); font-size: clamp(19px, 2.2vw, 23px); line-height: 1.55; color: var(--white); font-weight: 400; }
@@ -2807,6 +2811,7 @@ body.viewport-mobile .vitrina { --vitrina-ancho: 78vw; --vitrina-gap: 18px; marg
 }
 .footer-col ul li a:hover { color: var(--gold); }
 
+.footer-bottom > * { text-wrap: balance; }
 .footer-bottom {
   padding-top: 32px;
   display: flex; justify-content: center; align-items: center; text-align: center;
@@ -4150,16 +4155,6 @@ body.viewport-mobile .vitrina { --vitrina-ancho: 78vw; --vitrina-gap: 18px; marg
   position: relative;
   background: var(--bg);
 }
-.historia::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 1px;
-  height: 80px;
-  background: linear-gradient(180deg, transparent, var(--gold-line));
-  transform: translateX(-50%);
-}
 .historia-head {
   max-width: 880px;
   margin: 0 auto 80px;
@@ -4191,10 +4186,10 @@ body.viewport-mobile .vitrina { --vitrina-ancho: 78vw; --vitrina-gap: 18px; marg
 }
 .historia-portrait figcaption {
   margin-top: 16px;
-  font-size: 11px;
-  letter-spacing: 0.16em;
+  font-size: 13px;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--muted-2);
+  color: var(--muted);
 }
 /* Foto de Holman en la batería, intercalada en el relato (aporta Holman →
    /holman-bateria.webp). Se oculta si la imagen no carga. */
@@ -4213,10 +4208,10 @@ body.viewport-mobile .vitrina { --vitrina-ancho: 78vw; --vitrina-gap: 18px; marg
 }
 .historia-drums figcaption {
   margin-top: 14px;
-  font-size: 11px;
-  letter-spacing: 0.16em;
+  font-size: 13px;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--muted-2);
+  color: var(--muted);
   text-align: center;
 }
 .historia-body {
@@ -4224,7 +4219,7 @@ body.viewport-mobile .vitrina { --vitrina-ancho: 78vw; --vitrina-gap: 18px; marg
   margin: 0 auto;
   font-family: var(--f-body);
   color: var(--texto);
-  font-size: 16px;
+  font-size: 17px;
   line-height: 1.75;
   font-weight: 400;
 }
@@ -4235,7 +4230,7 @@ body.viewport-mobile .vitrina { --vitrina-ancho: 78vw; --vitrina-gap: 18px; marg
   margin-bottom: 0;
 }
 .historia-lead {
-  font-size: 17px;
+  font-size: 19px;
   color: var(--white);
   font-weight: 400;
   letter-spacing: -0.005em;
@@ -4267,7 +4262,7 @@ body.viewport-mobile .vitrina { --vitrina-ancho: 78vw; --vitrina-gap: 18px; marg
 .historia-quote p {
   font-family: var(--f-body);
   color: var(--white);
-  font-size: 16px;
+  font-size: 17px;
   line-height: 1.7;
   font-weight: 400;
   margin: 0;
@@ -4321,7 +4316,7 @@ body.viewport-mobile .vitrina { --vitrina-ancho: 78vw; --vitrina-gap: 18px; marg
 }
 .historia-vmv-block p {
   color: var(--texto);
-  font-size: 16px;
+  font-size: 17px;
   line-height: 1.75;
   font-weight: 400;
   margin: 0 0 14px;
@@ -4339,9 +4334,9 @@ body.viewport-mobile .vitrina { --vitrina-ancho: 78vw; --vitrina-gap: 18px; marg
   padding: 9px 16px;
   border: 1px solid var(--gold-line);
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 14px;
   color: var(--gold);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   transition: filter 360ms ease, transform 360ms ease, border-color 360ms ease;
   cursor: default;
 }
@@ -4356,13 +4351,13 @@ body.viewport-mobile .vitrina { --vitrina-ancho: 78vw; --vitrina-gap: 18px; marg
 @media (max-width: 700px) {
   .historia { padding: 120px 0 100px; }
   .historia-head { margin-bottom: 56px; }
-  .historia-body { font-size: 14px; line-height: 1.7; }
-  .historia-lead { font-size: 15px; }
+  .historia-body { font-size: 16px; line-height: 1.7; }
+  .historia-lead { font-size: 17px; }
   .historia-lead::first-letter { font-size: 50px; padding: 4px 10px 0 0; }
-  .historia-quote p { font-size: 14px; }
+  .historia-quote p { font-size: 16px; }
   .historia-vmv { margin-top: 56px; gap: 48px; }
   .historia-vmv-title { font-size: 22px; }
-  .historia-vmv-block p { font-size: 14px; }
+  .historia-vmv-block p { font-size: 16px; }
 }
 
 /* ============================================
@@ -6408,21 +6403,22 @@ body.viewport-mobile .vitrina { --vitrina-ancho: 78vw; --vitrina-gap: 18px; marg
   margin: 16px 0 24px;
 }
 .policy-intro {
-  color: var(--muted);
-  font-size: 15px;
+  color: var(--texto);
+  font-size: 17px;
   line-height: 1.7;
   max-width: 680px;
 }
 .policy-body {
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.75;
+  color: var(--texto);
+  font-size: 16px;
+  line-height: 1.7;
 }
 .policy-body h2 {
   font-family: var(--f-display);
   color: var(--white);
-  font-size: 22px;
-  margin: 48px 0 16px;
+  font-size: 23px;
+  line-height: 1.25;
+  margin: 48px 0 14px;
   letter-spacing: -0.01em;
 }
 .policy-body h3 {
@@ -6443,12 +6439,11 @@ body.viewport-mobile .vitrina { --vitrina-ancho: 78vw; --vitrina-gap: 18px; marg
 .policy-cta {
   display: inline-flex;
   align-items: center;
-  padding: 14px 22px;
+  padding: 13px 24px;
   border: 1px solid var(--gold);
+  border-radius: 999px;
   color: var(--gold);
-  font-size: 12.5px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-size: 15px;
   margin-top: 12px;
   transition: all .2s ease;
 }
@@ -7842,8 +7837,8 @@ body.viewport-mobile .vitrina { --vitrina-ancho: 78vw; --vitrina-gap: 18px; marg
 }
 /* Último episodio, en pequeño. */
 .pod-mini .pod-player { border-radius: 12px; }
-.pod-mini .pod-play { width: 48px; height: 48px; margin: -24px 0 0 -24px; }
-.pod-mini .pod-play svg { width: 20px; height: 20px; }
+.pod-mini .pod-play { right: 8px; bottom: 8px; width: 38px; height: 38px; }
+.pod-mini .pod-play svg { width: 16px; height: 16px; }
 .pod-mini .pod-etiqueta { display: block; margin-top: 16px; }
 .pod-mini h3 { font-size: 20px; letter-spacing: -0.01em; margin-top: 6px; }
 .pod-mini .pod-siguiente { margin-top: 16px; padding-top: 14px; font-size: 13px; color: var(--muted); }
@@ -7883,10 +7878,10 @@ body.viewport-mobile .vitrina { --vitrina-ancho: 78vw; --vitrina-gap: 18px; marg
   margin-bottom: 14px;
 }
 .pod-body {
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.75;
-  font-weight: 300;
+  color: var(--texto);
+  font-size: 16.5px;
+  line-height: 1.7;
+  font-weight: 400;
   max-width: 520px;
   margin-bottom: 28px;
 }
@@ -7929,9 +7924,9 @@ body.viewport-mobile .vitrina { --vitrina-ancho: 78vw; --vitrina-gap: 18px; marg
 .pod-player iframe { width: 100%; height: 100%; border: 0; display: block; }
 .pod-play {
   position: absolute;
-  left: 50%; top: 50%;
-  width: 64px; height: 64px;
-  margin: -32px 0 0 -32px;
+  /* En la esquina: en el centro tapaba el título de la portada. */
+  right: 18px; bottom: 18px;
+  width: 60px; height: 60px;
   border-radius: 50%;
   display: grid; place-items: center;
   background: rgba(11, 16, 22, 0.72);
@@ -7962,10 +7957,10 @@ a.pod-player:hover .pod-play, button.pod-player:hover .pod-play {
   margin: 10px 0 10px;
 }
 .pod-destacado-info p {
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.7;
-  font-weight: 300;
+  color: var(--texto);
+  font-size: 16px;
+  line-height: 1.65;
+  font-weight: 400;
 }
 .pod-siguiente {
   margin-top: 22px;
@@ -8026,19 +8021,20 @@ a.pod-player:hover .pod-play, button.pod-player:hover .pod-play {
 a.pod-fila:hover { background: rgba(255, 255, 255, 0.025); }
 a.pod-fila:hover .pod-fila-titulo { color: var(--gold); }
 .pod-fila-fecha {
-  font-size: 12.5px;
-  letter-spacing: 0.1em;
+  font-size: 13.5px;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--muted-2);
+  color: var(--muted);
 }
 .pod-fila-proximo .pod-fila-fecha { color: var(--gold); }
 .pod-fila-titulo {
+  text-wrap: balance;
   font-family: var(--f-display);
   font-size: 19px;
   transition: color 220ms ease;
 }
 .pod-fila-proximo .pod-fila-titulo { color: var(--muted); }
-.pod-fila-min { font-size: 12px; color: var(--muted-2); }
+.pod-fila-min { font-size: 14px; color: var(--muted); white-space: nowrap; }
 
 /* Puente al club, al final de /podcast */
 .pod-club { border-top: 1px solid var(--hairline); padding: 110px 0; }
@@ -8052,7 +8048,8 @@ a.pod-fila:hover .pod-fila-titulo { color: var(--gold); }
   .pod-grid, .pod-page-grid, .pod-page-destacado { grid-template-columns: 1fr; gap: 36px; }
   .pod-portada { max-width: 280px; margin: 0 auto; text-align: center; }
   .pod-page-head { padding: 130px 0 40px; }
-  .pod-page-portada { max-width: 300px; }
+  .pod-play, .pod-mini .pod-play { right: 8px; bottom: 8px; width: 38px; height: 38px; }
+  .pod-play svg, .pod-mini .pod-play svg { width: 16px; height: 16px; }
   .pod-fila { grid-template-columns: 1fr auto; gap: 6px 16px; }
   .pod-fila-fecha { grid-column: 1 / -1; }
   .pod-club { padding: 80px 0; }
