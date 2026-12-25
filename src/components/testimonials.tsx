@@ -59,6 +59,14 @@ const PROYECTOS: Proyecto[] = [
     url: "https://mariadelcarmencoach.com",
     color: "#C9A45A",
   },
+  {
+    id: "arelis",
+    nombre: "Arelis Visión",
+    rubro: "Conferencista y escritora",
+    persona: "Arelis Estévez",
+    url: "https://arelisvision.com",
+    color: "#D2B589",
+  },
 ];
 
 function VitrinaCard({ p, copia }: { p: Proyecto; copia?: boolean }) {
@@ -248,7 +256,7 @@ function Vitrina() {
 
   return (
     <Reveal>
-      <div ref={caja} className="vitrina" role="region" aria-label="Sitios que hemos hecho">
+      <div ref={caja} className="vitrina" role="region" aria-label="Marcas y sitios que acompañamos">
         <div ref={pista} className="vitrina-track">
           {PROYECTOS.map((p) => (
             <VitrinaCard key={p.id} p={p} />
