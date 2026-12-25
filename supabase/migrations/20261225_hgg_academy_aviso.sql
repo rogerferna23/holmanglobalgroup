@@ -4,6 +4,10 @@
 -- `academy-aviso` por pg_net (después de guardar: no frena el registro) con el
 -- secreto de las tareas (ecos_privado), igual que hgg_asegurar_cuenta.
 -- `avisado_en` evita que la misma persona se avise dos veces.
+-- La función queda con «Verify JWT» activado: por eso la llamada lleva también
+-- la llave pública (anon) del sitio, guardada en ecos_privado como 'anon_key':
+--   insert into ecos_privado (key, value) values ('anon_key', '<VITE_SUPABASE_ANON_KEY>')
+--   on conflict (key) do update set value = excluded.value;
 -- Se puede correr más de una vez.
 
 alter table hgg_academy_lista add column if not exists avisado_en timestamptz;
@@ -21,14 +25,16 @@ set search_path = public, extensions
 as $$
 declare
   secreto text;
+  publica text;
 begin
   select value into secreto from ecos_privado where key = 'cron_secret';
-  if secreto is null then
+  select value into publica from ecos_privado where key = 'anon_key';
+  if secreto is null or publica is null then
     return new;
   end if;
   perform net.http_post(
     url     := 'https://ugaqokaqxyvuecyfcgso.supabase.co/functions/v1/academy-aviso',
-    headers := jsonb_build_object('Content-Type', 'application/json', 'x-ecos-cron', secreto),
+    headers := jsonb_build_object('Content-Type', 'application/json', 'x-ecos-cron', secreto, 'Authorization', 'Bearer ' || publica),
     body    := jsonb_build_object('id', new.id),
     timeout_milliseconds := 20000
   );

@@ -9,7 +9,7 @@
 // (hgg_agenda_ajustes.correo_avisos), igual que los registros de la masterclass.
 //
 // Variables: RESEND_API_KEY, SITE_URL (+ las de Supabase).
-// Verify JWT: NO (la llama la base con el secreto).
+// Verify JWT: SÍ (la base manda la llave pública del sitio y además el secreto).
 
 import { adminClient, env, json, preflight } from "../_shared/ecos.ts";
 
