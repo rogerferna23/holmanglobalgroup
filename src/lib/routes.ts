@@ -125,7 +125,7 @@ export const SESION_RESERVADA = "/sesion-reservada";
 export const MASTERCLASS = "/masterclass";
 
 /**
- * ECOS Academy: las certificaciones de HGG (la primera, Coach M2H2). Por ahora
+ * ECOS Academy: las certificaciones de HGG. Por ahora
  * OCULTA: sin enlace en el sitio, fuera del sitemap y con noindex; se comparte
  * a mano con la lista de espera.
  */
