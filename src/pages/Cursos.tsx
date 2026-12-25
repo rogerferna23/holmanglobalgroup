@@ -1,11 +1,13 @@
 import { useEffect } from "react";
-import { Link } from "react-router-dom";
 import { CookieBanner } from "@/components/cookie-banner";
 import { CursosColeccion } from "@/components/cursos-coleccion";
+import { Nav } from "@/components/nav";
+import { ScrollToTop } from "@/components/scroll-to-top";
 
 /**
  * `/cursos` — la colección de cursos, talleres y ebooks, con sus portadas.
- * Va en la marca clara (base .em de emociones.css), como cada curso. Se llega
+ * Va en la marca clara (base .em de emociones.css), como cada curso, con el menú
+ * del sitio en su versión clara (.nav-claro en main.css). Se llega
  * desde «Cursos» en el menú de arriba y desde la franja de la tienda.
  */
 export default function Cursos() {
@@ -14,15 +16,12 @@ export default function Cursos() {
   }, []);
 
   return (
+    <>
+    <ScrollToTop />
+    <div className="nav-claro">
+      <Nav />
+    </div>
     <main className="em cu">
-      <header className="em-marca">
-        <Link to="/" className="cu-marca">
-          <img src="/marca/logo-h-claro.png" alt="" width={34} height={34} />
-          <span>Holman Global Group</span>
-        </Link>
-        <Link to="/tienda" className="cu-volver">Tienda</Link>
-      </header>
-
       <CursosColeccion />
 
       <section className="cu-cita">
@@ -48,5 +47,6 @@ export default function Cursos() {
       </footer>
       <CookieBanner />
     </main>
+    </>
   );
 }

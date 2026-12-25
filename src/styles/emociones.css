@@ -9,6 +9,8 @@
   --texto: #3A414B;
   --suave: #8A9099;
   --oro-tinta: #9C7600;
+  /* Líneas, números y viñetas: dorado, no el amarillo de la marca. */
+  --gold: #B8913A;
   --filete: rgba(11, 16, 22, 0.10);
   min-height: 100vh;
   background: var(--papel);
@@ -210,9 +212,8 @@
    /cursos — la colección con portadas. Usa la base clara .em de arriba.
    Prefijo .cu-
    ===================================================================== */
-.cu .em-marca { justify-content: space-between; }
-.cu-marca { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; }
-.cu-volver { color: var(--oro-tinta); text-decoration: none; letter-spacing: 0.2em; }
+/* Lugar para el menú, que va fijo arriba. */
+.em.cu { padding-top: 70px; }
 
 /* Hero: texto + abanico de portadas */
 .em > .cu-hero {

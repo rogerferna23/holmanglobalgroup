@@ -443,6 +443,38 @@ body:has(.nav.menu-open) .fab { display: none; }
   .nav-movil-torre { margin-top: 22px; color: var(--gold); text-align: center; font-size: 15px; }
 }
 
+/* ---- Menú claro, para las páginas de fondo claro (/cursos) ----
+   Cambia los colores del menú; el tamaño y el orden son los mismos. */
+.nav-claro .nav {
+  --white: #0B1016;
+  --texto: #3A414B;
+  --muted: #5F6670;
+  --gold: #8F6C1E;
+  --gold-soft: rgba(184, 145, 58, 0.16);
+  --gold-line: rgba(184, 145, 58, 0.6);
+  --hairline: rgba(11, 16, 22, 0.12);
+  --hairline-strong: rgba(11, 16, 22, 0.16);
+}
+.nav-claro .nav.scrolled { background: rgba(251, 249, 244, 0.9); }
+.nav-claro .nav-panel ul { background: #fff; box-shadow: 0 24px 60px rgba(60, 48, 30, 0.18); }
+.nav-claro .nav-movil { background: #FBF9F4; }
+/* Los botones, en el dorado metálico de .em-btn (un tono más hondo: la letra es
+   más pequeña y tiene que leerse). Aquí no va el amarillo de la marca. */
+.nav-claro .nav-cta,
+.nav-claro .nav-ecos:hover,
+.nav-claro .nav-ecos-doble:is(:hover, :focus-visible),
+.nav-claro .nav-movil .nav-movil-cta {
+  background: linear-gradient(135deg, #C49C48 0%, #A9822E 55%, #94701F 100%) border-box;
+  color: #FFFCF4;
+}
+.nav-claro .nav-cta:hover,
+.nav-claro .nav-movil .nav-movil-cta { box-shadow: 0 8px 22px rgba(120, 90, 30, 0.26); }
+.nav-claro .nav-ecos { border-color: #B8913A; }
+.nav-claro .nav-ecos:hover,
+.nav-claro .nav-ecos-doble:is(:hover, :focus-visible) { border-color: transparent; }
+.nav-claro .nav-movil .nav-movil-cta.nav-movil-entrar { background: transparent; border-color: #B8913A; color: #0B1016; box-shadow: none; }
+.nav-claro .logo-mark { filter: none; }
+
 /* ============================================
    HERO
    ============================================ */
