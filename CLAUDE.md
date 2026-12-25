@@ -94,6 +94,10 @@ Los tokens CSS y la estructura deben permanecer estables; los componentes se con
 
 Retrato de Holman en círculo; el elefante aparece al pasar el cursor (al tocarlo en el celular). Holman no quiere su foto a toda pantalla: le parece pretencioso. Notas musicales solo en «Corazón de Elefante». «Nuestro camino» y «Soluciones» llevan imagen (`public/portada/`, `public/tienda/`). Experiencias: carrusel de historias con foto en `HISTORIAS` (`src/components/testimonials.tsx`), con textos literales de las reseñas; solo clientes, no socios (Alberto, Valeria). Para sumar a alguien: foto vertical en `public/portada/` y una entrada ahí.
 
+## Menú (24 dic 2026)
+
+`src/components/nav.tsx`, lista `MENU`: Nosotros (Historia, Experiencias), Tienda (Para ti, Para tu empresa, Cursos), ECOS Club y Contenido (Podcast, Blog). A la derecha, «Ingresar» (o «Mi panel») y el botón dorado «Sesión de Claridad» (WhatsApp, igual que la portada). Hasta 1024 px se ve el menú del celular, con los mismos grupos a la vista. Una página nueva va dentro de un grupo, no suelta en la barra.
+
 ## ECOS Business Club (zona de miembros) y panel de administración
 
 Desde sep 2026 el sitio tiene dos zonas privadas **separadas a propósito** (documento maestro: https://claude.ai/code/artifact/bafa0f68-ee42-4b42-ba9d-5d6a28259ae1):

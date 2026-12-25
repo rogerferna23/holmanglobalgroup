@@ -1,32 +1,60 @@
-﻿import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { useAuth, ROLES_ADMIN } from "@/contexts/AuthContext";
 import { useClub } from "@/contexts/ClubContext";
+import { CLARIDAD_WA_URL } from "@/lib/config";
 import { ADMIN, CLUB } from "@/lib/routes";
 import { tieneAcceso } from "@/lib/ecos";
+import { ArrowRightIcon } from "./icons";
 
-// Brief "Ajustes Adicionales" (ago 2026): "Experiencias" del menú principal
-// apunta a la página completa /experiencias, no al ancla de la sección del
-// landing (el botón "Ver más experiencias" del landing sigue llevando ahí).
-//
-// Menú corto (oct 2026): el logo ya lleva al inicio y el Camino y las
-// experiencias están en la home (con su botón «Ver más experiencias»); esos
-// enlaces siguen en el pie de página. El Blog entró con su primer artículo. «ECOS Club» se queda
-// porque el botón de la derecha lleva a ingresar, no a la página de venta.
-// «Cursos» (oct 2026) va junto a la Tienda: es otra forma de comprar (sola,
-// en Hotmart) y tiene su propia página.
-const NAV_LINKS = [
-  { href: "/historia", label: "Historia" },
-  { href: "/podcast", label: "Podcast" },
-  { href: CLUB.landing, label: "ECOS Club" },
-  { href: "/tienda", label: "Tienda" },
-  { href: "/cursos", label: "Cursos" },
-  { href: "/blog", label: "Blog" },
+/**
+ * Menú (24 dic 2026). Cuatro entradas en el orden en que alguien nos conoce:
+ * quiénes somos, qué ofrecemos, el club y lo que puede ver gratis. Lo que está
+ * dentro de cada una se abre al pasar el cursor o al tocarla. A la derecha, dos
+ * acciones con un solo significado cada una: «Ingresar» (el club) y la Sesión de
+ * Claridad, el mismo botón dorado del resto del sitio.
+ */
+type Enlace = { href: string; label: string; nota: string };
+type Entrada = { label: string; href?: string; hijos?: Enlace[] };
+
+const MENU: Entrada[] = [
+  {
+    label: "Nosotros",
+    hijos: [
+      { href: "/historia", label: "Historia", nota: "El camino que nos trajo aquí" },
+      { href: "/experiencias", label: "Experiencias", nota: "Lo que cuentan nuestros clientes" },
+    ],
+  },
+  {
+    label: "Tienda",
+    hijos: [
+      { href: "/tienda?para=emprendedor", label: "Para ti", nota: "Claridad, marca y ventas" },
+      { href: "/tienda?para=empresa", label: "Para tu empresa", nota: "Sistemas e inteligencia artificial" },
+      { href: "/cursos", label: "Cursos", nota: "Aprende a tu ritmo" },
+    ],
+  },
+  { label: "ECOS Club", href: CLUB.landing },
+  {
+    label: "Contenido",
+    hijos: [
+      { href: "/podcast", label: "Podcast", nota: "Conversaciones cada semana" },
+      { href: "/blog", label: "Blog", nota: "Ideas para leer con calma" },
+    ],
+  },
 ];
 
+const rutaDe = (href: string) => href.split("?")[0];
+
+function Flecha() {
+  return (
+    <svg className="nav-flecha" viewBox="0 0 12 12" width="10" height="10" aria-hidden>
+      <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 export function Nav() {
-  // Con sesión abierta el botón deja de ser una puerta y pasa a ser un atajo:
-  // quien ya entró no tiene por qué volver a ver el formulario de ingreso.
+  // Con sesión abierta «Ingresar» deja de ser una puerta y pasa a ser un atajo.
   const { session, profile } = useAuth();
   const { member } = useClub();
   const esAdmin = !!profile && ROLES_ADMIN.includes(profile.role);
@@ -34,8 +62,12 @@ export function Nav() {
   const destinoClub = dentro ? CLUB.panel : CLUB.entrar;
   const accionClub = dentro ? "Mi panel" : "Ingresar";
 
+  const { pathname, search } = useLocation();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [abierto, setAbierto] = useState<string | null>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const conMouse = useRef(false);
 
   useEffect(() => {
     const onScroll = () => setScrolled((window.scrollY || 0) > 24);
@@ -44,7 +76,13 @@ export function Nav() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Cerrar el menú móvil al cambiar de ruta o pulsar Escape
+  // Al cambiar de página se cierra todo.
+  useEffect(() => {
+    setMobileOpen(false);
+    setAbierto(null);
+  }, [pathname, search]);
+
+  // Menú del celular: Escape lo cierra y la página de atrás no se mueve.
   useEffect(() => {
     if (!mobileOpen) return;
     const onKey = (e: KeyboardEvent) => {
@@ -58,67 +96,122 @@ export function Nav() {
     };
   }, [mobileOpen]);
 
-  const closeMenu = () => setMobileOpen(false);
+  // Submenú del computador: Escape o un toque afuera lo cierran.
+  useEffect(() => {
+    if (!abierto) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setAbierto(null);
+    };
+    const onDown = (e: PointerEvent) => {
+      if (!navRef.current?.contains(e.target as Node)) setAbierto(null);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onDown);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onDown);
+    };
+  }, [abierto]);
+
+  // «Para ti» y «Para tu empresa» son la misma página: si ya está ahí, sube.
+  const alElegir = (href: string) => {
+    setMobileOpen(false);
+    setAbierto(null);
+    if (rutaDe(href) === pathname) window.scrollTo({ top: 0, behavior: "instant" });
+  };
+
+  const esActual = (href: string) => {
+    const ruta = rutaDe(href);
+    return pathname === ruta || pathname.startsWith(`${ruta}/`);
+  };
+  const entradaActual = (e: Entrada) => (e.href ? esActual(e.href) : !!e.hijos?.some((h) => esActual(h.href)));
 
   return (
-    <nav id="nav" className={`nav${scrolled ? " scrolled" : ""}${mobileOpen ? " menu-open" : ""}`}>
+    <nav
+      id="nav"
+      ref={navRef}
+      aria-label="Principal"
+      className={`nav${scrolled ? " scrolled" : ""}${mobileOpen ? " menu-open" : ""}`}
+    >
       <div className="shell nav-row">
-        <Link
-          to="/"
-          className="logo"
-          aria-label="Holman Global Group LLC"
-          onClick={closeMenu}
-        >
-          <img             src="/logo-h.png"
-            alt="Holman Global Group"
-            width={42}
-            height={42}
-           
-            className="logo-mark"
-          />
+        <Link to="/" className="logo" aria-label="Holman Global Group LLC" onClick={() => alElegir("/")}>
+          <img src="/logo-h.png" alt="Holman Global Group" width={42} height={42} className="logo-mark" />
           <span className="logo-text">
             <span className="logo-name">Holman Global Group LLC</span>
             <span className="logo-tag">Coaching, marketing y software</span>
           </span>
         </Link>
 
-        <div className={`nav-links${mobileOpen ? " open" : ""}`} id="nav-menu">
-          {NAV_LINKS.map((l) =>
-            l.href.includes("#") ? (
-              <a key={l.href} href={l.href} onClick={closeMenu}>
-                {l.label}
-              </a>
+        <ul className="nav-links">
+          {MENU.map((e) =>
+            e.href ? (
+              <li key={e.label}>
+                <Link
+                  to={e.href}
+                  className={`nav-item${entradaActual(e) ? " es-actual" : ""}`}
+                  aria-current={entradaActual(e) ? "page" : undefined}
+                  onClick={() => alElegir(e.href!)}
+                >
+                  {e.label}
+                </Link>
+              </li>
             ) : (
-              <Link key={l.href} to={l.href} onClick={closeMenu}>
-                {l.label}
-              </Link>
+              <li
+                key={e.label}
+                className={`nav-grupo${abierto === e.label ? " abierto" : ""}`}
+                onPointerEnter={(ev) => {
+                  conMouse.current = ev.pointerType === "mouse";
+                  if (conMouse.current) setAbierto(e.label);
+                }}
+                onPointerLeave={(ev) => {
+                  if (ev.pointerType === "mouse") setAbierto(null);
+                }}
+                onBlur={(ev) => {
+                  if (!ev.currentTarget.contains(ev.relatedTarget as Node | null) && !conMouse.current) setAbierto(null);
+                }}
+              >
+                <button
+                  type="button"
+                  className={`nav-item${entradaActual(e) ? " es-actual" : ""}`}
+                  aria-expanded={abierto === e.label}
+                  // detail 0 = teclado. Con mouse ya lo abrió el cursor: el clic no lo cierra.
+                  onClick={(ev) =>
+                    setAbierto(conMouse.current && ev.detail > 0 ? e.label : abierto === e.label ? null : e.label)
+                  }
+                >
+                  {e.label}
+                  <Flecha />
+                </button>
+                <div className="nav-panel">
+                  <ul>
+                    {e.hijos!.map((h) => (
+                      <li key={h.href}>
+                        <Link to={h.href} onClick={() => alElegir(h.href)}>
+                          <strong>{h.label}</strong>
+                          <span>{h.nota}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </li>
             )
           )}
+        </ul>
+
+        <div className="nav-acciones">
           {esAdmin && (
-            <Link to={ADMIN.home} className="nav-admin-link" onClick={closeMenu}>
-              Administración
+            <Link to={ADMIN.home} className="nav-item nav-torre">
+              Torre
             </Link>
           )}
-          <Link
-            to={destinoClub}
-            className="nav-cta nav-cta-club nav-cta-mobile"
-            onClick={closeMenu}
-          >
-            <span className="nav-cta-club-a">ECOS Club</span>
-            <span className="nav-cta-club-b">{accionClub}</span>
+          <Link to={destinoClub} className="nav-item nav-ingresar">
+            {accionClub}
           </Link>
+          <a href={CLARIDAD_WA_URL} target="_blank" rel="noopener noreferrer" className="nav-cta">
+            Sesión de Claridad
+          </a>
         </div>
-
-        {/*
-          Arriba a la derecha: la puerta del club (brief ECOS, sep 2026).
-          Sustituye al botón de WhatsApp, que sigue en el FAB y en el footer.
-          Al pasar el mouse cambia de color y dice "Ingresar" — o "Mi panel", si
-          la sesión ya está abierta y la membresía activa.
-        */}
-        <Link to={destinoClub} className="nav-cta nav-cta-club nav-cta-desktop">
-          <span className="nav-cta-club-a">ECOS Club</span>
-          <span className="nav-cta-club-b">{accionClub}</span>
-        </Link>
 
         <button
           type="button"
@@ -132,6 +225,42 @@ export function Nav() {
           <span />
           <span />
         </button>
+      </div>
+
+      {/* Celular: todo a la vista, en los mismos grupos y el mismo orden. */}
+      <div className={`nav-movil${mobileOpen ? " open" : ""}`} id="nav-menu">
+        <div className="nav-movil-grupos">
+          {MENU.map((e) => {
+            const hijos = e.hijos ?? [
+              { href: e.href!, label: "Conoce el club", nota: "" },
+              { href: destinoClub, label: accionClub, nota: "" },
+            ];
+            return (
+              <section key={e.label}>
+                <h2>{e.label}</h2>
+                {hijos.map((h) => (
+                  <Link
+                    key={h.href}
+                    to={h.href}
+                    className={esActual(h.href) && rutaDe(h.href) !== "/tienda" ? "es-actual" : undefined}
+                    onClick={() => alElegir(h.href)}
+                  >
+                    {h.label}
+                  </Link>
+                ))}
+              </section>
+            );
+          })}
+        </div>
+        <a href={CLARIDAD_WA_URL} target="_blank" rel="noopener noreferrer" className="btn btn-primary nav-movil-cta">
+          Agenda tu Sesión de Claridad
+          <ArrowRightIcon className="arrow" />
+        </a>
+        {esAdmin && (
+          <Link to={ADMIN.home} className="nav-movil-torre">
+            Ir a la Torre
+          </Link>
+        )}
       </div>
     </nav>
   );
