@@ -3,16 +3,16 @@ import { Link, useLocation } from "react-router-dom";
 import { useAuth, ROLES_ADMIN } from "@/contexts/AuthContext";
 import { useClub } from "@/contexts/ClubContext";
 import { CLARIDAD_WA_URL } from "@/lib/config";
-import { ADMIN, CLUB } from "@/lib/routes";
+import { ACADEMY, ADMIN, CLUB } from "@/lib/routes";
 import { tieneAcceso } from "@/lib/ecos";
 import { ArrowRightIcon } from "./icons";
 
 /**
  * Menú (24 dic 2026). Cuatro entradas en el orden en que alguien nos conoce:
- * quiénes somos, qué ofrecemos, el club y lo que puede ver gratis. Lo que está
- * dentro de cada una se abre al pasar el cursor o al tocarla. A la derecha, dos
- * acciones con un solo significado cada una: «Ingresar» (el club) y la Sesión de
- * Claridad, el mismo botón dorado del resto del sitio.
+ * quiénes somos, qué ofrecemos, el mundo ECOS (club, podcast y Academy) y el blog.
+ * Lo que está dentro de cada una se abre al pasar el cursor o al tocarla. A la
+ * derecha: «Ingresar» (o «Mi panel»), el botón de ECOS Club, que Holman quiere a
+ * la vista además de la pestaña, y la Sesión de Claridad en dorado.
  */
 type Enlace = { href: string; label: string; nota: string };
 type Entrada = { label: string; href?: string; hijos?: Enlace[] };
@@ -33,14 +33,15 @@ const MENU: Entrada[] = [
       { href: "/cursos", label: "Cursos", nota: "Aprende a tu ritmo" },
     ],
   },
-  { label: "ECOS Club", href: CLUB.landing },
   {
-    label: "Contenido",
+    label: "ECOS",
     hijos: [
+      { href: CLUB.landing, label: "Club", nota: "Clases en vivo y comunidad" },
       { href: "/podcast", label: "Podcast", nota: "Conversaciones cada semana" },
-      { href: "/blog", label: "Blog", nota: "Ideas para leer con calma" },
+      { href: ACADEMY, label: "Academy", nota: "Próximamente" },
     ],
   },
+  { label: "Blog", href: "/blog" },
 ];
 
 const rutaDe = (href: string) => href.split("?")[0];
@@ -208,10 +209,17 @@ export function Nav() {
           <Link to={destinoClub} className="nav-item nav-ingresar">
             {accionClub}
           </Link>
+          <Link to={CLUB.landing} className="nav-ecos" onClick={() => alElegir(CLUB.landing)}>
+            ECOS Club
+          </Link>
           <a href={CLARIDAD_WA_URL} target="_blank" rel="noopener noreferrer" className="nav-cta">
             Sesión de Claridad
           </a>
         </div>
+
+        <Link to={CLUB.landing} className="nav-ecos nav-ecos-movil" onClick={() => alElegir(CLUB.landing)}>
+          ECOS Club
+        </Link>
 
         <button
           type="button"
@@ -231,10 +239,7 @@ export function Nav() {
       <div className={`nav-movil${mobileOpen ? " open" : ""}`} id="nav-menu">
         <div className="nav-movil-grupos">
           {MENU.map((e) => {
-            const hijos = e.hijos ?? [
-              { href: e.href!, label: "Conoce el club", nota: "" },
-              { href: destinoClub, label: accionClub, nota: "" },
-            ];
+            const hijos = e.hijos ?? [{ href: e.href!, label: "Leer el blog", nota: "" }];
             return (
               <section key={e.label}>
                 <h2>{e.label}</h2>
@@ -246,6 +251,7 @@ export function Nav() {
                     onClick={() => alElegir(h.href)}
                   >
                     {h.label}
+                    {h.href === ACADEMY && <small>Próximamente</small>}
                   </Link>
                 ))}
               </section>
@@ -256,6 +262,9 @@ export function Nav() {
           Agenda tu Sesión de Claridad
           <ArrowRightIcon className="arrow" />
         </a>
+        <Link to={destinoClub} className="btn btn-ghost nav-movil-cta nav-movil-entrar" onClick={() => alElegir(destinoClub)}>
+          {dentro ? "Mi panel" : "Ingresar a mi cuenta"}
+        </Link>
         {esAdmin && (
           <Link to={ADMIN.home} className="nav-movil-torre">
             Ir a la Torre

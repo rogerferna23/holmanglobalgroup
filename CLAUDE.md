@@ -94,13 +94,13 @@ Los tokens CSS y la estructura deben permanecer estables; los componentes se con
 
 Retrato de Holman en círculo; el elefante aparece al pasar el cursor (al tocarlo en el celular). Holman no quiere su foto a toda pantalla: le parece pretencioso. Notas musicales solo en «Corazón de Elefante». «Nuestro camino» y «Soluciones» llevan imagen (`public/portada/`, `public/tienda/`). Experiencias: carrusel de historias con foto en `HISTORIAS` (`src/components/testimonials.tsx`), con textos literales de las reseñas; solo clientes, no socios (Alberto, Valeria). Para sumar a alguien: foto vertical en `public/portada/` y una entrada ahí.
 
-## Menú (24 dic 2026)
+## Menú (25 dic 2026)
 
-`src/components/nav.tsx`, lista `MENU`: Nosotros (Historia, Experiencias), Tienda (Para ti, Para tu empresa, Cursos), ECOS Club y Contenido (Podcast, Blog). A la derecha, «Ingresar» (o «Mi panel») y el botón dorado «Sesión de Claridad» (WhatsApp, igual que la portada). Hasta 1024 px se ve el menú del celular, con los mismos grupos a la vista. Una página nueva va dentro de un grupo, no suelta en la barra.
+`src/components/nav.tsx`, lista `MENU`: Nosotros (Historia, Experiencias), Tienda (Para ti, Para tu empresa, Cursos), ECOS (Club, Podcast, Academy «Próximamente») y Blog. A la derecha, «Ingresar» (o «Mi panel»), el botón «ECOS Club» en contorno (Holman lo quiere siempre a la vista, también en la barra del celular) y el dorado «Sesión de Claridad» (WhatsApp, igual que la portada). Hasta 1024 px se ve el menú del celular; hasta 600 px el nombre del logo va en dos líneas para que quepa el botón. Una página nueva va dentro de un grupo, no suelta en la barra.
 
 ## Academy (25 dic 2026)
 
-`/academy` está en «Próximamente» y escondida (noindex, sin enlace). Quien deja sus datos queda en `hgg_academy_lista`; un trigger llama a la función `academy-aviso`, que le manda un correo a Holman (`hgg_agenda_ajustes.correo_avisos`), una vez por persona y hasta 30 por hora (migración `20261225_hgg_academy_aviso.sql`). La lista se ve en Torre → ECOS → Academy (`/torre/ecos?ver=academy`, `src/components/admin/ecos/academy.tsx`).
+`/academy` está en «Próximamente»: enlazada en el menú (ECOS), todavía con noindex. Quien deja sus datos queda en `hgg_academy_lista`; un trigger llama a la función `academy-aviso`, que le manda un correo a Holman (`hgg_agenda_ajustes.correo_avisos`), una vez por persona y hasta 30 por hora (migración `20261225_hgg_academy_aviso.sql`). La lista se ve en Torre → ECOS → Academy (`/torre/ecos?ver=academy`, `src/components/admin/ecos/academy.tsx`).
 
 ## ECOS Business Club (zona de miembros) y panel de administración
 

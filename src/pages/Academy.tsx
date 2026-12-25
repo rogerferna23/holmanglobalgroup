@@ -9,7 +9,7 @@ import { AREAS, unirseListaAcademy } from "@/lib/academy";
  * hay certificaciones, fechas ni precios, así que aquí no se promete nada de eso.
  * Solo el sello, de qué va y un formulario corto para avisar cuando abra.
  *
- * OCULTA: sin enlace en el sitio, fuera del sitemap y con noindex
+ * Enlazada en el menú (ECOS) desde el 25 dic 2026; fuera del sitemap y con noindex
  * (scripts/seo-routes.mjs). La versión larga (Certificación Coach M2H2, con
  * temario y diploma) quedó en el historial de git, commit a8f40c2.
  */

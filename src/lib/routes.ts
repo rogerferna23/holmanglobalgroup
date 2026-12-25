@@ -125,8 +125,7 @@ export const SESION_RESERVADA = "/sesion-reservada";
 export const MASTERCLASS = "/masterclass";
 
 /**
- * ECOS Academy: las certificaciones de HGG. Por ahora
- * OCULTA: sin enlace en el sitio, fuera del sitemap y con noindex; se comparte
- * a mano con la lista de espera.
+ * ECOS Academy, en «Próximamente»: enlazada en el menú (ECOS), fuera del
+ * sitemap y con noindex hasta que abra.
  */
 export const ACADEMY = "/academy";
