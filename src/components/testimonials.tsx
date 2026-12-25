@@ -7,8 +7,8 @@ import { Reveal } from "./reveal";
 // que acompañamos, con su captura en un marco de navegador. La gente mira
 // imágenes antes que texto. Para sumar una: captura de la portada a 1440×900 en
 // public/experiencias/sitios/<id>.jpg y una fila aquí.
-// Desde dic 2026 va en una sola línea que corre sola (carrusel continuo); se
-// detiene al pasar el cursor y, con «menos movimiento», queda como fila deslizable.
+// Desde dic 2026 va en una sola línea que corre sola y da la vuelta sin fin; se
+// detiene al pasar el cursor y se puede arrastrar (también con «menos movimiento»).
 type Proyecto = {
   id: string;
   nombre: string;
@@ -69,6 +69,7 @@ function VitrinaCard({ p, copia }: { p: Proyecto; copia?: boolean }) {
       target="_blank"
       rel="noopener noreferrer"
       className="vitrina-card"
+      draggable={false}
       style={{ ["--marca" as string]: p.color }}
       aria-label={`${p.nombre}: abrir su sitio web`}
       // La segunda vuelta del carrusel es solo para que el giro no tenga corte.
@@ -88,7 +89,8 @@ function VitrinaCard({ p, copia }: { p: Proyecto; copia?: boolean }) {
           <img
             src={`/experiencias/sitios/${p.id}.jpg`}
             alt={copia ? "" : `Portada del sitio de ${p.nombre}`}
-            loading="lazy"
+            draggable={false}
+            decoding="async"
             width={1440}
             height={900}
           />
@@ -110,16 +112,151 @@ function VitrinaCard({ p, copia }: { p: Proyecto; copia?: boolean }) {
   );
 }
 
+const VITRINA_PX_S = 26;
+
+// La lista va dos veces y la posición siempre se reduce al largo de una vuelta,
+// así nunca hay final: ni sola, ni arrastrando, ni con el trackpad.
 function Vitrina() {
+  const caja = useRef<HTMLDivElement | null>(null);
+  const pista = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const el = caja.current;
+    const track = pista.current;
+    if (!el || !track) return;
+    const quieto = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let x = 0;
+    let vuelta = track.scrollWidth / 2;
+    let encima = false;
+    let teclado = false;
+    let visible = false;
+    let arrastre: { id: number; desde: number; x: number; movio: boolean } | null = null;
+    let anterior = 0;
+    let cuadro = 0;
+
+    const pintar = () => {
+      if (vuelta > 0) x = ((x % vuelta) + vuelta) % vuelta;
+      track.style.transform = `translate3d(${-x}px, 0, 0)`;
+    };
+    const paso = (ahora: number) => {
+      const dt = Math.min(64, ahora - anterior) / 1000;
+      anterior = ahora;
+      if (!encima && !teclado && !arrastre && !quieto.matches) {
+        x += VITRINA_PX_S * dt;
+        pintar();
+      }
+      cuadro = visible ? requestAnimationFrame(paso) : 0;
+    };
+
+    const tamano = new ResizeObserver(() => {
+      vuelta = track.scrollWidth / 2;
+      pintar();
+    });
+    tamano.observe(track);
+    const vista = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible && !cuadro) {
+        anterior = performance.now();
+        cuadro = requestAnimationFrame(paso);
+      }
+    });
+    vista.observe(el);
+
+    const entra = (e: PointerEvent) => {
+      if (e.pointerType === "mouse") encima = true;
+    };
+    const sale = () => {
+      encima = false;
+    };
+    const baja = (e: PointerEvent) => {
+      if (e.button !== 0) return;
+      arrastre = { id: e.pointerId, desde: e.clientX, x, movio: false };
+    };
+    const mueve = (e: PointerEvent) => {
+      if (!arrastre || e.pointerId !== arrastre.id) return;
+      const dx = e.clientX - arrastre.desde;
+      if (!arrastre.movio && Math.abs(dx) < 6) return;
+      if (!arrastre.movio) {
+        arrastre.movio = true;
+        el.setPointerCapture(e.pointerId);
+      }
+      x = arrastre.x - dx;
+      pintar();
+    };
+    let recienArrastrado = false;
+    const suelta = (e: PointerEvent) => {
+      if (!arrastre || e.pointerId !== arrastre.id) return;
+      recienArrastrado = arrastre.movio;
+      arrastre = null;
+      window.setTimeout(() => {
+        recienArrastrado = false;
+      }, 0);
+    };
+    // Si venía arrastrando, soltar no abre el sitio.
+    const clic = (e: MouseEvent) => {
+      if (recienArrastrado) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+    const rueda = (e: WheelEvent) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      x += e.deltaX;
+      pintar();
+    };
+    // Con el teclado, la tarjeta enfocada se trae a la vista.
+    const enfoca = (e: FocusEvent) => {
+      const t = e.target as HTMLElement;
+      if (!t.matches(":focus-visible")) return;
+      teclado = true;
+      el.scrollLeft = 0;
+      x = t.offsetLeft - track.offsetLeft - 40;
+      pintar();
+    };
+    const desenfoca = () => {
+      teclado = false;
+    };
+
+    el.addEventListener("pointerenter", entra);
+    el.addEventListener("pointerleave", sale);
+    el.addEventListener("pointerdown", baja);
+    el.addEventListener("pointermove", mueve);
+    el.addEventListener("pointerup", suelta);
+    el.addEventListener("pointercancel", suelta);
+    el.addEventListener("click", clic, true);
+    el.addEventListener("wheel", rueda, { passive: false });
+    el.addEventListener("focusin", enfoca);
+    el.addEventListener("focusout", desenfoca);
+    return () => {
+      cancelAnimationFrame(cuadro);
+      visible = false;
+      tamano.disconnect();
+      vista.disconnect();
+      el.removeEventListener("pointerenter", entra);
+      el.removeEventListener("pointerleave", sale);
+      el.removeEventListener("pointerdown", baja);
+      el.removeEventListener("pointermove", mueve);
+      el.removeEventListener("pointerup", suelta);
+      el.removeEventListener("pointercancel", suelta);
+      el.removeEventListener("click", clic, true);
+      el.removeEventListener("wheel", rueda);
+      el.removeEventListener("focusin", enfoca);
+      el.removeEventListener("focusout", desenfoca);
+    };
+  }, []);
+
   return (
-    <Reveal className="vitrina" role="region" aria-label="Sitios que hemos hecho">
-      <div className="vitrina-track">
-        {PROYECTOS.map((p) => (
-          <VitrinaCard key={p.id} p={p} />
-        ))}
-        {PROYECTOS.map((p) => (
-          <VitrinaCard key={`${p.id}-copia`} p={p} copia />
-        ))}
+    <Reveal>
+      <div ref={caja} className="vitrina" role="region" aria-label="Sitios que hemos hecho">
+        <div ref={pista} className="vitrina-track">
+          {PROYECTOS.map((p) => (
+            <VitrinaCard key={p.id} p={p} />
+          ))}
+          {PROYECTOS.map((p) => (
+            <VitrinaCard key={`${p.id}-copia`} p={p} copia />
+          ))}
+        </div>
       </div>
     </Reveal>
   );
@@ -139,25 +276,11 @@ const HISTORIAS: Historia[] = [
       "Has dedicado mucho tiempo y paciencia y profesionalismo a cada una de nuestras sesiones y gracias a tu guía he podido crecer no solamente profesionalmente sino también en mi desarrollo personal.",
   },
   {
-    nombre: "Dayana Luna",
-    rol: "MediaVolt Solutions · Colombia",
-    foto: "dayana-luna",
-    texto:
-      "Cuando comenzamos el proceso no tenía una claridad absoluta sobre el rumbo de mi empresa, pero a medida que avanzábamos en las sesiones, fui encontrando poco a poco su verdadero propósito y una visión mucho más clara de hacia dónde quería llevarla.",
-  },
-  {
     nombre: "Tatiana Acosta",
     rol: "Coach Internacional · España",
     foto: "tatiana-acosta",
     texto:
       "Quiero darle las gracias a Holman por su entrega y su acogida a la hora de acompañarme en mi proceso; tiene una empatía y un mimo en el proceso que me ayudó mucho a dar un paso muy importante para mí.",
-  },
-  {
-    nombre: "Juan David Bernal Niño",
-    rol: "Estratega en Mindset · España",
-    foto: "juan-david-bernal",
-    texto:
-      "El trabajar con Holman siempre me da mucha claridad para mis proyectos, su acompañamiento es súper profesional y recomiendo a Holman Global Group LLC con los ojos cerrados.",
   },
   {
     nombre: "Natha Sánchez",
@@ -167,11 +290,25 @@ const HISTORIAS: Historia[] = [
       "El profesionalismo es increíble, el mejor trato y la mejor estructura. Puedo asegurar que mi visión hacia la vida y el ámbito laboral cambió por completo después de tener el gusto de conocer Holman Global Group LLC.",
   },
   {
+    nombre: "Juan David Bernal Niño",
+    rol: "Estratega en Mindset · España",
+    foto: "juan-david-bernal",
+    texto:
+      "El trabajar con Holman siempre me da mucha claridad para mis proyectos, su acompañamiento es súper profesional y recomiendo a Holman Global Group LLC con los ojos cerrados.",
+  },
+  {
     nombre: "Evelyn Rivas",
     rol: "Empresaria Internacional · Brasil",
     foto: "evelyn-rivas",
     texto:
       "Si tengo que resumir mi experiencia con Holman Global Group LLC en una palabra, sería \"maravilloso\" (excelente atención, super certero en cada detalle, de mucha utilidad para mi vida y la de mi hijo); marcó un antes y un después.",
+  },
+  {
+    nombre: "Dayana Luna",
+    rol: "MediaVolt Solutions · Colombia",
+    foto: "dayana-luna",
+    texto:
+      "Cuando comenzamos el proceso no tenía una claridad absoluta sobre el rumbo de mi empresa, pero a medida que avanzábamos en las sesiones, fui encontrando poco a poco su verdadero propósito y una visión mucho más clara de hacia dónde quería llevarla.",
   },
 ];
 

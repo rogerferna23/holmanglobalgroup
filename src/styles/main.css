@@ -327,13 +327,25 @@ a { color: inherit; text-decoration: none; }
   overflow: hidden;
   isolation: isolate;
 }
-/* Retrato del hero en círculo, con halo dorado. Al pasar el cursor aparece el
-   elefante (en celular, al tocarlo). */
+/* Hero: texto y retrato uno al lado del otro, juntos al centro de la página. */
+.hero-escena {
+  display: grid;
+  grid-template: "titulo circulo" auto "cuerpo circulo" auto / auto auto;
+  column-gap: clamp(56px, 8vw, 120px);
+  justify-content: center;
+  align-items: center;
+}
+.hero-titulo { grid-area: titulo; }
+.hero-cuerpo { grid-area: cuerpo; }
+.hero-cuerpo .hero-sub { max-width: 520px; }
+.hero-cuerpo .hero-promesa { flex-direction: column; }
+
+/* Retrato en círculo, con halo dorado. Al pasar el cursor aparece el elefante
+   (en celular, al tocarlo). */
 .hero-circulo {
-  position: absolute;
-  top: 190px;
-  right: max(9vw, calc((100vw - 1440px) / 2 + 130px));
-  width: clamp(300px, 30vw, 440px);
+  grid-area: circulo;
+  width: clamp(300px, 31vw, 440px);
+  position: relative;
   aspect-ratio: 1 / 1;
   border-radius: 50%;
   z-index: 1;
@@ -376,13 +388,13 @@ a { color: inherit; text-decoration: none; }
   .hero-circulo, .hero-circulo img { transition: none; }
 }
 .hero-content { position: relative; }
-.hero-texto { max-width: 660px; }
 /* La entrada del texto se lee enseguida: menos espera que en el resto. */
 .hero .reveal { transition-duration: 600ms; }
 /* En celular el círculo va arriba, centrado, y el texto debajo: no se cruzan. */
 @media (max-width: 900px) {
-  .hero { padding-top: 282px; }
-  .hero-circulo { top: 98px; left: 50%; right: auto; width: 152px; margin-left: -76px; }
+  .hero { padding-top: 98px; }
+  .hero-escena { grid-template: "circulo" auto "titulo" auto "cuerpo" auto / minmax(0, 1fr); }
+  .hero-circulo { width: 152px; margin: 0 auto 32px; }
   .hero .hero-eyebrow { margin-bottom: 16px; }
   .hero h1 { margin-bottom: 18px; }
   .hero .hero-sub-stairs { margin-bottom: 18px; }
@@ -2006,31 +2018,24 @@ body.viewport-mobile .product-category-head { grid-template-columns: 1fr; gap: 1
 }
 
 /* Vitrina de marcas (nov 2026): los sitios hechos se ven antes que el texto. */
-/* Dic 2026: una sola línea que corre sola. La lista va dos veces y la pista se
-   mueve media longitud, así el giro no tiene corte. Pausa al pasar el cursor. */
+/* Dic 2026: una sola línea que corre sola y no termina (la mueve Vitrina en
+   testimonials.tsx). La lista va dos veces para que la vuelta no tenga corte. */
 .vitrina {
   --vitrina-ancho: clamp(300px, 31vw, 380px);
   --vitrina-gap: 28px;
   margin: 0 0 64px;
   padding: 10px 0 6px;
   overflow: hidden;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
 }
 .vitrina-track {
   display: flex;
   width: max-content;
-  animation: vitrina-gira 90s linear infinite;
-}
-.vitrina:hover .vitrina-track,
-.vitrina:focus-within .vitrina-track { animation-play-state: paused; }
-@keyframes vitrina-gira {
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(-50%, 0, 0); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .vitrina { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
-  .vitrina-track { animation: none; }
+  will-change: transform;
 }
 .vitrina-card {
   --marca: var(--gold);
@@ -2211,7 +2216,6 @@ body.viewport-mobile .product-category-head { grid-template-columns: 1fr; gap: 1
 @media (max-width: 760px) {
   .vitrina { --vitrina-ancho: 78vw; --vitrina-gap: 18px; margin-bottom: 48px; }
   .vitrina-name { font-size: 19px; }
-  .vitrina-track { animation-duration: 60s; }
 }
 body.viewport-mobile .vitrina { --vitrina-ancho: 78vw; --vitrina-gap: 18px; margin-bottom: 48px; }
 

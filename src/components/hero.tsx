@@ -44,6 +44,8 @@ export function Hero() {
 
   return (
     <header className="hero">
+      <div className="shell hero-content">
+        <div className="hero-escena">
       {/* Retrato en círculo: al pasar el cursor (o al tocarlo en el celular)
           aparece el elefante. La foto va primero; el elefante nunca sale antes. */}
       <div
@@ -66,9 +68,7 @@ export function Hero() {
           className="hero-circulo-elefante"
         />
       </div>
-
-      <div className="shell hero-content">
-        <div className="hero-texto">
+        <div className="hero-titulo">
         <Reveal className="hero-eyebrow">
           <span className="heart" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="currentColor">
@@ -85,7 +85,8 @@ export function Hero() {
           <br />
           <span className="thin">Sistema.</span>
         </Reveal>
-
+        </div>
+        <div className="hero-cuerpo">
         <Reveal as="p" className="hero-sub hero-sub-stairs">
           <span>Creemos que todo ser humano</span>
           <span>puede vivir de aquello que ama.</span>
@@ -116,7 +117,7 @@ export function Hero() {
         <Reveal as="p" className="hero-nota">
           Gratis · 45 minutos · Sales con tu siguiente paso claro
         </Reveal>
-
+        </div>
         </div>
 
         <Reveal className="hero-stats">
