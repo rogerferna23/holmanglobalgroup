@@ -1,5 +1,108 @@
 [
   {
+    "slug": "como-soltar-responsabilidades-que-no-te-corresponden",
+    "titulo": "¿Cómo soltar responsabilidades que no te corresponden?",
+    "descripcion": "Cómo darte cuenta de que estás cargando con algo que no te toca, en la familia, en el trabajo o con tu pareja, y un ejercicio para empezar a soltarlo.",
+    "fecha": "2027-01-04",
+    "autor": "Holman Orjuela",
+    "lectura": 4,
+    "imagen": "/podcast/responsabilidades.jpg",
+    "imagenAlt": "Episodio de ECOS Podcast: ¿Cargas con lo que no te corresponde?",
+    "youtube": "SnrWM6PcT1c",
+    "bloques": [
+      {
+        "t": "lead",
+        "x": "Hay personas que llevan décadas cargando con cosas que no les corresponden. Lo he notado muchísimo en las sesiones de coaching, y casi siempre la persona lleva tanto tiempo así que ya le parece normal."
+      },
+      {
+        "t": "p",
+        "x": "De eso hablé con Ingrid en [este episodio de ECOS Podcast](/podcast). Aquí te cuento cómo reconocer esas cargas y qué puedes hacer para empezar a soltarlas."
+      },
+      {
+        "t": "h2",
+        "x": "¿Cómo se ve una responsabilidad que no es tuya?"
+      },
+      {
+        "t": "p",
+        "x": "Lo que se habla en una sesión queda entre la persona y yo, así que te pongo ejemplos generales. Mira si alguno se te parece:"
+      },
+      {
+        "t": "lista",
+        "items": [
+          "El hijo mayor que cuida a sus hermanos, les da de comer y les ayuda con la tarea, como si fuera el papá.",
+          "La persona que termina haciendo la parte de un compañero de trabajo, además de la suya.",
+          "El hijo que ya tiene su propio hogar y siente que le toca mantener a sus papás y a sus hermanos.",
+          "Quien cree que todos a su alrededor tienen que estar felices y tranquilos gracias a él."
+        ]
+      },
+      {
+        "t": "p",
+        "x": "Ayudar a tu familia es muy bonito. Se vuelve una carga cuando crees que es tu obligación sostenerlos a todos."
+      },
+      {
+        "t": "h2",
+        "x": "¿De dónde viene?"
+      },
+      {
+        "t": "p",
+        "x": "Puede venir de algo que pasó en la infancia, de creencias que se repiten en la familia por generaciones o de querer tener todo bajo control. A veces se juntan varias cosas. Por eso en una sesión miramos con calma cuál es la razón en cada persona."
+      },
+      {
+        "t": "p",
+        "x": "También tiene que ver con los roles. Un hijo puede terminar siendo como el papá de la casa, y una mujer puede terminar siendo como la mamá de su pareja. Ingrid contó que le pasó en una relación anterior, y que con coaching lo pudo trabajar."
+      },
+      {
+        "t": "h2",
+        "x": "Lo que pasa cuando cargas demasiado"
+      },
+      {
+        "t": "p",
+        "x": "Imagina que sientes que es tu responsabilidad que todos estén bien, y alguien te dice que está triste. Vas a intentar lo que sea para que se sienta feliz. Si no lo logras, te frustras y hasta te puedes sentir inútil, porque estás tratando de resolver algo que no está en tus manos."
+      },
+      {
+        "t": "p",
+        "x": "Algunas personas viven a mil, siempre con algo pendiente. Y muchas me hablan de dolor de espalda, como si de verdad llevaran un peso encima. Si te duele, consúltalo con tu médico. Aparte de eso, vale la pena que te preguntes qué estás cargando."
+      },
+      {
+        "t": "h2",
+        "x": "Puedes ayudar sin echarte su vida encima"
+      },
+      {
+        "t": "p",
+        "x": "Querer que un amigo deje de estar triste es una intención muy buena. Solo que su felicidad es algo personal, y tú no puedes ponerla por él."
+      },
+      {
+        "t": "p",
+        "x": "Lo que sí puedes hacer es escucharlo, darle un consejo si te lo pide y acompañarlo mientras pasa por eso. Ahí ya estás ayudando mucho."
+      },
+      {
+        "t": "h2",
+        "x": "El reto: escribe lo que estás cargando"
+      },
+      {
+        "t": "p",
+        "x": "Esta semana, saca un rato tranquilo, toma una hoja y haz esto:"
+      },
+      {
+        "t": "lista",
+        "items": [
+          "Escribe todas las responsabilidades que sientes que tienes.",
+          "Frente a cada una, pregúntate si de verdad te corresponde o si es algo que te gustaría lograr por alguien.",
+          "Marca las que sí son tuyas: tu trabajo, tus decisiones, tu vida y los compromisos que aceptaste. Ahí es donde conviene poner tu energía.",
+          "Con las demás, piensa cómo podrías aportar sin hacerte cargo de todo."
+        ]
+      },
+      {
+        "t": "p",
+        "x": "Darte cuenta es el primer paso para empezar a soltar. No tienes que resolverlo todo esta semana."
+      },
+      {
+        "t": "p",
+        "x": "Si al hacer la lista ves que hay algo que llevas mucho tiempo cargando y quieres hablarlo, puedes agendar una [Sesión de Claridad](/agendar) conmigo o con alguien de mi equipo. En 45 minutos miramos tu caso y qué camino te puede servir."
+      }
+    ]
+  },
+  {
     "slug": "como-empezar-un-negocio-digital",
     "titulo": "¿Cómo empezar un negocio digital en 2027 con lo que ya sabes?",
     "descripcion": "Por dónde empezar un negocio digital si tienes un empleo o una profesión presencial, qué papel tienen las herramientas de inteligencia artificial y un ejercicio para encontrar tus primeras tres ideas.",

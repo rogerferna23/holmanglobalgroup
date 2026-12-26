@@ -41,6 +41,16 @@ export const PODCAST_PORTADA = "/podcast/portada.jpg";
 
 export const EPISODIOS: Episodio[] = [
   {
+    slug: "responsabilidades",
+    titulo: "¿Cargas con lo que no te corresponde?",
+    fecha: "2027-01-04",
+    minutos: 16,
+    resumen:
+      "Hay personas que llevan años criando a sus hermanos, haciendo el trabajo de otro o manteniendo a toda la familia. Hablamos de dónde vienen esas cargas, cómo se sienten en el cuerpo y cómo ayudar a los demás sin echarte su vida encima. Ingrid cuenta lo que vivió con su pareja anterior y en su casa.",
+    imagen: "/podcast/responsabilidades.jpg",
+    youtube: "SnrWM6PcT1c",
+  },
+  {
     slug: "negocios-digitales-2027",
     titulo: "Tu negocio digital en 2027",
     fecha: "2026-12-31",
