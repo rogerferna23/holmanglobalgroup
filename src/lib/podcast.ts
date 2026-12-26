@@ -41,6 +41,16 @@ export const PODCAST_PORTADA = "/podcast/portada.jpg";
 
 export const EPISODIOS: Episodio[] = [
   {
+    slug: "negocios-digitales-2027",
+    titulo: "Tu negocio digital en 2027",
+    fecha: "2026-12-31",
+    minutos: 21,
+    resumen:
+      "Ingrid cuenta lo que ve venir en redes sociales e inteligencia artificial, y yo te cuento por qué conviene empezar con algo que ya sepas, cómo pasar de un empleo a tu negocio sin pelearte con el trabajo y cómo llevar al mundo digital una profesión presencial.",
+    imagen: "/podcast/negocios-digitales-2027.jpg",
+    youtube: "a0v536uDVjI",
+  },
+  {
     slug: "bloopers",
     titulo: "Tenemos más bloopers que podcast",
     fecha: "2026-12-28",

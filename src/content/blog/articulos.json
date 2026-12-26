@@ -1,5 +1,135 @@
 [
   {
+    "slug": "como-empezar-un-negocio-digital",
+    "titulo": "¿Cómo empezar un negocio digital en 2027 con lo que ya sabes?",
+    "descripcion": "Por dónde empezar un negocio digital si tienes un empleo o una profesión presencial, qué papel tienen las herramientas de inteligencia artificial y un ejercicio para encontrar tus primeras tres ideas.",
+    "fecha": "2026-12-31",
+    "autor": "Holman Orjuela",
+    "lectura": 4,
+    "imagen": "/podcast/negocios-digitales-2027.jpg",
+    "imagenAlt": "Episodio de ECOS Podcast: Tu negocio digital en 2027",
+    "youtube": "a0v536uDVjI",
+    "bloques": [
+      {
+        "t": "lead",
+        "x": "Ingrid me decía en el podcast que tiene el presentimiento de que 2027 va a ser un año muy bueno para los negocios digitales. Yo también lo siento así. Y si llevas tiempo pensando en empezar el tuyo, lo primero que te diría es que mires lo que ya sabes hacer."
+      },
+      {
+        "t": "p",
+        "x": "De eso hablamos en [este episodio de ECOS Podcast](/podcast): por dónde empezar, qué hacer si tienes un empleo y cómo llevar a internet una profesión que siempre ha sido presencial. Aquí te dejo lo más importante."
+      },
+      {
+        "t": "h2",
+        "x": "Empieza con algo que ya sepas"
+      },
+      {
+        "t": "p",
+        "x": "A veces alguien ve que un negocio está dando dinero y decide aprenderlo desde cero, aunque nunca lo haya hecho y ni siquiera le guste. Yo no lo recomiendo, porque se hace mucho más difícil."
+      },
+      {
+        "t": "p",
+        "x": "Toma lo que ya sabes y mira cómo puedes convertirlo en un negocio digital. Puede que no todo se pueda pasar a internet. Si una parte de tu trabajo tiene que ser presencial, mezcla las dos cosas."
+      },
+      {
+        "t": "h2",
+        "x": "Las herramientas necesitan una persona que sepa para qué usarlas"
+      },
+      {
+        "t": "p",
+        "x": "Hoy tenemos acceso a cosas que hace unos años eran imposibles para la mayoría. Ingrid, que trabaja en marketing digital, cree que apenas estamos viendo la punta del iceberg de lo que viene con las redes sociales y la inteligencia artificial."
+      },
+      {
+        "t": "p",
+        "x": "Ahora, imagina que me compran el mejor lienzo, los mejores pinceles y las mejores pinturas del mundo. Yo no sé pintar, así que todo eso se va a quedar guardado. Con la tecnología pasa lo mismo."
+      },
+      {
+        "t": "p",
+        "x": "Puedes tener un programa que organice tus clientes, un asistente que conteste mensajes y otro que envíe correos. Antes de todo eso, conviene tener claro qué vas a ofrecer, a quién y qué te hace diferente. Esa parte la pones tú."
+      },
+      {
+        "t": "h2",
+        "x": "Si tienes un empleo, haz las paces con él"
+      },
+      {
+        "t": "p",
+        "x": "Algunas personas empiezan a ver contenido de emprendimiento y de pronto su empleo pasa a ser lo peor del mundo. Un cambio tan grande sale mejor cuando lo haces con calma. Si algo te incomoda, empieza a hacer algo para cambiarlo."
+      },
+      {
+        "t": "p",
+        "x": "Pregúntate primero si estás donde quieres estar. Hay gente que es feliz en su empleo, y eso está muy bien. Una vez me subí a un taxi y el conductor estaba contentísimo con su trabajo. Si es tu caso, puedes buscar otra fuente de ingresos sin dejar lo que te gusta."
+      },
+      {
+        "t": "p",
+        "x": "Y si quieres salir de ahí, yo lo haría por pasos:"
+      },
+      {
+        "t": "lista",
+        "items": [
+          "Ten claro hacia dónde quieres ir.",
+          "Mira qué alternativas tienes desde donde estás hoy.",
+          "Empieza a crear una fuente de ingresos mientras sigues trabajando.",
+          "Cuando esos ingresos igualen o superen tu sueldo, dedícate al 100 % a tu negocio."
+        ]
+      },
+      {
+        "t": "p",
+        "x": "El primer punto es el más importante. Muchas veces no logramos lo que queremos porque todavía no sabemos qué es. Cuando eso está claro pueden pasar uno o dos meses, y uno sigue caminando hacia allá."
+      },
+      {
+        "t": "h2",
+        "x": "¿Y si tu profesión es presencial?"
+      },
+      {
+        "t": "p",
+        "x": "Pensemos en un médico. Estudió, se graduó y puede creer que lo único que puede hacer es atender pacientes en un consultorio. Ahí sus ingresos dependen de cuántas personas alcanza a ver en un día."
+      },
+      {
+        "t": "p",
+        "x": "Con ese mismo conocimiento también podría crear una guía, un curso o una asesoría en línea. Lo mismo le puede pasar a un terapeuta, a un entrenador o al dueño de un restaurante. La idea es que sigan en lo suyo y descubran qué más pueden hacer con lo que saben."
+      },
+      {
+        "t": "p",
+        "x": "A veces nos limitamos creyendo que lo que estudiamos solo sirve para generar ingresos de una forma. Por eso digo que para expandir el negocio también hay que expandir la mente. Ahí es donde el coaching ayuda mucho, porque te hace preguntas que uno solo casi nunca se hace."
+      },
+      {
+        "t": "h2",
+        "x": "Lo digital también se aprende"
+      },
+      {
+        "t": "p",
+        "x": "Ingrid dio una idea muy sencilla: escribe una palabra clave en el buscador de Instagram o de YouTube y mira quién está enseñando sobre ese tema. El mismo rato que pasas viendo videos te puede servir para aprender algo de tu negocio."
+      },
+      {
+        "t": "p",
+        "x": "Y si la tecnología no es lo tuyo, puedes apoyarte en alguien que sí la maneje. Lo que necesitas al comienzo es la idea."
+      },
+      {
+        "t": "h2",
+        "x": "El reto: tres formas de generar ingresos"
+      },
+      {
+        "t": "p",
+        "x": "Esta semana, busca un momento tranquilo y escribe tres formas en las que podrías generar ingresos en el mundo digital:"
+      },
+      {
+        "t": "lista",
+        "items": [
+          "Una con las cosas que ya sabes hacer.",
+          "Una con el negocio o la profesión que tienes.",
+          "Una con lo que has aprendido en tu empleo."
+        ]
+      },
+      {
+        "t": "p",
+        "x": "Puede ser un ebook, un servicio o una aplicación. Todavía no tienes que saber cómo hacerlo, por ahora solo estamos buscando ideas."
+      },
+      {
+        "t": "p",
+        "x": "Si después quieres aprender a llevarlas a la práctica, en [ECOS Business Club](/ecos) aprendemos juntos de marketing, ventas y oratoria. Y si sientes que primero necesitas aclarar hacia dónde vas, puedes agendar una [Sesión de Claridad](/agendar) conmigo o con alguien de mi equipo."
+      }
+    ]
+  },
+  {
     "slug": "como-dar-un-discurso-que-llegue-al-corazon",
     "titulo": "¿Cómo dar un discurso que llegue al corazón?",
     "descripcion": "Cuatro personas de ECOS Business Club dieron su propio discurso en su graduación. Qué contó cada una, qué puedes aprender de ellas para hablar en público y un ejercicio para practicar esta semana.",
