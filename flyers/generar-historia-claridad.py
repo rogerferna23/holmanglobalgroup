@@ -91,7 +91,7 @@ def build():
         y += 88 * S
 
     y += 40 * S
-    for linea in ["En 30 minutos por Zoom, Holman o alguien", "de su equipo te ayuda a ver dónde estás hoy", "y qué hacer para avanzar con un plan claro."]:
+    for linea in ["En 45 minutos por Zoom, Holman o alguien", "de su equipo te ayuda a ver dónde estás hoy", "y qué hacer para avanzar con un plan claro."]:
         center(d, y, linea, JL(34), MUTED)
         y += 50 * S
 

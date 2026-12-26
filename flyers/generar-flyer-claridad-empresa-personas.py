@@ -23,7 +23,7 @@ PIEZAS = {
         "dorado": "tu empresa para crecer?",
         "escala": 0.86,  # titular más largo: así cabe en dos líneas
         "tema": "dw",    # morado y logo de DelegaWork, para distinguirlo del de personas
-        "bajada": "Un diagnóstico de 30 minutos por Zoom para ver con claridad dónde está hoy "
+        "bajada": "Un diagnóstico de 45 minutos por Zoom para ver con claridad dónde está hoy "
                   "tu empresa y hacia dónde llevarla. Gratuito.",
         "lleva": ["Una mirada clara de cómo está tu empresa hoy",
                   "Las áreas que más te van a hacer avanzar",
@@ -36,7 +36,7 @@ PIEZAS = {
         "eyebrow": "SESIÓN DE CLARIDAD",
         "blanco": "¿Sabes cuál es tu",
         "dorado": "siguiente paso?",
-        "bajada": "30 minutos por Zoom para ordenar tus ideas, reconocer tus talentos "
+        "bajada": "45 minutos por Zoom para ordenar tus ideas, reconocer tus talentos "
                   "y elegir hacia dónde ir. Gratuita.",
         "lleva": ["Claridad sobre lo que quieres construir",
                   "Los talentos que ya tienes para lograrlo",

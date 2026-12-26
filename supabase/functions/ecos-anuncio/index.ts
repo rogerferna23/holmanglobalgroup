@@ -7,6 +7,7 @@
 //   { "anuncio": "como-entrar", "probar": "correo@..." } → solo una prueba a ese correo
 //   { "anuncio": "como-entrar", "simular": true }       → cuántos lo recibirían
 //   { "anuncio": "como-entrar", "enviar": true }        → lo envía a todos
+//   + "programar": "2026-12-15T14:00:00Z"               → Resend lo entrega a esa hora
 //
 // Los anuncios viven en ANUNCIOS (asunto + cuerpo). Para uno nuevo, se agrega
 // ahí y se despliega.
@@ -31,8 +32,11 @@ const P = (html: string, abajo = 18) => `<p style="margin:0 0 ${abajo}px 0;">${h
 const boton = (href: string, texto: string) =>
   `<p style="margin:28px 0 28px 0;"><a href="${esc(href)}" style="display:inline-block; background-color:#F0B800; color:#0B1016; padding:14px 36px; border-radius:999px; font-weight:bold; font-size:15px; text-decoration:none; font-family: Arial, Helvetica, sans-serif;">${esc(texto)}</a></p>`;
 
-/** todos: también a quien está en el plan Básico (toda ficha del club), no solo a quien tiene acceso. */
-type Anuncio = { asunto: string; cuerpo: (primer: string, site: string, para: Para) => string; todos?: boolean };
+/**
+ * todos: también a quien está en el plan Básico (toda ficha del club), no solo a quien tiene acceso.
+ * basico: solo a quien está en el plan Básico (sin acceso hoy).
+ */
+type Anuncio = { asunto: string; cuerpo: (primer: string, site: string, para: Para) => string; todos?: boolean; basico?: boolean };
 
 const ANUNCIOS: Record<string, Anuncio> = {
   "como-entrar": {
@@ -60,6 +64,21 @@ const ANUNCIOS: Record<string, Anuncio> = {
       boton(`${site}/ecos/panel/clases?utm_source=email&utm_medium=email&utm_campaign=ecos-oratoria-martes-jueves`, "Ver mis clases"),
       P("Te espero hoy,<br>Holman", 32),
       `<p style="margin:0; font-size:12px; line-height:1.6; color:#8a95a3;">Holman Global Group · Recibes este correo porque eres miembro de ECOS Business Club.</p>`,
+    ].join("\n"),
+  },
+  "clase-regalo-15-dic": {
+    asunto: "Hoy tienes clase de regalo en ECOS",
+    basico: true,
+    cuerpo: (primer, site, para) => [
+      P(`Hola${primer ? `, ${esc(primer)}` : ""}:`),
+      P("Hoy martes 15 de diciembre te regalamos una clase en vivo de ECOS Business Club: oratoria conmigo."),
+      `<p style="margin:0 0 18px 0; padding:16px 18px; background-color:#faf7ef; border-left:3px solid #F0B800; border-radius:6px;"><strong>Hoy, martes 15 de diciembre</strong><br>Clase de oratoria con Holman Orjuela<br><span style="color:#5b6673;">${esc(horaPara("2026-12-16T01:00:00Z", para.pais, para.ciudad))}</span></p>`,
+      P("Es una clase práctica para que hables con más seguridad y te comuniques mejor."),
+      P("<strong>Cómo entras:</strong> a la hora de la clase te llega un correo con el botón «Entrar a la clase». También puedes entrar desde tu panel, en Inicio, desde 15 minutos antes."),
+      boton(`${site}/panel?utm_source=email&utm_medium=email&utm_campaign=ecos-clase-regalo-15-dic`, "Ir a mi panel"),
+      P("Ten a mano cámara y micrófono."),
+      P("Nos vemos esta noche,<br>Holman", 32),
+      `<p style="margin:0; font-size:12px; line-height:1.6; color:#8a95a3;">Holman Global Group · Recibes este correo porque tienes tu cuenta en ECOS Business Club.</p>`,
     ].join("\n"),
   },
   "musica-que-sana-panel": {
@@ -127,7 +146,8 @@ ${cuerpo}
 </div>`;
 }
 
-async function enviar(to: string, subject: string, html: string): Promise<string | null> {
+/** programar: fecha ISO en la que Resend lo entrega (si no, sale ya). */
+async function enviar(to: string, subject: string, html: string, programar?: string): Promise<string | null> {
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${env("RESEND_API_KEY")}`, "Content-Type": "application/json" },
@@ -137,6 +157,7 @@ async function enviar(to: string, subject: string, html: string): Promise<string
       to: [to],
       subject,
       html,
+      ...(programar ? { scheduled_at: programar } : {}),
     }),
   });
   if (res.ok) return null;
@@ -156,7 +177,7 @@ const responder = (body: unknown, status = 200) =>
 Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return responder({ error: "Método no permitido" }, 405);
   if (!(await secretoValido(req.headers.get("x-ecos-cron")))) return responder({ error: "No autorizado" }, 401);
-  const cuerpo = (await req.json().catch(() => ({}))) as { anuncio?: string; probar?: string; simular?: boolean; enviar?: boolean };
+  const cuerpo = (await req.json().catch(() => ({}))) as { anuncio?: string; probar?: string; simular?: boolean; enviar?: boolean; programar?: string };
   const id = String(cuerpo.anuncio ?? "");
   const anuncio = ANUNCIOS[id];
   if (!anuncio) return responder({ error: "Anuncio desconocido." }, 400);
@@ -181,7 +202,7 @@ Deno.serve(async (req: Request) => {
     type Fila = FichaAcceso & { id: string; email: string | null; name: string | null; country: string | null; city: string | null };
     const bloqueados = new Set((bloq ?? []).map((r: { email: string }) => String(r.email).trim().toLowerCase()));
     const lista = ((gente ?? []) as Fila[]).filter((m) =>
-      !!m.email && (anuncio.todos || tieneAcceso(m, fin, ahora)) && !hechos.has(m.id) &&
+      !!m.email && (anuncio.todos || (anuncio.basico ? !tieneAcceso(m, fin, ahora) : tieneAcceso(m, fin, ahora))) && !hechos.has(m.id) &&
       !bloqueados.has(String(m.email).trim().toLowerCase()));
 
     if (!cuerpo.enviar) return responder({ ok: true, recibirian: lista.length, ya_enviados: hechos.size });
@@ -192,7 +213,7 @@ Deno.serve(async (req: Request) => {
       const { error: yaEsta } = await db.from("ecos_anuncios_enviados").insert({ anuncio: id, member_id: m.id });
       if (yaEsta) continue;
       const primer = String(m.name ?? "").trim().split(/\s+/)[0] ?? "";
-      const e = await enviar(m.email as string, anuncio.asunto, marco(anuncio.cuerpo(primer, site, { primer, pais: m.country, ciudad: m.city })));
+      const e = await enviar(m.email as string, anuncio.asunto, marco(anuncio.cuerpo(primer, site, { primer, pais: m.country, ciudad: m.city })), cuerpo.programar);
       if (e) {
         await db.from("ecos_anuncios_enviados").delete().eq("anuncio", id).eq("member_id", m.id);
         fallos.push(e);

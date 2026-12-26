@@ -87,7 +87,7 @@ const boton = (href: string, texto: string) =>
 type Tipo = "previo" | "1hora" | "inicio";
 type Sesion = {
   id: string; starts_at: string; kind: string; subject: string; title: string; teacher: string | null;
-  open_to_guests: boolean; zoom_url: string | null;
+  open_to_guests: boolean; zoom_url: string | null; description?: string | null;
 };
 
 
@@ -113,8 +113,12 @@ const enNY = (ms: number) => enZona(ms, MIAMI);
 /** Para quién es el correo: su nombre, si se sabe su hora, y su enlace personal. */
 type Para = { primer: string; tz: string | null; lugar: string; entrar: string };
 
+/** Una clase cuyo título empieza por «Graduación» se avisa como evento (22 dic 2026). */
+const esGraduacion = (s: Sesion) => /^graduaci[oó]n/i.test((s.title ?? "").trim());
+
 /** «clase de oratoria», «masterclass»… lo que va en el asunto. */
 function nombreClase(s: Sesion): string {
+  if (esGraduacion(s)) return s.title.trim().charAt(0).toLowerCase() + s.title.trim().slice(1);
   const materia = s.subject && s.subject !== "abierta" ? s.subject : "";
   if (s.kind === "masterclass") return "masterclass";
   if (s.kind === "practica") return materia ? `práctica de ${materia}` : "práctica";
@@ -146,11 +150,42 @@ function correo(tipo: Tipo, s: Sesion, para: Para, ahora: number): { asunto: str
   // El título solo se muestra si dice algo más que «Clase de oratoria».
   const tema = s.title && s.title.trim().toLowerCase() !== nombre.toLowerCase() ? s.title.trim() : "";
   const detalle = `<p style="margin:0 0 20px;padding:16px 18px;background:#faf7ef;border-left:3px solid #e8b923;border-radius:6px;">
-      <strong>${esc(Nombre)}</strong>${s.teacher ? ` con ${esc(s.teacher)}` : ""}${tema ? `<br/>${esc(tema)}` : ""}<br/>
+      <strong>${esc(Nombre)}</strong>${s.teacher && !esGraduacion(s) ? ` con ${esc(s.teacher)}` : ""}${tema ? `<br/>${esc(tema)}` : ""}<br/>
       <span style="color:#666666;">${cuandoClase}</span>
     </p>`;
   const panel = boton(`${site}/ecos/panel/clases`, "Ver la clase en mi panel");
   const saludo = primer ? `${esc(primer)}, ` : "";
+
+  if (esGraduacion(s) && tipo !== "1hora") {
+    const h1 = (texto: string) =>
+      `<h1 style="margin:0 0 18px;font-size:24px;line-height:1.3;color:#111111;font-weight:normal;">${saludo}${texto}</h1>`;
+    // Lo que se cuenta del evento (quiénes hablan) sale de la descripción de la clase.
+    const quienes = s.description ? `<p>${esc(s.description)}</p>` : "";
+    if (tipo === "previo") {
+      return {
+        asunto: `Hoy es la ${nombre} de ECOS`,
+        html: marco(`
+        ${h1("hoy es la graduación")}
+        ${detalle}
+        ${quienes}
+        <p>Hoy no tenemos clase. Es una noche para escucharlos y celebrar con ellos este paso, y tu compañía les va a ayudar mucho.</p>
+        <p>A la hora del evento te llega otro correo con el botón para entrar directo a la sala. También puedes entrar desde tu panel, en <strong>Clases</strong>.</p>
+        <p style="margin:24px 0 10px;">${boton(`${site}/ecos/panel/clases`, "Ver el evento en mi panel")}</p>
+        <p>Nos vemos hoy,<br/>Holman</p>`),
+      };
+    }
+    return {
+      asunto: `Ya empezamos: ${nombre}`,
+      html: marco(`
+        ${h1("la sala ya está abierta")}
+        ${detalle}
+        ${quienes}
+        <p>Ya vamos a empezar. Toca el botón y entras directo a la graduación:</p>
+        <p style="margin:24px 0 10px;">${boton(entrar, "Entrar a la graduación")}</p>
+        <p style="font-size:13px;color:#777777;margin:0 0 16px;">Este botón es personal y sirve solo para este evento. También puedes entrar desde tu panel, en <a href="${esc(`${site}/ecos/panel/clases`)}" style="color:#b8860b;">Clases</a>.</p>
+        <p>Nos vemos adentro,<br/>Holman</p>`),
+    };
+  }
 
   if (tipo === "previo") {
     const z = tz ?? MIAMI;
@@ -244,6 +279,12 @@ function textoCanal(tipo: Tipo, s: Sesion, ahora: number): string {
   const tema = s.title && s.title.trim().toLowerCase() !== nombre.toLowerCase() ? `\n_${s.title.trim()}_` : "";
   const horas = `🕖 ${hora(s.starts_at, MIAMI)} Miami · ${hora(s.starts_at, "America/Bogota")} Colombia`;
   const unete = `¿Aún no eres parte de ECOS? Únete aquí 👉 ${site}/ecos`;
+  if (esGraduacion(s) && tipo !== "1hora") {
+    const quienes = s.description ? `\n\n${s.description}` : "";
+    return tipo === "previo"
+      ? `🎓 *Hoy: ${Nombre} de ECOS*\n${horas}${quienes}\n\nMiembros: a la hora del evento les llega al correo el botón para entrar.\n\n${unete}`
+      : `🔴 *¡Estamos en vivo! ${Nombre} de ECOS*${quienes}\n\nMiembros: entren ya con el botón de su correo o desde su panel en Clases. ¡Los esperamos!\n\n${unete}`;
+  }
   if (tipo === "previo") {
     const esHoy = enNY(ahora).fecha === enNY(new Date(s.starts_at).getTime()).fecha;
     return `📣 *${esHoy ? "Hoy" : "Mañana"} en ECOS: ${Nombre}${quien}*${tema}\n${horas}\n\nMiembros: el enlace para entrar les llega al correo y está en su panel.\n\n${unete}`;
@@ -308,7 +349,7 @@ Deno.serve(async (req: Request) => {
   try {
     const { data: sesiones, error: e1 } = await db
       .from("ecos_sessions")
-      .select("id, starts_at, kind, subject, title, teacher, open_to_guests, zoom_url")
+      .select("id, starts_at, kind, subject, title, teacher, open_to_guests, zoom_url, description")
       .eq("published", true)
       .gt("starts_at", new Date(ahora - 10 * 60_000).toISOString())
       .lt("starts_at", new Date(ahora + 31 * HORA).toISOString())
@@ -324,7 +365,7 @@ Deno.serve(async (req: Request) => {
     // Muestra de los tres correos y el texto del canal con la próxima clase publicada.
     if (cuerpo.probar) {
       const { data: proxima } = await db.from("ecos_sessions")
-        .select("id, starts_at, kind, subject, title, teacher, open_to_guests, zoom_url").eq("published", true)
+        .select("id, starts_at, kind, subject, title, teacher, open_to_guests, zoom_url, description").eq("published", true)
         .gt("starts_at", new Date(ahora).toISOString()).order("starts_at").limit(1).maybeSingle();
       if (!proxima) return responder({ ok: false, motivo: "No hay clases publicadas por delante." });
       const errores: string[] = [];
@@ -341,7 +382,7 @@ Deno.serve(async (req: Request) => {
       if (e) errores.push(e);
       // Y los de un invitado, con la próxima clase abierta (la masterclass).
       const { data: abierta } = await db.from("ecos_sessions")
-        .select("id, starts_at, kind, subject, title, teacher, open_to_guests, zoom_url").eq("published", true)
+        .select("id, starts_at, kind, subject, title, teacher, open_to_guests, zoom_url, description").eq("published", true)
         .eq("open_to_guests", true).gt("starts_at", new Date(ahora).toISOString()).order("starts_at").limit(1).maybeSingle();
       if (abierta?.zoom_url) {
         for (const t of ["previo", "1hora", "inicio"] as Tipo[]) {
