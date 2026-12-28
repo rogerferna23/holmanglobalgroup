@@ -8,6 +8,7 @@ import { NavLink, useLocation } from "react-router-dom";
 const TABS = [
   // «Aprender» (dic 2026): las clases en vivo entran a la misma fila.
   { path: "/clases", label: "En vivo" },
+  { path: "/podcast", label: "Podcast" },
   { path: "/grabaciones", label: "Grabaciones" },
   { path: "/cursos", label: "Cursos" },
   { path: "/material", label: "Material" },
@@ -15,12 +16,12 @@ const TABS = [
 
 /** Si la ruta está dentro de la Biblioteca (no confundir con Negocio → Material). */
 export function enBiblioteca(pathname: string): boolean {
-  return !pathname.includes("/negocio") && /\/(grabaciones|cursos|material)(\/|$)/.test(pathname);
+  return !pathname.includes("/negocio") && /\/(grabaciones|cursos|material|podcast)(\/|$)/.test(pathname);
 }
 
 export function BibliotecaTabs() {
   const { pathname } = useLocation();
-  const m = pathname.match(/^(.*)\/(clases|grabaciones|cursos|material)(\/|$)/);
+  const m = pathname.match(/^(.*)\/(clases|grabaciones|cursos|material|podcast)(\/|$)/);
   const root = m ? m[1] : pathname;
 
   return (

@@ -1,3 +1,4 @@
+import PodcastClub from "@/club/pages/PodcastClub";
 import { Link, Navigate, Route, Routes } from "react-router-dom";
 import LifeApp from "@/life/LifeApp";
 import { ClubContext } from "@/contexts/ClubContext";
@@ -167,6 +168,7 @@ export default function EcosPreview() {
         >
           <Route index element={<Inicio />} />
           <Route path="yo" element={<Yo />} />
+          <Route path="podcast" element={<PodcastClub />} />
           <Route path="vida/*" element={<LifeApp user={{ id: "preview", email: "ana@ejemplo.com" }} base="/ecos/preview/basico/vida" hoy="/ecos/preview/basico" modo="local" />} />
           <Route path="*" element={null} />
         </Route>
@@ -182,6 +184,7 @@ export default function EcosPreview() {
         >
           <Route index element={<Inicio />} />
           <Route path="yo" element={<Yo />} />
+          <Route path="podcast" element={<PodcastClub />} />
           <Route path="negocio" element={<Referidos />} />
           <Route path="negocio/recomendar" element={<Recomendar />} />
           <Route path="negocio/material" element={<MaterialPromo />} />
@@ -200,6 +203,7 @@ export default function EcosPreview() {
         >
           <Route index element={<Inicio />} />
           <Route path="yo" element={<Yo />} />
+          <Route path="podcast" element={<PodcastClub />} />
           <Route path="vida/*" element={<LifeApp user={{ id: "preview", email: "ana@ejemplo.com" }} base="/ecos/preview/bloqueado/vida" hoy="/ecos/preview/bloqueado" modo="local" />} />
           <Route path="*" element={null} />
         </Route>
@@ -306,6 +310,7 @@ export default function EcosPreview() {
           <Route path="equipo" element={<MisClientes />} />
           <Route path="tareas" element={<TareasClub />} />
           <Route path="yo" element={<Yo />} />
+          <Route path="podcast" element={<PodcastClub />} />
           <Route path="agenda" element={<MiAgenda />} />
           <Route path="*" element={<Inicio />} />
         </Route>
@@ -474,6 +479,7 @@ export default function EcosPreview() {
           <Route path="negocio/material" element={<MaterialPromo />} />
           <Route path="negocio/material/catalogo" element={<Catalogo />} />
           <Route path="yo" element={<Yo />} />
+          <Route path="podcast" element={<PodcastClub />} />
           <Route path="cuenta" element={<Cuenta />} />
         </Route>
       </Routes>

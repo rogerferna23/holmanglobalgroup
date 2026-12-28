@@ -38,6 +38,7 @@ const ClubClases = lazy(() => import("@/club/pages/Clases"));
 const ClubMisClases = lazy(() => import("@/club/pages/MisClases"));
 const ClubGrabaciones = lazy(() => import("@/club/pages/Grabaciones"));
 const ClubMaterial = lazy(() => import("@/club/pages/Material"));
+const ClubPodcast = lazy(() => import("@/club/pages/PodcastClub"));
 const ClubCursos = lazy(() => import("@/club/pages/Cursos"));
 const ClubComunidad = lazy(() => import("@/club/pages/Comunidad"));
 const Masterclass = lazy(() => import("@/pages/Masterclass"));
@@ -223,6 +224,7 @@ export default function App() {
           <Route path="mis-clases" element={<ClubMisClases />} />
           <Route path="grabaciones" element={<ClubGrabaciones />} />
           <Route path="material" element={<ClubMaterial />} />
+          <Route path="podcast" element={<ClubPodcast />} />
           <Route path="cursos" element={<ClubCursos />} />
           <Route path="comunidad" element={<ClubComunidad />} />
           <Route path="negocio" element={<ClubReferidos />} />

@@ -1,3 +1,4 @@
+import { AudioPodcast } from "@/club/AudioPodcast";
 import { useEffect, type ReactNode } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { ROLES_ADMIN, useAuth } from "@/contexts/AuthContext";
@@ -27,14 +28,14 @@ const BOTONES: Boton[] = [
 /** Qué botón se ilumina según la sección en la que está la persona. */
 export function botonDe(seccion: string): Boton["key"] {
   if (seccion === "") return "hoy";
-  if (["clases", "grabaciones", "cursos", "material"].includes(seccion)) return "aprender";
+  if (["clases", "grabaciones", "cursos", "material", "podcast"].includes(seccion)) return "aprender";
   if (seccion === "negocio" || seccion === "referidos") return "negocio";
   if (seccion === "proceso") return "progreso";
   return "yo";
 }
 
 /** Se abren sin membresía: Life (con el plan Básico adentro), ECOS Life, Mi progreso, Perfil y lo del equipo. */
-const ABIERTAS_SIN_ACCESO = ["", "vida", "yo", "proceso", "agenda", "equipo", "tareas"];
+const ABIERTAS_SIN_ACCESO = ["", "vida", "yo", "proceso", "agenda", "equipo", "tareas", "podcast"];
 
 /** Cascarón del panel: menú lateral fino con íconos, barra superior con avatar. */
 export default function ClubLayout({ base = CLUB.panel }: { base?: string }) {
@@ -72,7 +73,7 @@ export default function ClubLayout({ base = CLUB.panel }: { base?: string }) {
   const nivel = nivelEcos(progress.xp);
 
   return (
-    <div className="club-shell app-ecos">
+    <AudioPodcast><div className="club-shell app-ecos">
       <header className="club-top">
         <Link to={base} className="club-brand">
           <img className="club-brand-mark" src="/ecos-placa.png" alt="" width={38} height={38} />
@@ -128,6 +129,6 @@ export default function ClubLayout({ base = CLUB.panel }: { base?: string }) {
           : seccion === "clases" ? <PlanGratis vista="clases" />
           : <PanelBloqueado member={member} base={base} />}
       </main>
-    </div>
+    </div></AudioPodcast>
   );
 }

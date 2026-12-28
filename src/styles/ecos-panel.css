@@ -322,3 +322,39 @@
 @media (max-width: 900px) {
   .mi-rpg { --rpg-abajo: calc(70px + env(safe-area-inset-bottom)); }
 }
+
+/* Podcast dentro del panel: la lista y el reproductor que acompaña. */
+.pcast-lista { list-style: none; padding: 0; margin: 24px 0 0; display: grid; gap: 14px; }
+.pcast-ep { display: grid; grid-template-columns: 220px 1fr; gap: 20px; padding: 16px; border: 1px solid var(--hairline); border-radius: 14px; background: var(--bg-2); }
+.pcast-ep.is-activo { border-color: var(--gold); }
+.pcast-ep > img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; }
+.pcast-ep-meta { font-size: 13px; color: var(--gold); margin: 0 0 6px; }
+.pcast-ep h2 { font-family: var(--f-display); font-size: 19px; line-height: 1.25; margin: 0 0 8px; }
+.pcast-ep-resumen { font-size: 14px; line-height: 1.55; color: var(--muted); margin: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.pcast-ep-avance { display: block; height: 3px; margin-top: 12px; border-radius: 2px; background: var(--hairline); overflow: hidden; }
+.pcast-ep-avance span { display: block; height: 100%; background: var(--gold); }
+.pcast-ep-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 14px; }
+.pcast-barra { position: fixed; z-index: 39; left: 112px; right: 16px; bottom: 16px; display: flex; align-items: center; gap: 14px; padding: 10px 14px; border: 1px solid var(--gold-line); border-radius: 14px; background: #111820; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45); }
+.pcast-barra > img { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; flex: none; }
+.pcast-barra-info { flex: 1; min-width: 0; }
+.pcast-barra-titulo { margin: 0; font-size: 14px; color: var(--white); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pcast-barra-error { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+.pcast-barra-tiempo { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pcast-barra-tiempo input { flex: 1; min-width: 0; height: 24px; accent-color: var(--gold); }
+.pcast-barra-botones { display: flex; align-items: center; gap: 2px; }
+.pcast-barra-botones button { min-width: 42px; height: 42px; border: 0; background: none; color: var(--white); font: inherit; font-size: 13px; cursor: pointer; border-radius: 50%; }
+.pcast-barra-botones .pcast-play { background: var(--gold); color: var(--bg); }
+.app-ecos:has(.pcast-barra) .club-main { padding-bottom: 120px; }
+@media (max-width: 900px) {
+  .pcast-ep { grid-template-columns: 1fr; gap: 14px; }
+  .pcast-barra { left: 8px; right: 8px; bottom: calc(72px + env(safe-area-inset-bottom)); flex-wrap: wrap; gap: 6px 12px; padding: 10px 12px 6px; }
+  .pcast-barra > img { width: 40px; height: 40px; }
+  .pcast-barra-botones { width: 100%; justify-content: space-between; }
+  .app-ecos:has(.pcast-barra) .club-main { padding-bottom: calc(210px + env(safe-area-inset-bottom)); }
+}
+
+/* El iPhone acerca la pantalla al tocar un campo con letra menor de 16 px, y se
+   queda así. En pantallas táctiles, los campos del club van en 16 px. */
+@media (pointer: coarse) {
+  .club-gate :is(input, select, textarea), .club-shell :is(input, select, textarea) { font-size: 16px; }
+}

@@ -1,3 +1,4 @@
+import { BibliotecaTabs } from "@/club/BibliotecaTabs";
 import { useContext, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useClub } from "@/contexts/ClubContext";
@@ -198,6 +199,7 @@ export function PlanGratis({ vista, parte }: { vista: "inicio" | "clases"; parte
           <h1>Tus clases de regalo</h1>
           {!ECOS.enPausa && <p className="club-page-sub">Cada mes tienes la masterclass y una clase en vivo de regalo con uno de los profesores.</p>}
           <p className="club-page-sub club-tz">Las horas están en la tuya: <strong>{zonaHoraria()}</strong>.</p>
+          <BibliotecaTabs />
         </header>
         <ActivarPrueba />
         {loading ? <p className="club-muted">Cargando…</p> : lista.length === 0 ? (
