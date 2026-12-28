@@ -7,6 +7,31 @@ import { tieneAcceso } from "@/lib/ecos";
 import { getSupabase } from "@/lib/supabase";
 import { leerReferido } from "@/lib/referido";
 
+function SinConexion({ reintentar }: { reintentar: () => Promise<void> }) {
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    const volver = () => void reintentar();
+    window.addEventListener("online", volver);
+    return () => window.removeEventListener("online", volver);
+  }, [reintentar]);
+  return (
+    <div className="club-gate">
+      <div className="club-gate-card" role="alert">
+        <h1 className="club-gate-title">No pudimos abrir tu panel</h1>
+        <p className="club-gate-body">Parece que la conexión está fallando. Tu cuenta y tu avance están guardados.</p>
+        <button
+          type="button"
+          className="club-btn"
+          disabled={busy}
+          onClick={async () => { setBusy(true); await reintentar(); setBusy(false); }}
+        >
+          {busy ? "Un momento…" : "Intentar de nuevo"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 /** Segundos que se espera al webhook antes de darse por vencido. */
 const ESPERA_MAX = 40_000;
 const CADA = 2_000;
@@ -28,7 +53,7 @@ const CADA = 2_000;
  */
 export default function ClubRoute({ children }: { children: React.ReactNode }) {
   const { session, loading: authLoading } = useAuth();
-  const { member, loading, refresh } = useClub();
+  const { member, loading, sinConexion, refresh } = useClub();
   const location = useLocation();
 
   const vienePago = /[?&](pago|bienvenida)=/.test(location.search);
@@ -43,7 +68,7 @@ export default function ClubRoute({ children }: { children: React.ReactNode }) {
   // 14 días— y que sea una sola por cuenta; aquí se pregunta una vez por visita.
   const [uniendo, setUniendo] = useState(false);
   const pidio = useRef(false);
-  const puedeUnirse = !!session && !loading && !activo &&
+  const puedeUnirse = !!session && !loading && !sinConexion && !activo &&
     (!member || (member.status === "pendiente" && !member.founder && !member.prueba_hasta && !member.stripe_subscription_id
       // Básico desde la masterclass: su prueba la abre la persona con el botón.
       && !member.prueba_guardada));
@@ -104,6 +129,10 @@ export default function ClubRoute({ children }: { children: React.ReactNode }) {
       />
     );
   }
+
+  // Sin la ficha no se sabe qué tiene la persona: mejor decirlo que mostrarle
+  // candados a quien sí es VIP.
+  if (sinConexion) return <SinConexion reintentar={refresh} />;
 
   if (!activo && esperando) {
     return (

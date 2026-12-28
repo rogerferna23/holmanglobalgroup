@@ -5,7 +5,13 @@
 // del .htaccess. Nada de tracking se activa hasta que el usuario da su
 // consentimiento (opt-in RGPD); GTM se carga con todo en "denied" por defecto.
 
+import { ADMIN } from "@/lib/routes";
+
 const GTM_ID = (import.meta.env.VITE_GTM_ID as string | undefined)?.trim();
+/** La propiedad de Google Analytics que carga GTM (es pública: va en la página). */
+const GA4_ID = "G-15FCJEDP0E";
+/** Los eventos que GTM ya reenvía con su propia etiqueta. Los demás van directo a GA4. */
+const EN_GTM = new Set(["whatsapp_click", "begin_checkout", "purchase"]);
 const CONSENT_KEY = "hgg-consent-v2";
 
 export type Consent = { analytics: boolean; marketing: boolean };
@@ -29,8 +35,18 @@ const gtag: (...args: unknown[]) => void = function () {
 
 let gtmLoaded = false;
 
+/**
+ * Páginas que se abren con un código personal en la dirección (cancelar una
+ * cita, entrar sin contraseña…). Google recibe la dirección completa, así que
+ * ahí no se carga la medición; empieza en la siguiente página.
+ */
+function conCodigo(): boolean {
+  const { pathname, search } = window.location;
+  return pathname.startsWith(ADMIN.home) || /^\/agendar\/(cancelar|cambiar)|^\/ecos\/clave/.test(pathname) || /[?&](acceso|token|token_hash|code|t|k)=/.test(search);
+}
+
 function loadGtm() {
-  if (gtmLoaded || !GTM_ID || typeof document === "undefined") return;
+  if (gtmLoaded || !GTM_ID || typeof document === "undefined" || conCodigo()) return;
   gtmLoaded = true;
   dataLayer().push({ "gtm.start": Date.now(), event: "gtm.js" });
   const s = document.createElement("script");
@@ -111,9 +127,6 @@ export function grantConsent(
   saveConsent(consent);
   loadGtm();
   applyConsent(consent);
-  // En la primera carga el tracker de ruta ya disparó (sin efecto) antes de
-  // aceptar; lanzamos aquí el primer page_view real.
-  trackPageView(window.location.pathname + window.location.search);
 }
 
 /** El usuario rechaza. Guarda la decisión y mantiene todo en denied. */
@@ -123,14 +136,32 @@ export function denyConsent() {
   applyConsent(consent);
 }
 
-/** Page view para SPA — se llama en cada cambio de ruta. No-op sin consentimiento. */
-export function trackPageView(path: string) {
-  if (!gtmLoaded) return;
-  dataLayer().push({ event: "page_view", page_path: path });
+/**
+ * Se llama en cada cambio de ruta. La visita la cuenta sola la etiqueta de
+ * Google (al cargar y en cada cambio de dirección); hasta dic 2026 además se
+ * empujaba un `page_view` propio y cada visita se contaba dos veces. Aquí solo
+ * se carga la medición si quedó pendiente por haber entrado a una página privada.
+ * Al cambiar de página la etiqueta «page_view» de GTM todavía repite la visita:
+ * eso se quita en GTM (pausar esa etiqueta), no aquí.
+ */
+export function medirRuta() {
+  const c = readConsent();
+  if (gtmLoaded || !c || !(c.analytics || c.marketing)) return;
+  loadGtm();
+  if (gtmLoaded) applyConsent(c);
 }
 
-/** Evento genérico (conversiones, clics…). No-op sin consentimiento. */
+/**
+ * Evento genérico (conversiones, clics…). No-op sin consentimiento.
+ *
+ * Desde dic 2026 lo que GTM no reenvía (cita agendada, registro a la
+ * masterclass, cuenta nueva, clics de enlaces y tarjeta…) va directo a GA4 con
+ * `gtag("event")`. Antes se quedaba en el dataLayer y no llegaba a ninguna
+ * parte. Si algún día se crea su etiqueta en GTM, se suma a EN_GTM para no
+ * contarlo doble. Nunca mandar nombres, correos ni teléfonos.
+ */
 export function trackEvent(event: string, params: Record<string, unknown> = {}) {
   if (!gtmLoaded) return;
-  dataLayer().push({ event, ...params });
+  if (EN_GTM.has(event)) dataLayer().push({ event, ...params });
+  else gtag("event", event, { ...params, send_to: GA4_ID });
 }

@@ -170,6 +170,13 @@ Desde nov 2026, en ECOS → Negocio, pestaña «Mis contactos» (`CLUB.contactos
 
 `/tarjeta/:slug` (hoy `/tarjeta/holman` y `/tarjeta/sol`; `/tarjeta` redirige a la de Holman) reemplaza a HiHello: foto, acciones de un toque (WhatsApp, llamar, correo, sitio), Sesión de Claridad, ECOS, podcast, redes, «Guardar contacto» (barra fija) que abre un `.vcf` estático con foto, «Compartir» (menú nativo del celular) y QR a pantalla completa (librería `qrcode`, se carga solo al abrirlo). Datos en `src/content/tarjetas.json`; página `src/pages/Tarjeta.tsx`, estilos `src/styles/tarjeta.css` (prefijo `.tj-`). **Al cambiar datos o foto de contacto, correr `node scripts/generar-tarjetas.mjs`** (rehace `public/tarjeta/<slug>.vcf`). Para sumar a alguien del equipo: entrada en el JSON + `public/tarjeta/<slug>-contacto.jpg` + script + entrada en `scripts/seo-routes.mjs` (noindex, fuera del sitemap, con su imagen `-og.jpg` de 1200×630). Clics: evento `tarjeta_click`; enlaces al sitio con `utm_source=tarjeta`. Campos opcionales: `tituloContacto` (cargo en el .vcf), `fotoPosicion`, `claridad` (texto de la Sesión de Claridad) y `referido` (código de embajador que se guarda al abrir la tarjeta; Sol = ECOS36).
 
+## Club en pausa, pagos, medición y respaldo (27 dic 2026)
+
+- **Club en pausa**: `ECOS.enPausa` (`src/lib/ecos.ts`) esconde el VIP, la prueba y el precio en el sitio y el panel, y dice que las clases vuelven pronto; el Básico sigue abierto. Va junto con `EN_PAUSA` de `supabase/functions/ecos-bienvenida`. Para reabrir: los dos en `false`, clases publicadas y los crons de avisos encendidos.
+- **Pagos**: `stripe-webhook` marca el evento al final y responde 500 si no pudo guardar la venta, para que Stripe reintente. Un pago con precio distinto o producto retirado se guarda por lo cobrado con «REVISAR» en la nota. `ecos-webhook` solo cambia el acceso con la suscripción del club guardada en la ficha.
+- **Medición**: eventos con `trackEvent`; los que GTM no reenvía van directo a GA4. Las páginas con código personal no cargan Analytics (`conCodigo()`). Nunca mandar nombres, correos ni teléfonos.
+- **Respaldo**: `node scripts/respaldo-base.mjs` guarda la base cifrada en `~/Documents/5 Archivo/Respaldos de la base` (clave en el Llavero). No trae los archivos de Storage. El repositorio es público: ningún respaldo va a GitHub.
+
 ## Tests del coach
 
 `ADMIN.test` → `/torre/test` es la página del panel que elige entre los dos tests; cada test se abre a pantalla completa (fuera de `AdminLayout`), solo roles `super`/`admin`. Lo que comparten (PDF, radar, campos) vive en `src/admin/test/compartido.tsx` y los estilos en `src/styles/test-autodescubrimiento.css` (prefijo `.tad-`).

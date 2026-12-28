@@ -42,11 +42,11 @@ export function ClubHome() {
           ))}
         </ul>
         <Link to={CLUB.landing} className="btn btn-primary">
-          {`Prueba ${ECOS.pruebaDias} días gratis`}
+          {ECOS.enPausa ? "Conoce el club" : `Prueba ${ECOS.pruebaDias} días gratis`}
           <ArrowRightIcon className="arrow" />
         </Link>
         <p className="club-home-nota">
-          {`Con tarjeta; el primer cobro llega al terminar la prueba: $${ECOS.priceUsd} al mes. El plan Básico es gratis y sin tarjeta.`}
+          {ECOS.enPausa ? "Las clases en vivo vuelven pronto. El plan Básico es gratis y sin tarjeta." : `Con tarjeta; el primer cobro llega al terminar la prueba: $${ECOS.priceUsd} al mes. El plan Básico es gratis y sin tarjeta.`}
         </p>
       </Reveal>
     </section>

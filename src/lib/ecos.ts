@@ -18,6 +18,14 @@ export const ECOS = {
   descriptor: "Escuela de Comunicación, Oratoria y Sentido",
   claim: "Las habilidades necesarias para un negocio: vender, comunicar y hablar en público.",
 
+  /**
+   * Clases en vivo en pausa (27 dic 2026). Con `true` el sitio y el panel no
+   * ofrecen el VIP ni su prueba, no muestran el precio y dicen que las clases
+   * vuelven pronto; el Básico sigue abierto. Para reabrir: `false`, clases
+   * publicadas en la Torre y los avisos (crons) encendidos otra vez.
+   */
+  enPausa: true as boolean,
+
   /** Precio de lista, USD al mes. Se fijó con tres plazas de profesor → $47. */
   priceUsd: 47,
   /** Plan anual: dos meses gratis. */

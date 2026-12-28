@@ -38,7 +38,9 @@ async function loadProduct(sb: ReturnType<typeof getSupabaseAdmin>, id: string):
     .select("id, title, base_price")
     .eq("id", id)
     .maybeSingle();
-  if (error || !data) return null;
+  // Un fallo de la base no es «no existe»: se lanza para que Stripe reintente.
+  if (error) throw new Error(`products: ${error.message}`);
+  if (!data) return null;
   return { id: data.id, title: data.title, basePrice: Number(data.base_price) };
 }
 
@@ -116,22 +118,22 @@ Deno.serve(async (req: Request) => {
     });
   }
 
-  // Idempotencia: si ya procesamos este event.id antes, salir 200.
+  // Idempotencia: si ya terminamos con este event.id, salir 200. La marca se
+  // pone AL FINAL (dic 2026): antes iba primero y, si algo fallaba a mitad de
+  // camino, el reintento de Stripe se tomaba por repetido y la venta se perdía.
+  // Procesar dos veces no duplica nada: la venta tiene id propio y los correos
+  // salen solo cuando la venta es nueva.
   try {
-    const sb = getSupabaseAdmin();
-    const { error: dupErr } = await sb
+    const { data: ya } = await getSupabaseAdmin()
       .from("stripe_processed_events")
-      .insert({ event_id: event.id, event_type: event.type });
-    if (dupErr) {
-      // Si la insercion falla por PK duplicada -> ya procesado.
-      if (dupErr.code === "23505") {
-        return new Response(JSON.stringify({ received: true, duplicate: true }), {
-          status: 200,
-          headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
-        });
-      }
-      // Otro error: log y continuar (mejor procesar 2 veces que perder un pago).
-      console.warn("[stripe-webhook] idempotency insert failed", dupErr);
+      .select("event_id")
+      .eq("event_id", event.id)
+      .maybeSingle();
+    if (ya) {
+      return new Response(JSON.stringify({ received: true, duplicate: true }), {
+        status: 200,
+        headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
+      });
     }
   } catch (err) {
     console.warn("[stripe-webhook] idempotency check error", err);
@@ -170,19 +172,43 @@ Deno.serve(async (req: Request) => {
       }
       case "charge.refunded":
       case "charge.dispute.created": {
-        const charge = event.data.object as Stripe.Charge;
+        const c = event.data.object as { id: string; amount?: number; amount_refunded?: number; currency?: string; billing_details?: { name?: string | null; email?: string | null } };
+        const disputa = event.type === "charge.dispute.created";
+        const monto = (disputa ? c.amount ?? 0 : c.amount_refunded ?? c.amount ?? 0) / 100;
+        const cur = String(c.currency || "usd").toUpperCase();
         await logAudit({
           action: event.type,
           resource: "stripe_charge",
-          resource_id: charge.id,
-          metadata: { amount: charge.amount / 100 },
+          resource_id: c.id,
+          metadata: { amount: monto },
           status: "failure",
         });
+        await avisar(
+          disputa ? `⚠️ Un cliente reclamó un cobro: ${monto} ${cur}` : `Reembolso hecho: ${monto} ${cur}`,
+          disputa
+            ? `<p>Un cliente reclamó un cobro de <strong>${monto} ${cur}</strong> ante su banco. Stripe da pocos días para responder con pruebas: entra a Stripe, Disputas, y respóndelo hoy.</p>`
+            : `<p>Se devolvieron <strong>${monto} ${cur}</strong>${c.billing_details?.email ? ` a ${esc(c.billing_details.name || "")} (${esc(c.billing_details.email)})` : ""}.</p>
+<p>La venta sigue contando como cobrada. Si se devolvió completa, cámbiala a «Cancelado» en la Torre para que no sume ni cause comisión.</p>`,
+        );
         break;
       }
     }
   } catch (err) {
+    // 500: Stripe lo vuelve a intentar durante tres días, así no se pierde la venta.
     console.error("[stripe-webhook] handler error", err);
+    return new Response(JSON.stringify({ error: "No se pudo procesar; reintentar" }), {
+      status: 500,
+      headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
+    });
+  }
+
+  try {
+    const { error } = await getSupabaseAdmin()
+      .from("stripe_processed_events")
+      .insert({ event_id: event.id, event_type: event.type });
+    if (error && error.code !== "23505") console.warn("[stripe-webhook] sin marcar", error.message);
+  } catch (err) {
+    console.warn("[stripe-webhook] sin marcar", err);
   }
 
   return new Response(JSON.stringify({ received: true }), {
@@ -190,6 +216,37 @@ Deno.serve(async (req: Request) => {
     headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
   });
 });
+
+/** Correo interno de ventas. Si falla, solo queda en el log. */
+async function avisar(asunto: string, html: string) {
+  const a = (Deno.env.get("HGG_AVISO_VENTAS") ?? "equipo@holmanglobalgroup.com").trim();
+  if (!a || a === "no") return;
+  const e = await enviarCorreo(a, asunto, html);
+  if (e) console.error("[stripe-webhook] aviso:", e);
+}
+
+/**
+ * Guarda la venta. Si no se puede, lanza el error para que Stripe reintente.
+ * Devuelve true si es nueva y false si ya estaba (un reintento): con eso los
+ * correos no salen dos veces. La atribución es un extra: si falla con ella, se
+ * reintenta sin ella.
+ */
+async function guardarVenta(
+  sb: ReturnType<typeof getSupabaseAdmin>,
+  row: { id: string } & Record<string, unknown>,
+  refCode: string,
+  referrerId: string | null,
+): Promise<boolean> {
+  const guardar = (fila: Record<string, unknown>) =>
+    sb.from("manual_sales").upsert(fila, { onConflict: "id", ignoreDuplicates: true }).select("id");
+  let { data, error } = await guardar(refCode ? { ...row, ref_code: refCode, referred_by: referrerId } : row);
+  if (error && refCode) {
+    console.warn("[stripe-webhook] venta sin atribucion:", error.message);
+    ({ data, error } = await guardar(row));
+  }
+  if (error) throw new Error(`venta ${row.id} sin guardar: ${error.message}`);
+  return (data?.length ?? 0) > 0;
+}
 
 async function handleSuccess(stripe: Stripe, intent: Stripe.PaymentIntent) {
   const productId = intent.metadata?.productId;
@@ -204,8 +261,7 @@ async function handleSuccess(stripe: Stripe, intent: Stripe.PaymentIntent) {
   }
 
   const sbForLookup = getSupabaseAdmin();
-  const product = await loadProduct(sbForLookup, productId);
-  if (!product) return;
+  const encontrado = await loadProduct(sbForLookup, productId);
 
   // base_price está en USD. Si el cobro fue en EUR, el importe esperado es
   // round(base_price / EUR_TO_USD). Mantener EUR_TO_USD en sync con el front.
@@ -218,13 +274,24 @@ async function handleSuccess(stripe: Stripe, intent: Stripe.PaymentIntent) {
   const pctMiembro = Number(intent.metadata?.descuentoMiembro) || 0;
   const listaMayor =
     cur === "eur"
-      ? Math.round(product.basePrice / EUR_TO_USD)
-      : Math.round(product.basePrice);
+      ? Math.round((encontrado?.basePrice ?? 0) / EUR_TO_USD)
+      : Math.round(encontrado?.basePrice ?? 0);
   const expected = Math.round(listaMayor * 100 * ((100 - pctMiembro) / 100)) / 100;
-  if (Math.abs(amountCharged - expected) > 1) {
-    console.warn("[stripe-webhook] amount mismatch", { amountCharged, expected, cur });
-    return;
-  }
+  // El dinero ya entró: la venta se guarda siempre (dic 2026; antes estos dos
+  // casos se descartaban). Se guarda por lo cobrado y se avisa para revisarla.
+  const revisar = !encontrado
+    ? `el producto «${productId}» ya no está en la tienda`
+    : Math.abs(amountCharged - expected) > 1
+    ? `se cobró ${amountCharged} ${cur.toUpperCase()} y el precio de hoy es ${expected}`
+    : "";
+  if (revisar) console.warn("[stripe-webhook] venta por revisar:", revisar, intent.id);
+  const cobradoUsd = cur === "eur" ? Math.round(amountCharged * EUR_TO_USD * 100) / 100 : amountCharged;
+  const product: Product = {
+    id: productId,
+    title: encontrado?.title || productTitle || productId,
+    basePrice: encontrado && !revisar ? encontrado.basePrice : cobradoUsd,
+  };
+  const montoVenta = revisar ? cobradoUsd : Number(intent.metadata?.amountUsd) || product.basePrice;
 
   // Obtener email del cliente desde el charge
   let customerEmail: string | undefined;
@@ -258,9 +325,9 @@ async function handleSuccess(stripe: Stripe, intent: Stripe.PaymentIntent) {
     client_email: customerEmail || "—",
     client_phone: null,
     origin: "Stripe",
-    notes: `Pago automático · Intent ${intent.id}${chargeId ? ` · Charge ${chargeId}` : ""}${reference ? ` · Ref ${reference}` : ""} · Cobrado ${amountCharged} ${cur.toUpperCase()}`,
+    notes: `Pago automático · Intent ${intent.id}${chargeId ? ` · Charge ${chargeId}` : ""}${reference ? ` · Ref ${reference}` : ""} · Cobrado ${amountCharged} ${cur.toUpperCase()}${revisar ? ` · REVISAR: ${revisar}` : ""}`,
     // Lo cobrado de verdad: con el descuento de miembro, no es el precio de lista.
-    amount: Number(intent.metadata?.amountUsd) || product.basePrice,
+    amount: montoVenta,
     status: "Aprobado",
   };
 
@@ -269,25 +336,7 @@ async function handleSuccess(stripe: Stripe, intent: Stripe.PaymentIntent) {
   // primera vez vive en la base, no aqui.
   const { refCode, referrerId } = await quienLoTrajo(sb, intent.metadata?.ref, customerEmail);
 
-  // La venta se guarda SIEMPRE. La atribucion es un extra: si falla (por
-  // ejemplo porque la migracion de referidos aun no corrio y la columna no
-  // existe), se reintenta sin ella. Perder un credito de referido es malo;
-  // perder el registro de una venta es mucho peor.
-  let { error } = await sb
-    .from("manual_sales")
-    .upsert(refCode ? { ...row, ref_code: refCode, referred_by: referrerId } : row,
-            { onConflict: "id", ignoreDuplicates: true });
-
-  if (error && refCode) {
-    console.warn("[stripe-webhook] venta sin atribucion:", error.message);
-    ({ error } = await sb
-      .from("manual_sales")
-      .upsert(row, { onConflict: "id", ignoreDuplicates: true }));
-  }
-
-  if (error) {
-    console.error("[stripe-webhook] insert sale failed", error);
-  }
+  const nueva = await guardarVenta(sb, row, refCode, referrerId);
 
   if (referrerId) {
     const { error: comErr } = await sb.rpc("hgg_award_commission", {
@@ -300,10 +349,18 @@ async function handleSuccess(stripe: Stripe, intent: Stripe.PaymentIntent) {
       p_buyer_email: customerEmail || null,
       p_buyer_name: customerName || null,
       p_concept: productTitle || product.title,
-      p_base: Number(intent.metadata?.amountUsd) || product.basePrice,
+      p_base: montoVenta,
       p_pct: 10.0,
     });
-    if (comErr) console.error("[stripe-webhook] comision:", comErr.message);
+    if (comErr) {
+      console.error("[stripe-webhook] comision:", comErr.message);
+      await avisar("⚠️ Una comisión no se guardó", `<p>La venta ${esc(id)} quedó registrada, pero su comisión no. Revísala en Torre, ECOS, Comisiones.</p>`);
+    }
+  }
+  if (!nueva) return;
+  if (revisar) {
+    await avisar("⚠️ Venta por revisar", `<p>Entró un pago de <strong>${amountCharged} ${cur.toUpperCase()}</strong> por ${esc(productTitle || product.title)} y quedó guardado, pero ${esc(revisar)}.</p>
+<p>Mírala en la Torre, Ventas de la tienda. Referencia: ${esc(reference || intent.id)}</p>`);
   }
 
   // Confirmación al cliente con su siguiente paso, y aviso de la venta. Si el
@@ -361,8 +418,7 @@ async function handleEnlaceDePago(stripe: Stripe, intent: Stripe.PaymentIntent) 
     });
     sesion = lista.data[0];
   } catch (err) {
-    console.warn("[stripe-webhook] enlace: no se pudo leer la sesión", err);
-    return;
+    throw new Error(`enlace: no se pudo leer la sesión: ${err}`);
   }
   if (!sesion?.payment_link) return;
   // El primer mes de un enlace mensual también llega como pago suelto: lo
@@ -397,17 +453,8 @@ async function handleEnlaceDePago(stripe: Stripe, intent: Stripe.PaymentIntent) 
   };
 
   const { refCode, referrerId } = await quienLoTrajo(sb, undefined, email);
-  let { error } = await sb
-    .from("manual_sales")
-    .upsert(refCode ? { ...row, ref_code: refCode, referred_by: referrerId } : row,
-            { onConflict: "id", ignoreDuplicates: true });
-  if (error && refCode) {
-    ({ error } = await sb.from("manual_sales").upsert(row, { onConflict: "id", ignoreDuplicates: true }));
-  }
-  if (error) {
-    console.error("[stripe-webhook] enlace: insert sale failed", error);
-    return;
-  }
+  const nueva = await guardarVenta(sb, row, refCode, referrerId);
+  if (!nueva) return;
 
   // Solo el aviso interno: estos pagos ya los acordó Holman con la persona,
   // así que no se manda el correo de «compra confirmada» de la tienda.
@@ -530,12 +577,7 @@ async function handleCuota(stripe: Stripe, obj: any) {
     status: "Aprobado",
   };
   const { refCode, referrerId } = await quienLoTrajo(sb, md.ref, email);
-  let { error } = await sb.from("manual_sales")
-    .upsert(refCode ? { ...row, ref_code: refCode, referred_by: referrerId } : row, { onConflict: "id", ignoreDuplicates: true });
-  if (error && refCode) {
-    ({ error } = await sb.from("manual_sales").upsert(row, { onConflict: "id", ignoreDuplicates: true }));
-  }
-  if (error) console.error("[stripe-webhook] cuota sin guardar:", error.message);
+  const nueva = await guardarVenta(sb, row, refCode, referrerId);
 
   if (referrerId) {
     const { error: comErr } = await sb.rpc("hgg_award_commission", {
@@ -549,14 +591,19 @@ async function handleCuota(stripe: Stripe, obj: any) {
       p_base: base,
       p_pct: 10.0,
     });
-    if (comErr) console.error("[stripe-webhook] comision cuota:", comErr.message);
+    if (comErr) {
+      console.error("[stripe-webhook] comision cuota:", comErr.message);
+      await avisar("⚠️ Una comisión no se guardó", `<p>La cuota ${esc(id)} quedó registrada, pero su comisión no. Revísala en Torre, ECOS, Comisiones.</p>`);
+    }
   }
 
   // Última cuota: que no cobre ninguna más.
   if (numero >= total && !sub.cancel_at_period_end) {
-    try { await stripe.subscriptions.update(subId, { cancel_at_period_end: true }); }
-    catch (err) { console.error("[stripe-webhook] no se pudo cerrar la suscripción", subId, err); }
+    // Si no se cierra, Stripe cobraría una cuota de más: se lanza y se reintenta.
+    await stripe.subscriptions.update(subId, { cancel_at_period_end: true });
   }
+
+  if (!nueva) return;
 
   // Al cliente: la confirmación completa solo con la primera cuota.
   if (numero === 1 && email) {
@@ -625,8 +672,7 @@ async function sesionDeEnlace(stripe: Stripe, subId: string): Promise<Stripe.Che
     const sesion = lista.data[0];
     return sesion?.payment_link ? sesion : null;
   } catch (err) {
-    console.warn("[stripe-webhook] mensual: no se pudo leer la sesión", err);
-    return null;
+    throw new Error(`mensual: no se pudo leer la sesión: ${err}`);
   }
 }
 
@@ -672,17 +718,8 @@ async function handleMensualDeEnlace(stripe: Stripe, inv: any, subId: string) {
   };
 
   const { refCode, referrerId } = await quienLoTrajo(sb, undefined, email);
-  let { error } = await sb
-    .from("manual_sales")
-    .upsert(refCode ? { ...row, ref_code: refCode, referred_by: referrerId } : row,
-            { onConflict: "id", ignoreDuplicates: true });
-  if (error && refCode) {
-    ({ error } = await sb.from("manual_sales").upsert(row, { onConflict: "id", ignoreDuplicates: true }));
-  }
-  if (error) {
-    console.error("[stripe-webhook] mensual: insert sale failed", error);
-    return;
-  }
+  const nueva = await guardarVenta(sb, row, refCode, referrerId);
+  if (!nueva) return;
 
   const aviso = (Deno.env.get("HGG_AVISO_VENTAS") ?? "equipo@holmanglobalgroup.com").trim();
   if (aviso && aviso !== "no") {

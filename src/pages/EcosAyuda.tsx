@@ -85,6 +85,12 @@ export default function EcosAyuda() {
       </p>
 
       <h2>6. Mi prueba gratis y activar la membresía</h2>
+      {ECOS.enPausa ? (
+      <p>
+        Al crear tu cuenta entras gratis al plan Básico, sin tarjeta. Las clases en vivo están
+        en pausa y por ahora no se activan membresías nuevas: cuando vuelvan te avisamos por correo.
+      </p>
+      ) : (
       <p>
         Al crear tu cuenta entras gratis al plan Básico, sin tarjeta: la masterclass de
         cada mes, una clase en vivo de regalo y el grupo de WhatsApp. Para tener todo el
@@ -92,6 +98,7 @@ export default function EcosAyuda() {
         registras tu tarjeta, hoy no pagas nada y el primer cobro (${ECOS.priceUsd} al mes)
         es el día en que terminan tus {ECOS.pruebaDias} días. Si cancelas antes, no se te cobra.
       </p>
+      )}
 
       <h2>7. Recomendar el club y ganar comisión</h2>
       <p>

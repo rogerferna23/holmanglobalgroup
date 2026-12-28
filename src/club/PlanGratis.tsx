@@ -83,7 +83,7 @@ function Entrar({ s, ahora }: { s: EcosSession; ahora: number }) {
  */
 function ActivarPrueba() {
   const { member } = useClub();
-  if (!member?.prueba_guardada || member.status !== "pendiente" || member.prueba_hasta || member.stripe_subscription_id) return null;
+  if (ECOS.enPausa || !member?.prueba_guardada || member.status !== "pendiente" || member.prueba_hasta || member.stripe_subscription_id) return null;
   return (
     <section className="club-card gratis-prueba">
       <div>
@@ -145,8 +145,14 @@ function LoQueSeAbre() {
         </ul>
       </div>
       <div className="gratis-mas-cta">
-        <Link to={CLUB.activar} className="club-btn">Desbloquear todo el club</Link>
-        <small className="club-muted">${ECOS.priceUsd} al mes o ${ECOS.priceAnualUsd} al año · cancelas cuando quieras</small>
+        {ECOS.enPausa ? (
+          <p className="club-muted">Las clases están en pausa. Te avisamos por correo cuando se abra de nuevo.</p>
+        ) : (
+          <>
+            <Link to={CLUB.activar} className="club-btn">Desbloquear todo el club</Link>
+            <small className="club-muted">${ECOS.priceUsd} al mes o ${ECOS.priceAnualUsd} al año · cancelas cuando quieras</small>
+          </>
+        )}
       </div>
     </section>
   );
@@ -190,12 +196,12 @@ export function PlanGratis({ vista, parte }: { vista: "inicio" | "clases"; parte
         <header className="club-page-head">
           <p className="club-eyebrow">Tu plan Básico</p>
           <h1>Tus clases de regalo</h1>
-          <p className="club-page-sub">Cada mes tienes la masterclass y una clase en vivo de regalo con uno de los profesores.</p>
+          {!ECOS.enPausa && <p className="club-page-sub">Cada mes tienes la masterclass y una clase en vivo de regalo con uno de los profesores.</p>}
           <p className="club-page-sub club-tz">Las horas están en la tuya: <strong>{zonaHoraria()}</strong>.</p>
         </header>
         <ActivarPrueba />
         {loading ? <p className="club-muted">Cargando…</p> : lista.length === 0 ? (
-          <p className="club-muted">Tu próxima clase de regalo se publica pronto.</p>
+          <p className="club-muted">{ECOS.enPausa ? "Las clases están en pausa y vuelven pronto. Te avisamos por correo." : "Tu próxima clase de regalo se publica pronto."}</p>
         ) : (
           <ul className="club-sessions">
             {lista.map((s) => (
@@ -211,7 +217,7 @@ export function PlanGratis({ vista, parte }: { vista: "inicio" | "clases"; parte
             ))}
           </ul>
         )}
-        <p className="club-muted gratis-nota">Las demás clases de la semana, con su grabación, son de la membresía completa.</p>
+        <p className="club-muted gratis-nota" hidden={ECOS.enPausa}>Las demás clases de la semana, con su grabación, son de la membresía completa.</p>
         <LoQueSeAbre />
       </div>
     );
@@ -234,7 +240,7 @@ export function PlanGratis({ vista, parte }: { vista: "inicio" | "clases"; parte
                 </div>
               </>
             ) : (
-              <><p className="club-eyebrow">Tu plan Básico</p><h1 className="club-hero-title">Tu próxima clase de regalo se publica pronto.</h1></>
+              <><p className="club-eyebrow">Tu plan Básico</p><h1 className="club-hero-title">{ECOS.enPausa ? "Las clases vuelven pronto. Te avisamos por correo." : "Tu próxima clase de regalo se publica pronto."}</h1></>
             )}
           </div>
         </div>
@@ -247,8 +253,9 @@ export function PlanGratis({ vista, parte }: { vista: "inicio" | "clases"; parte
         <p className="club-eyebrow">Tu plan Básico</p>
         <h2>Bienvenido a la comunidad de ECOS</h2>
         <p className="club-page-sub">
-          Cada mes tienes la masterclass y una clase en vivo de regalo con uno de los profesores.
-          Ven, practica y llévate algo para aplicar ese mismo día.
+          {ECOS.enPausa
+            ? "Aquí tienes ECOS Life para tus hábitos y tus metas, y el grupo de la comunidad. Cuando vuelvan las clases de regalo te escribimos."
+            : "Cada mes tienes la masterclass y una clase en vivo de regalo con uno de los profesores. Ven, practica y llévate algo para aplicar ese mismo día."}
         </p>
       </header>
 

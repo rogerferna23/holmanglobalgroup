@@ -64,6 +64,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // ha fallado en vez de rebotar al login sin decir nada. La sesión sin perfil
   // no abre ninguna puerta: RLS sigue bloqueando todo del lado del servidor.
   const loadProfile = useCallback(async (userId: string) => {
+    // Con mala señal se conserva el perfil que ya había de esta misma cuenta: no
+    // se saca a nadie de lo que está haciendo. Lo que puede ver o cambiar lo
+    // sigue decidiendo la base (RLS), no este perfil.
+    const fallo = () => {
+      setProfile((p) => (p?.id === userId ? p : null));
+      setIssue("sin-conexion");
+    };
     const sb = getSupabase();
     try {
       const ctrl = new AbortController();
@@ -78,8 +85,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (error) {
         // Error real de Supabase (red, proyecto caído, tabla inexistente).
         console.warn("[auth] no se pudo consultar profiles", error);
-        setProfile(null);
-        setIssue("sin-conexion");
+        fallo();
         return;
       }
       if (!data) {
@@ -94,8 +100,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch (err) {
       // Timeout del AbortController o fallo de fetch.
       console.warn("[auth] error cargando profile", err);
-      setProfile(null);
-      setIssue("sin-conexion");
+      fallo();
     }
   }, []);
 

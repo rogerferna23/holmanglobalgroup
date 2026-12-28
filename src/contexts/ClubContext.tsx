@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { getSupabase } from "@/lib/supabase";
 import { SITE } from "@/lib/config";
 import { useAuth } from "@/contexts/AuthContext";
@@ -35,6 +35,8 @@ export type ClubContextValue = {
   member: EcosMember | null;
   progress: Progress;
   loading: boolean;
+  /** No se pudo leer la ficha (mala señal) y no hay una anterior que mostrar. */
+  sinConexion?: boolean;
   isActive: boolean;
   /** Afiliado aprobado en la Torre (no paga el club): ve Negocio con su código y sus números. */
   afiliado?: boolean;
@@ -87,13 +89,25 @@ export function ClubProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [afiliado, setAfiliado] = useState<{ ok: boolean; todas: boolean }>({ ok: false, todas: false });
 
+  const [sinConexion, setSinConexion] = useState(false);
+  // Supabase vuelve a avisar «sesión iniciada» cada vez que la pestaña se ve de
+  // nuevo. Todo depende del id de la persona, no del objeto de la sesión: si
+  // no, el panel se cerraba y se volvía a abrir y se perdía lo que escribía.
+  const userId = session?.user?.id ?? null;
+  const actual = useRef<string | null>(null);
+  // De quién es la ficha que se está mostrando.
+  const cargadoDe = useRef<string | null>(null);
+
   const loadProgress = useCallback(async () => {
     const { data } = await getSupabase().rpc("ecos_my_progress");
     if (data && typeof data === "object") setProgress({ ...EMPTY_PROGRESS, ...(data as Partial<Progress>) });
   }, []);
 
   const refresh = useCallback(async () => {
-    if (!session?.user) {
+    actual.current = userId;
+    if (!userId) {
+      cargadoDe.current = null;
+      setSinConexion(false);
       setMember(null);
       setProgress(EMPTY_PROGRESS);
       setAfiliado({ ok: false, todas: false });
@@ -101,27 +115,43 @@ export function ClubProvider({ children }: { children: ReactNode }) {
       return;
     }
     const sb = getSupabase();
-    const [{ data }, { data: ref }] = await Promise.all([
-      sb.from("ecos_members").select("*").eq("id", session.user.id).maybeSingle(),
+    const [{ data, error }, { data: ref, error: refError }] = await Promise.all([
+      sb.from("ecos_members").select("*").eq("id", userId).maybeSingle()
+        .then((r) => r, (e: unknown) => ({ data: null, error: e })),
       // Su propia fila de afiliado (la policy deja leer solo la suya).
-      sb.from("hgg_referrers").select("approved, todas").eq("id", session.user.id).maybeSingle()
-        .then((r) => r, () => ({ data: null })),
+      sb.from("hgg_referrers").select("approved, todas").eq("id", userId).maybeSingle()
+        .then((r) => r, (e: unknown) => ({ data: null, error: e })),
     ]);
+    // Mientras llegaba la respuesta cambió la cuenta: esta ya no sirve.
+    if (actual.current !== userId) return;
+    if (error) {
+      // Mala señal no es «sin membresía»: se conserva la última ficha.
+      console.warn("[ecos] no se pudo leer la ficha", error);
+      setSinConexion(cargadoDe.current !== userId);
+      setLoading(false);
+      return;
+    }
+    cargadoDe.current = userId;
+    setSinConexion(false);
     const r = ref as { approved?: boolean; todas?: boolean } | null;
-    setAfiliado({ ok: !!r?.approved, todas: !!r?.approved && !!r?.todas });
+    if (!refError) setAfiliado({ ok: !!r?.approved, todas: !!r?.approved && !!r?.todas });
     const m = (data as EcosMember | null) ?? null;
     setMember(m);
     // Profesores y cortesías también tienen avance: antes solo se cargaba a quien pagaba.
-    if (tieneAcceso(m)) await loadProgress();
+    if (tieneAcceso(m)) await loadProgress().then(() => undefined, () => undefined);
     else setProgress(EMPTY_PROGRESS);
     setLoading(false);
-  }, [session, loadProgress]);
+  }, [userId, loadProgress]);
 
   useEffect(() => {
     if (authLoading) return;
-    setLoading(true);
+    // «Abriendo el club…» solo la primera vez de cada cuenta.
+    if (cargadoDe.current !== userId) {
+      setMember(null);
+      setLoading(true);
+    }
     void refresh();
-  }, [authLoading, refresh]);
+  }, [authLoading, userId, refresh]);
 
   const signUp = useCallback(async (p: SignUpProfile) => {
     let sb: ReturnType<typeof getSupabase>;
@@ -179,7 +209,7 @@ export function ClubProvider({ children }: { children: ReactNode }) {
   return (
     <ClubContext.Provider
       value={{
-        member, progress, loading: authLoading || loading, isActive: tieneAcceso(member),
+        member, progress, loading: authLoading || loading, sinConexion, isActive: tieneAcceso(member),
         afiliado: afiliado.ok, afiliadoTodas: afiliado.todas,
         refresh, signUp, startCheckout, openPortal, updateProfile, markAttendance, markViewed, markReto,
       }}

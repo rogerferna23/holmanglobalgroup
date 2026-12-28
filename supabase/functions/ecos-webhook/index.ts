@@ -51,7 +51,12 @@ Deno.serve(async (req) => {
   const { error: dupe } = await db
     .from("ecos_webhook_events")
     .insert({ id: event.id, type: event.type });
-  if (dupe) return new Response("ya procesado", { status: 200 });
+  if (dupe?.code === "23505") return new Response("ya procesado", { status: 200 });
+  // Cualquier otro error (la base caída) no es «repetido»: que Stripe reintente.
+  if (dupe) {
+    console.error("[ecos-webhook] no se pudo anotar el evento", dupe);
+    return new Response("error", { status: 500 });
+  }
 
   try {
     switch (event.type) {
@@ -67,7 +72,7 @@ Deno.serve(async (req) => {
       case "customer.subscription.updated":
       case "customer.subscription.deleted": {
         const sub = await completo(event.data.object, "status", (id) => stripe.subscriptions.retrieve(id));
-        const userId = (sub.metadata?.user_id as string | undefined) ?? (await userIdFromCustomer(sub.customer as string));
+        const userId = await miembroDe(sub);
         if (userId) await applySubscription(userId, sub);
         break;
       }
@@ -76,7 +81,8 @@ Deno.serve(async (req) => {
         // Las cuotas de la tienda (Sentido y Marca) y los planes mensuales por
         // enlace de pago también son suscripciones, pero no son del club: las
         // registra stripe-webhook.
-        if (await esCuotaDeTienda(inv)) break;
+        // Una factura sin suscripción (las que Holman manda a mano) tampoco es del club.
+        if (!invoiceSubscriptionId(inv) || await esCuotaDeTienda(inv)) break;
         await recordPayment(inv);
         await causarComision(inv);
         await creditReferrerIfDue(inv);
@@ -84,7 +90,10 @@ Deno.serve(async (req) => {
       }
       case "invoice.payment_failed": {
         const inv = await completo(event.data.object, "customer", (id) => stripe.invoices.retrieve(id));
-        const userId = await userIdFromCustomer(inv.customer as string);
+        // Solo la suscripción del club pausa el club: una factura suelta o el
+        // mensual de otro producto con la misma tarjeta no cuentan.
+        const subId = invoiceSubscriptionId(inv);
+        const userId = subId ? await miembroDe(await stripe.subscriptions.retrieve(subId)) : null;
         if (userId) {
           const { data: cur } = await db.from("ecos_members").select("inactive_since").eq("id", userId).maybeSingle();
           await db.from("ecos_members").update({
@@ -142,6 +151,28 @@ async function esCuotaDeTienda(inv: any): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+/**
+ * De qué miembro es esta suscripción, o null si no toca su acceso: porque es de
+ * la tienda o de DelegaWork, o porque es una vieja del club y ya tiene otra.
+ * (Dic 2026: antes bastaba con que coincidiera el cliente de Stripe, y cancelar
+ * otro producto le quitaba el VIP a un miembro al día.)
+ */
+// deno-lint-ignore no-explicit-any
+async function miembroDe(sub: any): Promise<string | null> {
+  if (sub?.metadata?.hgg_tipo) return null;
+  const delMetadata = sub.metadata?.user_id as string | undefined;
+  const { data, error } = await db
+    .from("ecos_members")
+    .select("id, stripe_subscription_id")
+    .eq(delMetadata ? "id" : "stripe_customer_id", delMetadata ?? sub.customer)
+    .maybeSingle();
+  if (error) throw new Error(`ecos_members: ${error.message}`);
+  if (data?.stripe_subscription_id === sub.id) return data.id;
+  // No es la que tiene guardada: solo cuenta si es una del club y está activa
+  // (acaba de entrar o volvió).
+  return delMetadata && statusFromStripe(sub.status) === "activo" ? delMetadata : null;
 }
 
 async function userIdFromCustomer(customerId: string): Promise<string | null> {

@@ -8799,3 +8799,6 @@ strong.proc-sube { font-size: inherit; }
   .tpg-nombre { font-size: 16px; }
   .tpg-detalle { font-size: 13px; }
 }
+
+/* Aviso de clases en pausa, bajo el botón del hero de ECOS (ECOS.enPausa) */
+.ecos-hero-pausa { margin: 18px 0 0; max-width: 46ch; font-size: 14px; line-height: 1.6; color: rgba(255, 255, 255, 0.82); }

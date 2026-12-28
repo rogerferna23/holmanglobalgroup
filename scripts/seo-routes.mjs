@@ -258,11 +258,10 @@ export const PUBLIC_ROUTES = [
     path: "/masterclass",
     priority: "0.7",
     changefreq: "weekly",
-    title: "Masterclass gratuita: Música que sana · Holman Global Group",
+    // Sin tema ni fecha: así no queda vencida cuando pasa la clase.
+    title: "Masterclass gratuita con Holman Orjuela · Holman Global Group",
     description:
-      "Clase en vivo y gratuita con Holman Orjuela, viernes 4 de diciembre, 8 p. m. Miami: cómo usar la música para calmar la ansiedad, soltar el estrés y levantar el ánimo.",
-    image: "/masterclass/og.jpg",
-    imageAlt: "Masterclass gratuita de Holman Orjuela: Música que sana",
+      "Clases en vivo y gratuitas de Holman Orjuela sobre mentalidad, comunicación y negocio. Mira cuál es la próxima y reserva tu lugar.",
   },
   {
     // La colección de cursos, talleres y clases (pago en Hotmart). Pública.

@@ -66,7 +66,7 @@ export default function EcosEntrar() {
   const [cuentaLista, setCuentaLista] = useState(false);
   // Dic 2026: al crear la cuenta se elige plan. Básico = gratis y sin tarjeta.
   // VIP = 7 días gratis CON tarjeta: al terminar el registro va a /ecos/activar.
-  const [planElegido, setPlanElegido] = useState<"basico" | "vip">(() => (params.get("plan") === "vip" ? "vip" : "basico"));
+  const [planElegido, setPlanElegido] = useState<"basico" | "vip">(() => (params.get("plan") === "vip" && !ECOS.enPausa ? "vip" : "basico"));
 
   // Invitación para quien va a dar clase: crea su cuenta y para ahí. No le
   // corresponde pagar. El enlace no da acceso por sí solo —eso lo decide Holman
@@ -198,10 +198,12 @@ export default function EcosEntrar() {
               {comoProfesor && mode === "crear"
                 ? "Das una de las materias, así que no pagas nada. Crea tu cuenta y avísale a Holman para que te abra el acceso."
                 : mode === "crear"
-                ? "Crear tu cuenta es gratis. Elige tu plan y cuéntanos quién eres: así te llamamos por tu nombre en la sala y la comunidad sabe a qué te dedicas."
+                ? ECOS.enPausa
+                  ? "Entras gratis al plan Básico, sin tarjeta. Las clases en vivo están en pausa: con tu cuenta creada te avisamos cuando vuelvan."
+                  : "Crear tu cuenta es gratis. Elige tu plan y cuéntanos quién eres: así te llamamos por tu nombre en la sala y la comunidad sabe a qué te dedicas."
                 : mode === "enlace"
                 ? "Escribe el correo con el que te registraste y te mandamos un botón para entrar de un toque."
-                : "Tu panel te espera con las clases de la semana."}
+                : ECOS.enPausa ? "Tu panel te espera." : "Tu panel te espera con las clases de la semana."}
             </p>
 
             {mode === "crear" && !comoProfesor && invita && (
@@ -212,7 +214,7 @@ export default function EcosEntrar() {
             )}
 
             <form onSubmit={onSubmit} className="club-form">
-              {mode === "crear" && !comoProfesor && (
+              {mode === "crear" && !comoProfesor && !ECOS.enPausa && (
                 <div className="club-plans" role="radiogroup" aria-label="Tu plan">
                   <button type="button" role="radio" aria-checked={planElegido === "basico"} className={`club-plan${planElegido === "basico" ? " active" : ""}`} onClick={() => setPlanElegido("basico")}>
                     <span className="club-plan-name">Básico</span>
@@ -272,7 +274,7 @@ export default function EcosEntrar() {
                 </button>
               )}
               {mode === "crear" && !comoProfesor && planElegido === "basico" && (
-                <p className="club-form-nota">Entras gratis y sin tarjeta. Cuando quieras, empiezas el VIP desde tu panel.</p>
+                <p className="club-form-nota">Entras gratis y sin tarjeta.{ECOS.enPausa ? "" : " Cuando quieras, empiezas el VIP desde tu panel."}</p>
               )}
               {mode === "crear" && !comoProfesor && planElegido === "vip" && (
                 <p className="club-form-nota">Al crear tu cuenta registras tu tarjeta: hoy no pagas nada y el primer cobro es en {ECOS.pruebaDias} días{founder ? ", con precio de fundador" : ""}. Si cancelas antes, no se te cobra.</p>

@@ -210,7 +210,7 @@ export default function OfertaPage() {
         <div>
           <p className="of-etiqueta">¿Prefieres un paso más pequeño?</p>
           <h2>ECOS Business Club</h2>
-          <p>Clases en vivo de ventas, marketing y oratoria cada semana. Entras gratis al plan Básico y pruebas el VIP {ECOS.pruebaDias} días; después, $47 al mes mientras sigas activo.</p>
+          <p>{ECOS.enPausa ? "Ventas, marketing y oratoria en comunidad. El plan Básico es gratis; las clases en vivo vuelven pronto." : `Clases en vivo de ventas, marketing y oratoria cada semana. Entras gratis al plan Básico y pruebas el VIP ${ECOS.pruebaDias} días; después, $${ECOS.priceUsd} al mes mientras sigas activo.`}</p>
         </div>
         <Link className="ag-btn ag-btn-2" to={CLUB.landing}>Conocer el club</Link>
       </section>
