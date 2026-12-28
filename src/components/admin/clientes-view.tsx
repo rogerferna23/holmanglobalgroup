@@ -170,7 +170,7 @@ function Detalle({ programa: p, sesiones, compromisos, mediciones, escribir, sub
   async function empezarSesion() {
     if (sinTerminar) { setAbiertoId(sinTerminar.id); return; }
     setCreando(true);
-    const a = await cuaderno.crear(`Sesión ${sesiones.length + 1}`, sesiones.length === 0 ? "primera" : "seguimiento");
+    const a = await cuaderno.crear(`Sesión ${sesiones.length + 1}`);
     setCreando(false);
     if (a) setAbiertoId(a.id);
     else setTab("sesiones"); // ahí se ve el error

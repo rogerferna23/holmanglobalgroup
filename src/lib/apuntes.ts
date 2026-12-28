@@ -1,6 +1,7 @@
 /**
  * Cuaderno de sesión (dic 2026): los apuntes privados de Holman mientras
- * atiende a un cliente, con una plantilla que le da orden a la sesión.
+ * atiende a un cliente. La hoja va dividida en cuatro bloques de texto libre,
+ * como un cuaderno: objetivo, contenido, creencias y cierre.
  *
  * Solo los ve la Torre (RLS de administrador en hgg_apuntes_sesion); el cliente
  * nunca. Al terminar se copian como texto y, junto con la transcripción de
@@ -13,21 +14,60 @@ import {
   type Compromiso, type Programa, type ProcesoData, type SesionPrograma,
 } from "@/lib/proceso";
 
-export type Marca = "compromiso" | "clave" | "volver";
-export type Linea = { id: string; texto: string; marca: Marca | null };
-export type PreguntaPropia = { id: string; texto: string; hecha: boolean };
+export type BloqueId = "objetivo" | "contenido" | "creencias" | "cierre";
+export type Contenido = Record<BloqueId, string>;
 
-export type SeccionId = "llegada" | "repaso" | "tema" | "exploracion" | "hallazgos" | "compromisos" | "cierre";
-export type PlantillaId = "primera" | "seguimiento" | "final";
+export const BLOQUES: { id: BloqueId; titulo: string; ayuda: string }[] = [
+  { id: "objetivo", titulo: "Objetivo", ayuda: "Para qué es esta sesión" },
+  { id: "contenido", titulo: "Contenido", ayuda: "Tus anotaciones" },
+  { id: "creencias", titulo: "Creencias", ayuda: "Lo que cree de sí y de su situación" },
+  { id: "cierre", titulo: "Cierre", ayuda: "Con qué se va y a qué se compromete" },
+];
 
-export type Contenido = {
-  plantilla: PlantillaId;
-  secciones: Partial<Record<SeccionId, Linea[]>>;
-  /** Preguntas de la plantilla que ya hizo. */
-  vistas: string[];
-  /** Las que él preparó para esta sesión. */
-  preguntas: PreguntaPropia[];
+const hojaVacia = (): Contenido => ({ objetivo: "", contenido: "", creencias: "", cierre: "" });
+
+/** Una línea que empieza con estrella es un punto importante. */
+export const ESTRELLA = "★ ";
+
+/** Pone o quita la estrella en la línea donde está el cursor. */
+export function alternarEstrella(texto: string, cursor: number): { texto: string; cursor: number } {
+  const ini = texto.lastIndexOf("\n", cursor - 1) + 1;
+  return texto.startsWith(ESTRELLA, ini)
+    ? { texto: texto.slice(0, ini) + texto.slice(ini + ESTRELLA.length), cursor: Math.max(ini, cursor - ESTRELLA.length) }
+    : { texto: texto.slice(0, ini) + ESTRELLA + texto.slice(ini), cursor: cursor + ESTRELLA.length };
+}
+
+/** Las líneas de un bloque, sin guiones, viñetas ni estrella. */
+export const lineasDe = (t: string) => t.split("\n").map((l) => l.replace(/^\s*[-•*★]\s*/, "").trim()).filter(Boolean);
+const importantes = (c: Contenido) =>
+  c.contenido.split("\n").filter((l) => l.trim().startsWith("★")).flatMap(lineasDe);
+
+/** La primera versión de la hoja (28 dic 2026): líneas marcadas dentro de siete secciones. */
+type HojaVieja = {
+  secciones: Record<string, { texto: string; marca: "compromiso" | "clave" | "volver" | null }[] | undefined>;
+  preguntas?: { texto: string }[];
 };
+
+/** Lee cualquier hoja guardada; las de la primera versión pasan a los cuatro bloques sin perder texto. */
+export function leerContenido(c: unknown): Contenido {
+  if (!c || typeof c !== "object") return hojaVacia();
+  if (!("secciones" in c)) return { ...hojaVacia(), ...(c as Partial<Contenido>) };
+  const { secciones, preguntas = [] } = c as HojaVieja;
+  const out: Record<BloqueId, string[]> = { objetivo: [], contenido: [], creencias: [], cierre: [] };
+  for (const s of ["llegada", "repaso", "tema", "exploracion", "hallazgos", "compromisos", "cierre"]) {
+    const bloque: BloqueId = s === "tema" ? "objetivo" : s === "compromisos" || s === "cierre" ? "cierre" : "contenido";
+    for (const l of secciones[s] ?? []) {
+      const t = l.texto.trim();
+      if (!t) continue;
+      if (l.marca === "compromiso") out.cierre.push(t);
+      else if (l.marca === "volver") out.cierre.push(`Por retomar: ${t}`);
+      else out[bloque].push(l.marca === "clave" && bloque === "contenido" ? ESTRELLA + t : t);
+    }
+  }
+  for (const q of preguntas) if (q.texto.trim()) out.contenido.push(`Pregunta: ${q.texto.trim()}`);
+  return { objetivo: out.objetivo.join("\n"), contenido: out.contenido.join("\n"), creencias: out.creencias.join("\n"), cierre: out.cierre.join("\n") };
+}
+const leerApunte = (a: Apunte): Apunte => ({ ...a, contenido: leerContenido(a.contenido) });
 
 export type Apunte = {
   id: string;
@@ -46,99 +86,27 @@ export type Apunte = {
 /** De quién es un apunte: su ficha, o solo el nombre. Los dos en null = por asignar. */
 export type DuenoApunte = Pick<Apunte, "programa_id" | "persona">;
 
-export const MARCAS: { id: Marca; label: string }[] = [
-  { id: "compromiso", label: "Compromiso" },
-  { id: "clave", label: "Frase clave" },
-  { id: "volver", label: "Volver a esto" },
-];
-
-type Seccion = { id: SeccionId; titulo: string; preguntas: string[] };
-
-/**
- * Las tres plantillas usan las mismas secciones con otras preguntas: así se
- * puede cambiar de plantilla a mitad de sesión sin perder nada de lo escrito.
- */
-export const PLANTILLAS: Record<PlantillaId, { label: string; secciones: Seccion[] }> = {
-  seguimiento: {
-    label: "Seguimiento",
-    secciones: [
-      { id: "llegada", titulo: "Cómo llega hoy", preguntas: ["¿Cómo estás llegando a esta sesión?", "¿Qué fue lo mejor desde la última vez?"] },
-      { id: "repaso", titulo: "Repaso de compromisos", preguntas: ["¿Qué cumpliste y qué aprendiste al hacerlo?", "¿Qué quedó pendiente y qué lo frenó?"] },
-      { id: "tema", titulo: "Tema de hoy", preguntas: ["¿Qué quieres trabajar hoy?", "¿Cómo sabrás que esta sesión te sirvió?"] },
-      { id: "exploracion", titulo: "Exploración", preguntas: ["¿Qué está pasando de verdad con esto?", "¿Qué has intentado hasta ahora?", "¿Qué estás creyendo sobre ti en esa situación?", "¿Qué harías si supieras que va a salir bien?"] },
-      { id: "hallazgos", titulo: "Lo que descubrió", preguntas: ["¿De qué te das cuenta?", "¿Qué cambia ahora que lo ves así?"] },
-      { id: "compromisos", titulo: "Compromisos nuevos", preguntas: ["¿Qué vas a hacer y para qué día?", "¿Cómo sabremos que lo cumpliste?"] },
-      { id: "cierre", titulo: "Cierre", preguntas: ["¿Con qué te vas hoy?", "¿Cuándo es la próxima sesión?"] },
-    ],
-  },
-  primera: {
-    label: "Primera sesión",
-    secciones: [
-      { id: "llegada", titulo: "Quién es y cómo llega", preguntas: ["¿Qué te trajo hasta aquí?", "¿Por qué ahora?"] },
-      { id: "repaso", titulo: "Su punto de partida", preguntas: ["¿Cómo está hoy tu vida y tu negocio?", "¿Qué área te pide más atención?"] },
-      { id: "tema", titulo: "Su meta a 90 días", preguntas: ["¿Qué quieres lograr en 90 días?", "¿Para qué lo quieres?", "¿Cómo se ve ese resultado, en algo que podamos medir?"] },
-      { id: "exploracion", titulo: "Mentalidad y habilidades", preguntas: ["¿Qué te ha frenado hasta hoy?", "¿Qué piensas de ti cuando te imaginas lográndolo?", "¿Qué necesitas aprender para llegar?"] },
-      { id: "hallazgos", titulo: "Lo que descubrió", preguntas: ["¿De qué te das cuenta?"] },
-      { id: "compromisos", titulo: "Primeros compromisos", preguntas: ["¿Cuál es el primer paso y para qué día?", "¿Cómo sabremos que lo cumpliste?"] },
-      { id: "cierre", titulo: "Cierre", preguntas: ["¿Con qué te vas hoy?", "¿Cuándo es la próxima sesión?"] },
-    ],
-  },
-  final: {
-    label: "Cierre del programa",
-    secciones: [
-      { id: "llegada", titulo: "Cómo llega hoy", preguntas: ["¿Cómo te sientes al llegar al final de este camino?"] },
-      { id: "repaso", titulo: "Lo que logró", preguntas: ["¿Qué de tu meta lograste?", "¿Qué lograste que no esperabas?"] },
-      { id: "tema", titulo: "Antes y ahora", preguntas: ["¿Qué es distinto en ti frente al primer día?", "¿Cómo está hoy tu Rueda de la Vida?"] },
-      { id: "exploracion", titulo: "Lo que sigue", preguntas: ["¿Cuál es tu próxima meta?", "¿Qué necesitas para sostener lo que ya lograste?"] },
-      { id: "hallazgos", titulo: "Lo que descubrió", preguntas: ["¿Qué fue lo más importante que aprendiste?"] },
-      { id: "compromisos", titulo: "Compromisos para seguir", preguntas: ["¿Qué hábitos se quedan contigo?", "¿Qué vas a hacer en los próximos 30 días?"] },
-      { id: "cierre", titulo: "Cierre", preguntas: ["¿Me regalas unas palabras sobre tu experiencia?", "¿A quién conoces que le serviría este proceso?"] },
-    ],
-  },
-};
-
-export const nuevaLinea = (): Linea => ({ id: newId("lin"), texto: "", marca: null });
-
 /** La fecha de hoy en la hora del computador (de noche, la de UTC ya es mañana). */
 function hoyLocal(): string {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-/** Todas las líneas con algo escrito, en el orden de la plantilla. */
-export function lineasEscritas(c: Contenido): Linea[] {
-  return PLANTILLAS[c.plantilla].secciones.flatMap((s) => c.secciones[s.id] ?? []).filter((l) => l.texto.trim());
-}
-
 /** Los apuntes como texto, para pegarlos junto a la transcripción. */
 export function apunteComoTexto(a: Apunte, p: Programa | null, pendientes: Compromiso[]): string {
   const c = a.contenido;
-  const plantilla = PLANTILLAS[c.plantilla];
   const out = [
     "APUNTES DE SESIÓN (privados de Holman)",
     `Persona: ${p?.nombre ?? a.persona ?? "por asignar"}`,
     ...(p ? [`Programa: ${p.titulo}`] : []),
-    `Sesión: ${a.titulo}, ${fechaCorta(a.fecha)} de ${a.fecha.slice(0, 4)} (${plantilla.label})`,
+    `Sesión: ${a.titulo}, ${fechaCorta(a.fecha)} de ${a.fecha.slice(0, 4)}`,
   ];
   if (p?.meta) out.push(`Meta a 90 días: ${p.meta}`);
   if (pendientes.length) {
     out.push("", "COMPROMISOS QUE TRAÍA PENDIENTES");
     for (const x of pendientes) out.push(`- ${x.texto}${x.fecha_limite ? ` (para el ${fechaCorta(x.fecha_limite)})` : ""}`);
   }
-  for (const s of plantilla.secciones) {
-    const lineas = (c.secciones[s.id] ?? []).filter((l) => l.texto.trim());
-    if (!lineas.length) continue;
-    out.push("", s.titulo.toUpperCase());
-    for (const l of lineas) {
-      const marca = MARCAS.find((m) => m.id === l.marca);
-      out.push(`- ${marca ? `[${marca.label}] ` : ""}${l.texto.trim()}`);
-    }
-  }
-  const propias = c.preguntas.filter((q) => q.texto.trim());
-  if (propias.length) {
-    out.push("", "PREGUNTAS QUE PREPARÉ");
-    for (const q of propias) out.push(`- ${q.texto.trim()} (${q.hecha ? "hecha" : "sin hacer"})`);
-  }
+  for (const b of BLOQUES) if (c[b.id].trim()) out.push("", b.titulo.toUpperCase(), c[b.id].trim());
   return out.join("\n");
 }
 
@@ -168,22 +136,21 @@ export type Encuentro = {
   resumen: string | null;
   sesion: SesionPrograma | null;
   apunte: Apunte | null;
+  /** Las líneas con estrella. */
   claves: string[];
+  /** Los del acta. Lo que anotó él está en el cierre. */
   compromisos: { texto: string; hecho: boolean }[];
-  volver: string[];
+  hoja: Contenido;
 };
 
 function armarEncuentros(sesiones: SesionPrograma[], compromisos: Compromiso[], apuntes: Apunte[]): Encuentro[] {
   const libres = [...apuntes];
   const armar = (sesion: SesionPrograma | null, apunte: Apunte | null): Encuentro => {
-    const lineas = apunte ? lineasEscritas(apunte.contenido) : [];
-    const de = (m: Marca) => lineas.filter((l) => l.marca === m).map((l) => l.texto.trim());
-    // Los del acta mandan; los del cuaderno se muestran mientras no haya acta.
-    const oficiales = sesion ? compromisos.filter((c) => c.sesion_id === sesion.id) : [];
+    const hoja = apunte?.contenido ?? hojaVacia();
     return {
       clave: sesion?.id ?? apunte!.id, fecha: sesion?.fecha ?? apunte!.fecha, titulo: sesion?.titulo ?? apunte!.titulo,
-      resumen: sesion?.resumen || apunte?.resumen || null, sesion, apunte, claves: de("clave"), volver: de("volver"),
-      compromisos: oficiales.length ? oficiales.map((c) => ({ texto: c.texto, hecho: c.hecho })) : de("compromiso").map((texto) => ({ texto, hecho: false })),
+      resumen: sesion?.resumen || apunte?.resumen || null, sesion, apunte, claves: importantes(hoja), hoja,
+      compromisos: sesion ? compromisos.filter((c) => c.sesion_id === sesion.id).map((c) => ({ texto: c.texto, hecho: c.hecho })) : [],
     };
   };
   const conActa = sesiones.map((s) => {
@@ -231,7 +198,7 @@ export function respaldar(a: Apunte) {
 export function leerRespaldo(id: string): Apunte | null {
   try {
     const t = localStorage.getItem(claveLocal(id));
-    return t ? (JSON.parse(t) as Apunte) : null;
+    return t ? leerApunte(JSON.parse(t) as Apunte) : null;
   } catch { return null; }
 }
 export function borrarRespaldo(id: string) {
@@ -248,7 +215,7 @@ export const ApuntesMockContext = createContext<Apunte[]>([]);
 export function useApuntes(programaId: string | null) {
   const mock = useContext(ProcesoMockContext);
   const ejemplo = useContext(ApuntesMockContext);
-  const [apuntes, setApuntes] = useState<Apunte[]>(() => (mock ? ejemplo.filter((a) => !programaId || a.programa_id === programaId) : []));
+  const [apuntes, setApuntes] = useState<Apunte[]>(() => (mock ? ejemplo.filter((a) => !programaId || a.programa_id === programaId).map(leerApunte) : []));
   const [loading, setLoading] = useState(!mock);
   const [error, setError] = useState<string | null>(null);
 
@@ -262,7 +229,7 @@ export function useApuntes(programaId: string | null) {
           .order("fecha", { ascending: false }).order("created_at", { ascending: false });
         if (!vivo) return;
         setError(e ? explicar(e.message) : null);
-        setApuntes((data ?? []) as Apunte[]);
+        setApuntes(((data ?? []) as Apunte[]).map(leerApunte));
       } catch (e) {
         if (vivo) setError(e instanceof Error ? e.message : String(e));
       } finally {
@@ -272,10 +239,10 @@ export function useApuntes(programaId: string | null) {
     return () => { vivo = false; };
   }, [mock, programaId]);
 
-  const crear = useCallback(async (titulo: string, plantilla: PlantillaId, de: DuenoApunte = { programa_id: programaId, persona: null }): Promise<Apunte | null> => {
+  const crear = useCallback(async (titulo: string, de: DuenoApunte = { programa_id: programaId, persona: null }): Promise<Apunte | null> => {
     const a: Apunte = {
       id: newId("apu"), ...de, resumen: null, fecha: hoyLocal(), titulo, estado: "abierto",
-      contenido: { plantilla, secciones: {}, vistas: [], preguntas: [] },
+      contenido: hojaVacia(),
     };
     if (!mock) {
       const { error: e } = await getSupabase().from("hgg_apuntes_sesion").insert(a);

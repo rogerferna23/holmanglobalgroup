@@ -1,17 +1,17 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
-  MARCAS, PLANTILLAS, apunteComoTexto, armarPersonas, borrarRespaldo, leerRespaldo, lineasEscritas, mismoNombre, nuevaLinea, personaDe, respaldar,
-  type Apunte, type Contenido, type DatosSesiones, type DuenoApunte, type Linea, type Persona, type PlantillaId, type SeccionId,
+  BLOQUES, alternarEstrella, apunteComoTexto, armarPersonas, borrarRespaldo, leerRespaldo, lineasDe, mismoNombre, personaDe, respaldar,
+  type Apunte, type BloqueId, type DatosSesiones, type DuenoApunte, type Persona,
 } from "@/lib/apuntes";
-import { fechaCorta, newId } from "@/lib/proceso";
+import { fechaCorta } from "@/lib/proceso";
 
 type Guardado = "guardado" | "guardando" | "error";
 
 /**
  * Cuaderno de sesión: hoja a pantalla completa para tener al lado de Zoom.
- * A la izquierda la guía del cliente (arriba y plegable si la ventana es
- * angosta) y en el centro la plantilla. Son apuntes privados de Holman.
+ * Cuatro bloques de texto libre, como un cuaderno; lo que hablaron la última
+ * vez se abre a un lado solo cuando lo pide. Son apuntes privados de Holman.
  * Con `elegible` se escoge de quién es la sesión, antes, durante o al final.
  */
 export function CuadernoSesion({ inicial, datos, elegible = false, guardar, cerrar }: {
@@ -27,11 +27,9 @@ export function CuadernoSesion({ inicial, datos, elegible = false, guardar, cerr
   const [error, setError] = useState<string | null>(null);
   const [final, setFinal] = useState(false);
   const [copiado, setCopiado] = useState<"si" | "no" | null>(null);
-  const [propia, setPropia] = useState("");
-  const [enfocar, setEnfocar] = useState<string | null>(null);
+  const [guia, setGuia] = useState(false);
 
   const c = apunte.contenido;
-  const plantilla = PLANTILLAS[c.plantilla];
   const p = datos.programas.find((x) => x.id === apunte.programa_id) ?? null;
   const nombre = p?.nombre ?? apunte.persona;
   const pendientes = datos.compromisos.filter((x) => p && x.programa_id === p.id && !x.hecho);
@@ -108,30 +106,10 @@ export function CuadernoSesion({ inicial, datos, elegible = false, guardar, cerr
     // Solo se numera si él no le ha puesto título.
     setApunte((a) => ({ ...a, ...d, titulo: /^Sesión( \d+)?$/.test(a.titulo) ? `Sesión ${n}` : a.titulo }));
   }
-  const cambiar = (f: (x: Contenido) => Contenido) => setApunte((a) => ({ ...a, contenido: f(a.contenido) }));
-  const cambiarLineas = (s: SeccionId, f: (xs: Linea[]) => Linea[]) =>
-    cambiar((x) => ({ ...x, secciones: { ...x.secciones, [s]: f(x.secciones[s] ?? []) } }));
-  const alternarVista = (q: string) =>
-    cambiar((x) => ({ ...x, vistas: x.vistas.includes(q) ? x.vistas.filter((v) => v !== q) : [...x.vistas, q] }));
+  const escribir = (b: BloqueId, t: string) => setApunte((a) => ({ ...a, contenido: { ...a.contenido, [b]: t } }));
 
-  function agregarPropia() {
-    const t = propia.trim();
-    if (!t) return;
-    cambiar((x) => ({ ...x, preguntas: [...x.preguntas, { id: newId("preg"), texto: t, hecha: false }] }));
-    setPropia("");
-  }
-
-  function quitarMarca(id: string) {
-    cambiar((x) => ({
-      ...x,
-      secciones: Object.fromEntries(Object.entries(x.secciones).map(([k, ls]) => [k, ls.map((l) => (l.id === id ? { ...l, marca: null } : l))])),
-    }));
-  }
-
-  const volver = lineasEscritas(c).filter((l) => l.marca === "volver");
   const ultima = personaDe(personas, apunte, datos.programas)?.encuentros.find((e) => e.apunte?.id !== apunte.id && e.fecha <= apunte.fecha) ?? null;
-  const quedoPendiente = ultima?.volver ?? [];
-  const angosta = typeof window !== "undefined" && window.innerWidth < 960;
+  const primerNombre = nombre?.split(" ")[0];
 
   return createPortal(
     <div className="cu" role="dialog" aria-modal="true" aria-label={nombre ? `Cuaderno de sesión de ${nombre}` : "Cuaderno de sesión"}>
@@ -145,92 +123,39 @@ export function CuadernoSesion({ inicial, datos, elegible = false, guardar, cerr
           {estado === "guardado" ? "✓ Guardado" : estado === "guardando" ? "Guardando…" : "Sin conexión: guardado en este computador"}
         </span>
         <div className="cu-acciones">
+          {nombre && <button type="button" className="cu-btn" aria-expanded={guia} onClick={() => setGuia((g) => !g)}>{guia ? "Ocultar repaso" : "Repaso"}</button>}
           <button type="button" className="cu-btn" onClick={() => void salir()}>Salir</button>
           <button type="button" className="cu-btn cu-btn-oro" onClick={() => void terminar()}>Terminar sesión</button>
         </div>
       </header>
       {error && <p className="cu-error">{error}</p>}
 
-      <div className="cu-cuerpo">
-        <details className="cu-guia" open={!angosta}>
-          <summary>{nombre ? `Guía de ${nombre.split(" ")[0]}` : "Mi guía"}</summary>
-          {!nombre && <p className="cu-suave cu-sin">Cuando elijas la persona, aquí aparece lo que hablaron la última vez.</p>}
-          {p && <section>
-            <h3>Su meta a 90 días</h3>
-            <p>{p.meta || "Todavía no tiene meta escrita."}</p>
-            {p.sentido && <p className="cu-suave">Su para qué: {p.sentido}</p>}
-          </section>}
-          {p && <section>
-            <h3>Compromisos pendientes</h3>
-            {pendientes.length ? (
-              <ul>{pendientes.map((x) => <li key={x.id}>{x.texto}{x.fecha_limite && <small> para el {fechaCorta(x.fecha_limite)}</small>}</li>)}</ul>
-            ) : <p className="cu-suave">Ninguno.</p>}
-          </section>}
-          {ultima && (
-            <section>
-              <h3>La última vez</h3>
-              <p>{ultima.titulo}, {fechaCorta(ultima.fecha)}</p>
-              {ultima.resumen && <p className="cu-suave cu-resumen">{ultima.resumen}</p>}
-              {ultima.claves.length > 0 && <ul>{ultima.claves.map((t, i) => <li key={i}>{t}</li>)}</ul>}
-              {!p && ultima.compromisos.length > 0 && <><h3 className="cu-sub">Se comprometió a</h3><ul>{ultima.compromisos.map((x, i) => <li key={i}>{x.texto}</li>)}</ul></>}
-            </section>
-          )}
-          {quedoPendiente.length > 0 && (
-            <section>
-              <h3>Quedó por retomar</h3>
-              <ul>{quedoPendiente.map((t, i) => <li key={i}>{t}</li>)}</ul>
-            </section>
-          )}
-          <section>
-            <h3>Mis preguntas para hoy</h3>
-            {c.preguntas.map((q) => (
-              <div key={q.id} className="cu-propia">
-                <label className={`cu-preg${q.hecha ? " is-hecha" : ""}`}>
-                  <input type="checkbox" checked={q.hecha} onChange={() => cambiar((x) => ({ ...x, preguntas: x.preguntas.map((y) => (y.id === q.id ? { ...y, hecha: !y.hecha } : y)) }))} />
-                  <span>{q.texto}</span>
-                </label>
-                <button type="button" className="cu-quitar" aria-label={`Quitar «${q.texto}»`} onClick={() => cambiar((x) => ({ ...x, preguntas: x.preguntas.filter((y) => y.id !== q.id) }))}>×</button>
-              </div>
-            ))}
-            <form className="cu-nueva" onSubmit={(e) => { e.preventDefault(); agregarPropia(); }}>
-              <input aria-label="Nueva pregunta" value={propia} onChange={(e) => setPropia(e.target.value)} placeholder="Escribe una pregunta" />
-              <button type="submit" className="cu-btn">Agregar</button>
-            </form>
-          </section>
-          {volver.length > 0 && (
-            <section className="cu-volver">
-              <h3>Volver a esto</h3>
-              {volver.map((l) => (
-                <label key={l.id} className="cu-preg">
-                  <input type="checkbox" checked={false} onChange={() => quitarMarca(l.id)} />
-                  <span>{l.texto}</span>
-                </label>
-              ))}
-              <p className="cu-suave">Márcalo cuando ya lo hayan hablado.</p>
-            </section>
-          )}
-        </details>
+      <div className={`cu-cuerpo${guia && nombre ? " con-guia" : ""}`}>
+        {guia && nombre && (
+          <aside className="cu-guia" aria-label={`Repaso de ${primerNombre}`}>
+            {p?.meta && <section><h3>Su meta a 90 días</h3><p>{p.meta}</p></section>}
+            {pendientes.length > 0 && (
+              <section>
+                <h3>Compromisos pendientes</h3>
+                <ul>{pendientes.map((x) => <li key={x.id}>{x.texto}{x.fecha_limite && <small> para el {fechaCorta(x.fecha_limite)}</small>}</li>)}</ul>
+              </section>
+            )}
+            {ultima ? (
+              <section>
+                <h3>La última vez, {fechaCorta(ultima.fecha)}</h3>
+                {ultima.resumen && <p>{ultima.resumen}</p>}
+                <Repaso titulo="Puntos importantes" items={ultima.claves} />
+                <Repaso titulo="Creencias" items={lineasDe(ultima.hoja.creencias)} />
+                <Repaso titulo="Cierre" items={lineasDe(ultima.hoja.cierre)} />
+              </section>
+            ) : <section><p className="cu-suave">Esta es su primera sesión.</p></section>}
+          </aside>
+        )}
 
         <main className="cu-hoja">
-          <div className="cu-plantillas" role="group" aria-label="Plantilla">
-            {(Object.keys(PLANTILLAS) as PlantillaId[]).map((id) => (
-              <button key={id} type="button" aria-pressed={c.plantilla === id} className={`cu-chip${c.plantilla === id ? " is-on" : ""}`} onClick={() => cambiar((x) => ({ ...x, plantilla: id }))}>{PLANTILLAS[id].label}</button>
-            ))}
+          <div className="cu-papel">
+            {BLOQUES.map((b) => <Bloque key={b.id} {...b} valor={c[b.id]} escribir={(t) => escribir(b.id, t)} foco={b.id === "objetivo" && !c.objetivo} />)}
           </div>
-          {plantilla.secciones.map((s, i) => (
-            <section key={s.id} className="cu-seccion">
-              <h2><span>{i + 1}</span>{s.titulo}</h2>
-              <div className="cu-pregs">
-                {s.preguntas.map((q) => (
-                  <label key={q} className={`cu-preg${c.vistas.includes(q) ? " is-hecha" : ""}`}>
-                    <input type="checkbox" checked={c.vistas.includes(q)} onChange={() => alternarVista(q)} />
-                    <span>{q}</span>
-                  </label>
-                ))}
-              </div>
-              <Lineas titulo={s.titulo} lineas={c.secciones[s.id] ?? []} cambiar={(f) => cambiarLineas(s.id, f)} enfocar={enfocar} setEnfocar={setEnfocar} />
-            </section>
-          ))}
         </main>
       </div>
 
@@ -301,68 +226,43 @@ export function ElegirPersona({ dueno, personas, asignar }: { dueno: DuenoApunte
   );
 }
 
-/** Enter abre otra línea; borrar en una línea vacía la quita. */
-function Lineas({ titulo, lineas, cambiar, enfocar, setEnfocar }: {
-  titulo: string; lineas: Linea[]; cambiar: (f: (xs: Linea[]) => Linea[]) => void;
-  enfocar: string | null; setEnfocar: (id: string | null) => void;
-}) {
-  // Siempre hay una línea lista para escribir, aunque no se haya guardado nada.
-  const [vacia] = useState(nuevaLinea);
-  const visibles = lineas.length ? lineas : [vacia];
-  const editar = (id: string, cambio: Partial<Linea>) =>
-    cambiar((xs) => (xs.length ? xs : [vacia]).map((l) => (l.id === id ? { ...l, ...cambio } : l)));
+function Repaso({ titulo, items }: { titulo: string; items: string[] }) {
+  if (!items.length) return null;
+  return <><h4>{titulo}</h4><ul>{items.map((t, i) => <li key={i}>{t}</li>)}</ul></>;
+}
 
-  function tecla(e: KeyboardEvent<HTMLTextAreaElement>, l: Linea, i: number) {
-    if (e.nativeEvent.isComposing) return; // tilde o acento a medio escribir
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault();
-      if (!l.texto.trim()) return;
-      const n = nuevaLinea();
-      const { selectionStart: a, selectionEnd: b } = e.currentTarget;
-      cambiar((xs) => xs.flatMap((x) => (x.id === l.id ? [{ ...x, texto: x.texto.slice(0, a) }, { ...n, texto: x.texto.slice(b) }] : [x])));
-      setEnfocar(n.id);
-    } else if (e.key === "Backspace" && !l.texto && visibles.length > 1) {
-      e.preventDefault();
-      setEnfocar((visibles[i - 1] ?? visibles[i + 1]).id);
-      cambiar((xs) => xs.filter((x) => x.id !== l.id));
-    }
+/** Un bloque de la hoja: texto libre que crece con lo que escribe. */
+function Bloque({ id, titulo, ayuda, valor, foco, escribir }: {
+  id: BloqueId; titulo: string; ayuda: string; valor: string; foco: boolean; escribir: (t: string) => void;
+}) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  const cursor = useRef<number | null>(null);
+  // Al poner la estrella, el cursor se queda donde iba.
+  useLayoutEffect(() => {
+    if (cursor.current === null || !ref.current) return;
+    ref.current.focus();
+    ref.current.setSelectionRange(cursor.current, cursor.current);
+    cursor.current = null;
+  }, [valor]);
+
+  function estrella() {
+    const r = alternarEstrella(valor, ref.current?.selectionStart ?? valor.length);
+    cursor.current = r.cursor;
+    escribir(r.texto);
   }
 
   return (
-    <ul className="cu-lineas">
-      {visibles.map((l, i) => (
-        <li key={l.id} className={l.marca ? `es-${l.marca}` : ""}>
-          <Hoja etiqueta={`${titulo}, línea ${i + 1}`} valor={l.texto} vacia={i === 0 && visibles.length === 1} foco={enfocar === l.id} alEnfocar={() => setEnfocar(null)} alEscribir={(texto) => editar(l.id, { texto })} alTeclear={(e) => tecla(e, l, i)} />
-          {l.texto.trim() && (
-            <div className="cu-marcas">
-              {MARCAS.map((m) => (
-                <button key={m.id} type="button" aria-pressed={l.marca === m.id} className={l.marca === m.id ? "is-on" : ""} onClick={() => editar(l.id, { marca: l.marca === m.id ? null : m.id })}>{m.label}</button>
-              ))}
-            </div>
-          )}
-        </li>
-      ))}
-    </ul>
+    <section className={`cu-bloque es-${id}`}>
+      <header>
+        <h2><label htmlFor={`cu-${id}`}>{titulo}</label></h2>
+        {id === "contenido" && <button type="button" className="cu-estrella" title="Marca la línea donde está el cursor" onMouseDown={(e) => e.preventDefault()} onClick={estrella}>★ Importante</button>}
+      </header>
+      {/* La copia invisible le da la altura al texto. */}
+      <div className="cu-texto" data-copia={`${valor}\n`}>
+        <textarea ref={ref} id={`cu-${id}`} rows={1} autoFocus={foco} value={valor} placeholder={ayuda} onChange={(e) => escribir(e.target.value)} />
+      </div>
+    </section>
   );
-}
-
-function Hoja({ etiqueta, valor, vacia, foco, alEnfocar, alEscribir, alTeclear }: {
-  etiqueta: string; valor: string; vacia: boolean; foco: boolean; alEnfocar: () => void;
-  alEscribir: (t: string) => void; alTeclear: (e: KeyboardEvent<HTMLTextAreaElement>) => void;
-}) {
-  const ref = useRef<HTMLTextAreaElement>(null);
-  const ajustar = useCallback(() => {
-    const t = ref.current;
-    if (t) { t.style.height = "auto"; t.style.height = `${t.scrollHeight}px`; }
-  }, []);
-  useLayoutEffect(ajustar, [valor, ajustar]);
-  useEffect(() => { window.addEventListener("resize", ajustar); return () => window.removeEventListener("resize", ajustar); }, [ajustar]);
-  useEffect(() => {
-    if (!foco || !ref.current) return;
-    ref.current.focus();
-    alEnfocar();
-  }, [foco, alEnfocar]);
-  return <textarea ref={ref} rows={1} aria-label={etiqueta} value={valor} placeholder={vacia ? "Escribe aquí" : ""} onChange={(e) => alEscribir(e.target.value)} onKeyDown={alTeclear} />;
 }
 
 /** La lista de cuadernos en la ficha del cliente. */
@@ -379,7 +279,7 @@ export function ListaCuadernos({ apuntes, loading, error, empezar, abrir, borrar
       </div>
       {error && <p className="adm-ecos-error">{error}</p>}
       {loading ? <p className="adm-tx-empty">Cargando…</p> : apuntes.length === 0 ? (
-        <p className="adm-ecos-sub">Abre el cuaderno antes de la llamada para preparar tus preguntas y escribe ahí durante la sesión.</p>
+        <p className="adm-ecos-sub">Abre el cuaderno antes de la llamada para dejar listo el objetivo y escribe ahí durante la sesión.</p>
       ) : (
         <ul className="cu-lista">
           {apuntes.map((a) => (

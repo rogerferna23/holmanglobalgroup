@@ -1,5 +1,5 @@
 // Datos de ejemplo para ver el panel de ECOS sin Supabase. Solo en desarrollo.
-import type { Apunte, Linea } from "@/lib/apuntes";
+import type { Apunte } from "@/lib/apuntes";
 import type { EcosLibraryItem, EcosMember, EcosReto, EcosSession, Progress } from "@/lib/ecos";
 import type { CatalogItem, ClubMockData, DirectoryEntry } from "@/lib/club-store";
 import type { ClubContextValue } from "@/contexts/ClubContext";
@@ -394,20 +394,12 @@ export function entregablesMock(): EntregablesMock {
 }
 
 // ---- Cuaderno de sesiones (Torre → Sesiones) ----
-const lin = (id: string, texto: string, marca: Linea["marca"] = null): Linea => ({ id, texto, marca });
 export const APUNTES_MOCK: Apunte[] = [
   { id: "ap1", programa_id: null, persona: null, resumen: null, fecha: "2026-12-27", titulo: "Sesión", estado: "abierto",
-    contenido: { plantilla: "primera", vistas: [], preguntas: [], secciones: { llegada: [lin("a1", "Llegó por recomendación de Laura")] } } },
+    contenido: { objetivo: "", contenido: "Llegó por recomendación de Laura", creencias: "", cierre: "" } },
   { id: "ap2", programa_id: null, persona: "Carolina Méndez", fecha: "2026-12-20", titulo: "Sesión 1", estado: "terminado",
     resumen: "Carolina quiere dejar su empleo y vivir de su taller de cerámica. Vimos que ya tiene clientas que le compran cada mes y que le da pena cobrar.",
-    contenido: { plantilla: "primera", vistas: [], preguntas: [], secciones: {
-      tema: [lin("b1", "Vivir del taller en 90 días", "clave")],
-      exploracion: [lin("b2", "«Si cobro más, se van»", "volver")],
-      compromisos: [lin("b3", "Escribirles a 5 clientas antes del viernes", "compromiso")],
-    } } },
+    contenido: { objetivo: "Vivir del taller en 90 días", contenido: "Trabaja de 8 a 5 y hace cerámica en la noche\n★ Ya tiene 6 clientas que repiten cada mes\nNo lleva cuentas de lo que gasta", creencias: "«Si cobro más, se van»\n«Esto es solo un pasatiempo»", cierre: "Escribirles a 5 clientas antes del viernes\nSe va tranquila y con un plan" } },
   { id: "ap3", programa_id: "prog-1", persona: null, resumen: null, fecha: "2026-10-06", titulo: "Sesión 4", estado: "terminado",
-    contenido: { plantilla: "seguimiento", vistas: [], preguntas: [], secciones: {
-      hallazgos: [lin("c1", "«Mi historia es lo que me hace distinta»", "clave")],
-      exploracion: [lin("c2", "La relación con su mamá y el dinero", "volver")],
-    } } },
+    contenido: { objetivo: "Encontrar el mensaje de su oferta", contenido: "★ «Mi historia es lo que me hace distinta»", creencias: "La relación con su mamá y el dinero", cierre: "" } },
 ];

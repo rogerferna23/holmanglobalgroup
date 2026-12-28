@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { CuadernoSesion, ElegirPersona } from "@/components/admin/cuaderno-sesion";
-import { armarPersonas, useApuntes, type Apunte, type DatosSesiones, type Encuentro, type Persona } from "@/lib/apuntes";
+import { armarPersonas, lineasDe, useApuntes, type Apunte, type DatosSesiones, type Encuentro, type Persona } from "@/lib/apuntes";
 import { enlaceActa, fechaCorta, useProcesosAdmin } from "@/lib/proceso";
 
 const cuantas = (n: number) => (n === 1 ? "1 sesión" : `${n} sesiones`);
@@ -36,7 +36,7 @@ export function SesionesView() {
     if (aMedias) { setAbiertoId(aMedias.id); return; }
     setCreando(true);
     const n = (p?.encuentros.length ?? 0) + 1;
-    const a = await cuaderno.crear(p ? `Sesión ${n}` : "Sesión", p && n > 1 ? "seguimiento" : "primera",
+    const a = await cuaderno.crear(p ? `Sesión ${n}` : "Sesión",
       { programa_id: p?.programa?.id ?? null, persona: p && !p.programa ? p.nombre : null });
     setCreando(false);
     if (a) setAbiertoId(a.id);
@@ -194,12 +194,16 @@ function Tarjeta({ encuentro: e, abrir, borrar, guardar }: {
             <button type="button" className="cs-btn" onClick={() => setEditando(false)}>Cancelar</button>
           </div>
         </div>
-      ) : e.resumen ? <p className="cs-resumen">{e.resumen}</p> : <p className="cs-vacio">Sin resumen todavía.</p>}
+      ) : e.resumen ? <p className="cs-resumen">{e.resumen}</p>
+        : e.hoja.contenido.trim() ? <p className="cs-resumen es-notas">{e.hoja.contenido.trim()}</p>
+        : <p className="cs-vacio">Sin resumen todavía.</p>}
 
       <div className="cs-puntos">
         <Puntos titulo="Puntos importantes" items={e.claves} />
         <Puntos titulo="Compromisos" items={e.compromisos.map((c) => (c.hecho ? `✓ ${c.texto}` : c.texto))} />
-        <Puntos titulo="Por retomar" items={e.volver} />
+        <Puntos titulo="Objetivo" items={lineasDe(e.hoja.objetivo)} />
+        <Puntos titulo="Creencias" items={lineasDe(e.hoja.creencias)} />
+        <Puntos titulo="Cierre" items={lineasDe(e.hoja.cierre)} />
       </div>
 
       {error && <p className="adm-ecos-error">{error}</p>}
