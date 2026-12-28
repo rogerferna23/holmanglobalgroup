@@ -52,7 +52,9 @@ export async function callerFrom(req: Request) {
 const ALLOWED_ORIGINS = (Deno.env.get("ALLOWED_ORIGINS") || "")
   .split(",")
   .map((s: string) => s.trim())
-  .filter(Boolean);
+  .filter(Boolean)
+  // La app de Apple y Google (Capacitor) llama desde estos dos orígenes.
+  .concat("capacitor://localhost", "https://localhost");
 
 export function corsHeaders(req: Request) {
   const origin = req.headers.get("Origin") || "";
