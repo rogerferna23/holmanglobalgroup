@@ -86,6 +86,7 @@ const Instagram = lazy(() => import("@/admin/pages/Instagram"));
 const Configuracion = lazy(() => import("@/admin/pages/Configuracion"));
 const AdminEcos = lazy(() => import("@/admin/pages/Ecos"));
 const AdminClientes = lazy(() => import("@/admin/pages/Clientes"));
+const AdminSesiones = lazy(() => import("@/admin/pages/Sesiones"));
 const AdminTareas = lazy(() => import("@/admin/pages/Tareas"));
 const AdminCorreos = lazy(() => import("@/admin/pages/Correos"));
 const AdminAgenda = lazy(() => import("@/admin/pages/Agenda"));
@@ -294,6 +295,7 @@ export default function App() {
           <Route path="configuracion" element={<Configuracion />} />
           <Route path="ecos" element={<AdminEcos />} />
           <Route path="clientes" element={<AdminClientes />} />
+          <Route path="sesiones" element={<AdminSesiones />} />
           <Route path="tareas" element={<AdminTareas />} />
           <Route path="correos" element={<AdminCorreos />} />
           <Route path="agenda" element={<AdminAgenda />} />

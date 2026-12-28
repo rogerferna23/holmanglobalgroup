@@ -23,13 +23,15 @@ import { MembresiaInactiva } from "@/club/MembresiaInactiva";
 import { AdminSidebar } from "@/components/admin/sidebar";
 import { AdminTopbar } from "@/components/admin/topbar";
 import { EcosAdminView } from "@/components/admin/ecos";
-import { ADMIN_MOCK, CLUB_CTX, CLUB_MOCK, CONTACTOS_EMBAJADOR_MOCK, CONTACTOS_MOCK, PROCESO_ADMIN_MOCK, PROCESO_MARCA_MOCK, PROCESO_MOCK, PROCESO_VACIO, REDES_MOCK, entregablesMock } from "./ecos-preview-data";
+import { ADMIN_MOCK, APUNTES_MOCK, CLUB_CTX, CLUB_MOCK, CONTACTOS_EMBAJADOR_MOCK, CONTACTOS_MOCK, PROCESO_ADMIN_MOCK, PROCESO_MARCA_MOCK, PROCESO_MOCK, PROCESO_VACIO, REDES_MOCK, entregablesMock } from "./ecos-preview-data";
 import { RedesMockContext } from "@/lib/redes-cliente";
 import MisClientes from "@/club/pages/MisClientes";
 import { ContactosMockContext } from "@/lib/contactos";
 import { ProcesoMockContext } from "@/lib/proceso";
 import Proceso from "@/club/pages/Proceso";
 import { EntregablesMockContext } from "@/lib/entregables";
+import { SesionesView } from "@/components/admin/sesiones-view";
+import { ApuntesMockContext } from "@/lib/apuntes";
 import { ClientesView } from "@/components/admin/clientes-view";
 import { CorreosView } from "@/components/admin/correos-view";
 import { DashboardView } from "@/components/admin/dashboard-view";
@@ -77,6 +79,7 @@ const ENTREGABLES_MOCK = entregablesMock();
  *   /ecos/preview/agenda    → Torre → Agenda con el equipo (Holman y Zack)
  *   /ecos/preview/zack/agenda → «Mi agenda» de Zack en su panel
  *   /ecos/preview/sol/agenda → «Mi agenda» de Sol (citas conjuntas con Holman)
+ *   /ecos/preview/sesiones  → Torre → Clientes → Sesiones (cuaderno e historial por persona)
  *   /ecos/preview/tareas    → Torre → Clientes → Pendientes (tablero del equipo)
  *   /ecos/preview/sol/tareas → «Pendientes del equipo» en el panel de Sol
  */
@@ -138,6 +141,7 @@ export default function EcosPreview() {
         <Link to="/ecos/preview/torre">Admin · Portada</Link> ·{" "}
         <Link to="/ecos/preview/finanzas">Admin · Finanzas</Link> ·{" "}
         <Link to="/ecos/preview/agenda">Admin · Agenda</Link> ·{" "}
+        <Link to="/ecos/preview/sesiones">Sesiones</Link> ·{" "}
         <Link to="/ecos/preview/tareas">Pendientes</Link> ·{" "}
         <Link to="/ecos/preview/sol/tareas">Pendientes (Sol)</Link> ·{" "}
         <Link to="/ecos/preview/zack/agenda">Mi agenda (Zack)</Link>
@@ -223,6 +227,22 @@ export default function EcosPreview() {
         >
           <Route index element={<Inicio />} />
         </Route>
+        <Route
+          path="sesiones"
+          element={
+            <ProcesoMockContext.Provider value={PROCESO_ADMIN_MOCK}>
+              <ApuntesMockContext.Provider value={APUNTES_MOCK}>
+                <div className="adm-shell">
+                  <AdminSidebar />
+                  <div className="adm-main">
+                    <AdminTopbar />
+                    <div className="adm-content"><SesionesView /></div>
+                  </div>
+                </div>
+              </ApuntesMockContext.Provider>
+            </ProcesoMockContext.Provider>
+          }
+        />
         <Route
           path="clientes"
           element={

@@ -15,7 +15,7 @@ const SUBTITULOS: Record<string, string> = {
   [ADMIN.home]: "Tus números y las ventas de la tienda",
   [ADMIN.productos]: "Productos, vendedores y solicitudes",
   [ADMIN.ecos]: "Miembros, clases y comisiones",
-  [ADMIN.clientes]: "Procesos, agenda y tests",
+  [ADMIN.clientes]: "Procesos, sesiones, agenda y tests",
   [ADMIN.correos]: "Correos, reseñas e Instagram",
   [ADMIN.finanzas]: "Registrar ventas y gastos del mes",
   [ADMIN.configuracion]: "Usuarios, ajustes y auditoría",

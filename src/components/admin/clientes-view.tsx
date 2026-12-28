@@ -163,6 +163,7 @@ function Detalle({ programa: p, sesiones, compromisos, mediciones, escribir, sub
   const [abiertoId, setAbiertoId] = useState<string | null>(null);
   const [creando, setCreando] = useState(false);
   const abierto = cuaderno.apuntes.find((a) => a.id === abiertoId) ?? null;
+  const datosCuaderno = useMemo(() => ({ programas: [p], sesiones, compromisos, apuntes: cuaderno.apuntes }), [p, sesiones, compromisos, cuaderno.apuntes]);
   const sinTerminar = cuaderno.apuntes.find((a) => a.estado === "abierto") ?? null;
 
   /** Retoma la que quedó abierta o empieza una nueva: nunca deja dos a medias. */
@@ -191,10 +192,7 @@ function Detalle({ programa: p, sesiones, compromisos, mediciones, escribir, sub
         <CuadernoSesion
           key={abierto.id}
           inicial={abierto}
-          programa={p}
-          sesiones={sesiones}
-          compromisos={compromisos}
-          anterior={cuaderno.apuntes.find((a) => a.id !== abierto.id && a.estado === "terminado" && a.fecha <= abierto.fecha) ?? null}
+          datos={datosCuaderno}
           guardar={cuaderno.guardar}
           cerrar={() => setAbiertoId(null)}
         />

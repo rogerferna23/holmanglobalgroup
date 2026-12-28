@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import {
-  MARCAS, PLANTILLAS, apunteComoTexto, borrarRespaldo, leerRespaldo, lineasEscritas, nuevaLinea, respaldar,
-  type Apunte, type Contenido, type Linea, type PlantillaId, type SeccionId,
+  MARCAS, PLANTILLAS, apunteComoTexto, armarPersonas, borrarRespaldo, leerRespaldo, lineasEscritas, mismoNombre, nuevaLinea, personaDe, respaldar,
+  type Apunte, type Contenido, type DatosSesiones, type DuenoApunte, type Linea, type Persona, type PlantillaId, type SeccionId,
 } from "@/lib/apuntes";
-import { fechaCorta, newId, type Compromiso, type Programa, type SesionPrograma } from "@/lib/proceso";
+import { fechaCorta, newId } from "@/lib/proceso";
 
 type Guardado = "guardado" | "guardando" | "error";
 
@@ -12,13 +12,17 @@ type Guardado = "guardado" | "guardando" | "error";
  * Cuaderno de sesión: hoja a pantalla completa para tener al lado de Zoom.
  * A la izquierda la guía del cliente (arriba y plegable si la ventana es
  * angosta) y en el centro la plantilla. Son apuntes privados de Holman.
+ * Con `elegible` se escoge de quién es la sesión, antes, durante o al final.
  */
-export function CuadernoSesion({ inicial, programa: p, sesiones, compromisos, anterior, guardar, cerrar }: {
-  inicial: Apunte; programa: Programa; sesiones: SesionPrograma[]; compromisos: Compromiso[]; anterior: Apunte | null;
+export function CuadernoSesion({ inicial, datos, elegible = false, guardar, cerrar }: {
+  inicial: Apunte; datos: DatosSesiones; elegible?: boolean;
   guardar: (a: Apunte) => Promise<string | null>; cerrar: () => void;
 }) {
   // Si la vez pasada quedó algo sin subir (se fue el internet), se retoma de ahí.
-  const [apunte, setApunte] = useState<Apunte>(() => leerRespaldo(inicial.id) ?? inicial);
+  const [apunte, setApunte] = useState<Apunte>(() => {
+    const copia = leerRespaldo(inicial.id);
+    return copia ? { ...inicial, ...copia } : inicial;
+  });
   const [estado, setEstado] = useState<Guardado>("guardado");
   const [error, setError] = useState<string | null>(null);
   const [final, setFinal] = useState(false);
@@ -28,7 +32,10 @@ export function CuadernoSesion({ inicial, programa: p, sesiones, compromisos, an
 
   const c = apunte.contenido;
   const plantilla = PLANTILLAS[c.plantilla];
-  const pendientes = compromisos.filter((x) => !x.hecho);
+  const p = datos.programas.find((x) => x.id === apunte.programa_id) ?? null;
+  const nombre = p?.nombre ?? apunte.persona;
+  const pendientes = datos.compromisos.filter((x) => p && x.programa_id === p.id && !x.hecho);
+  const personas = useMemo(() => armarPersonas(datos), [datos]);
   const texto = apunteComoTexto(apunte, p, pendientes);
 
   // --- Guardado: solo, un segundo después de escribir, y siempre a la vista ---
@@ -95,6 +102,12 @@ export function CuadernoSesion({ inicial, programa: p, sesiones, compromisos, an
   }
 
   // --- Cambios ---
+  function asignar(d: DuenoApunte) {
+    const quien = personaDe(personas, d, datos.programas);
+    const n = (quien?.encuentros.filter((e) => e.apunte?.id !== apunte.id).length ?? 0) + 1;
+    // Solo se numera si él no le ha puesto título.
+    setApunte((a) => ({ ...a, ...d, titulo: /^Sesión( \d+)?$/.test(a.titulo) ? `Sesión ${n}` : a.titulo }));
+  }
   const cambiar = (f: (x: Contenido) => Contenido) => setApunte((a) => ({ ...a, contenido: f(a.contenido) }));
   const cambiarLineas = (s: SeccionId, f: (xs: Linea[]) => Linea[]) =>
     cambiar((x) => ({ ...x, secciones: { ...x.secciones, [s]: f(x.secciones[s] ?? []) } }));
@@ -116,17 +129,17 @@ export function CuadernoSesion({ inicial, programa: p, sesiones, compromisos, an
   }
 
   const volver = lineasEscritas(c).filter((l) => l.marca === "volver");
-  const quedoPendiente = anterior ? lineasEscritas(anterior.contenido).filter((l) => l.marca === "volver") : [];
-  const ultima = [...sesiones].sort((a, b) => b.fecha.localeCompare(a.fecha))[0];
+  const ultima = personaDe(personas, apunte, datos.programas)?.encuentros.find((e) => e.apunte?.id !== apunte.id && e.fecha <= apunte.fecha) ?? null;
+  const quedoPendiente = ultima?.volver ?? [];
   const angosta = typeof window !== "undefined" && window.innerWidth < 960;
 
   return createPortal(
-    <div className="cu" role="dialog" aria-modal="true" aria-label={`Cuaderno de sesión de ${p.nombre}`}>
+    <div className="cu" role="dialog" aria-modal="true" aria-label={nombre ? `Cuaderno de sesión de ${nombre}` : "Cuaderno de sesión"}>
       <header className="cu-top">
         <div className="cu-top-info">
-          <strong>{p.nombre}</strong>
+          {elegible ? <ElegirPersona dueno={apunte} personas={personas} asignar={asignar} /> : <strong>{nombre}</strong>}
           <input aria-label="Título de la sesión" value={apunte.titulo} onChange={(e) => setApunte((a) => ({ ...a, titulo: e.target.value }))} />
-          <span>{fechaCorta(apunte.fecha)}</span>
+          <input type="date" className="cu-fecha" aria-label="Fecha de la sesión" value={apunte.fecha} onChange={(e) => { const fecha = e.target.value; if (fecha) setApunte((a) => ({ ...a, fecha })); }} />
         </div>
         <span className={`cu-estado is-${estado}`} role="status">
           {estado === "guardado" ? "✓ Guardado" : estado === "guardando" ? "Guardando…" : "Sin conexión: guardado en este computador"}
@@ -140,29 +153,32 @@ export function CuadernoSesion({ inicial, programa: p, sesiones, compromisos, an
 
       <div className="cu-cuerpo">
         <details className="cu-guia" open={!angosta}>
-          <summary>Guía de {p.nombre.split(" ")[0]}</summary>
-          <section>
+          <summary>{nombre ? `Guía de ${nombre.split(" ")[0]}` : "Mi guía"}</summary>
+          {!nombre && <p className="cu-suave cu-sin">Cuando elijas la persona, aquí aparece lo que hablaron la última vez.</p>}
+          {p && <section>
             <h3>Su meta a 90 días</h3>
             <p>{p.meta || "Todavía no tiene meta escrita."}</p>
             {p.sentido && <p className="cu-suave">Su para qué: {p.sentido}</p>}
-          </section>
-          <section>
+          </section>}
+          {p && <section>
             <h3>Compromisos pendientes</h3>
             {pendientes.length ? (
               <ul>{pendientes.map((x) => <li key={x.id}>{x.texto}{x.fecha_limite && <small> para el {fechaCorta(x.fecha_limite)}</small>}</li>)}</ul>
             ) : <p className="cu-suave">Ninguno.</p>}
-          </section>
+          </section>}
           {ultima && (
             <section>
               <h3>La última vez</h3>
               <p>{ultima.titulo}, {fechaCorta(ultima.fecha)}</p>
-              {ultima.resumen && <p className="cu-suave">{ultima.resumen}</p>}
+              {ultima.resumen && <p className="cu-suave cu-resumen">{ultima.resumen}</p>}
+              {ultima.claves.length > 0 && <ul>{ultima.claves.map((t, i) => <li key={i}>{t}</li>)}</ul>}
+              {!p && ultima.compromisos.length > 0 && <><h3 className="cu-sub">Se comprometió a</h3><ul>{ultima.compromisos.map((x, i) => <li key={i}>{x.texto}</li>)}</ul></>}
             </section>
           )}
           {quedoPendiente.length > 0 && (
             <section>
               <h3>Quedó por retomar</h3>
-              <ul>{quedoPendiente.map((l) => <li key={l.id}>{l.texto}</li>)}</ul>
+              <ul>{quedoPendiente.map((t, i) => <li key={i}>{t}</li>)}</ul>
             </section>
           )}
           <section>
@@ -222,12 +238,13 @@ export function CuadernoSesion({ inicial, programa: p, sesiones, compromisos, an
         <div className="cu-final">
           <div className="cu-final-caja" role="dialog" aria-modal="true" aria-label="Sesión terminada">
             <h2>Sesión terminada</h2>
-            <p>{estado === "guardado" ? "✓ Tus apuntes quedaron guardados en la ficha." : estado === "guardando" ? "Guardando tus apuntes…" : "Tus apuntes están en este computador; se suben apenas vuelva la conexión."} Cópialos y pégaselos a Jarvis con la transcripción de Zoom para hacer el acta.</p>
+            {elegible && !nombre && <div className="cu-final-quien"><p>¿Con quién fue esta sesión?</p><ElegirPersona dueno={apunte} personas={personas} asignar={asignar} /></div>}
+            <p>{estado === "guardado" ? "✓ Tus apuntes quedaron guardados." : estado === "guardando" ? "Guardando tus apuntes…" : "Tus apuntes están en este computador; se suben apenas vuelva la conexión."} Cópialos y pégaselos a Jarvis con la transcripción de Zoom para hacer el acta.</p>
             <textarea readOnly value={texto} aria-label="Tus apuntes en texto" onFocus={(e) => e.target.select()} />
             {copiado && <p className="cu-copiado">{copiado === "si" ? "✓ Copiado. Ya lo puedes pegar." : "El navegador no dejó copiar: selecciona el texto de arriba y cópialo con ⌘C."}</p>}
             <div className="cu-acciones">
               <button type="button" className="cu-btn" onClick={() => setFinal(false)}>Seguir escribiendo</button>
-              <button type="button" className="cu-btn" onClick={() => void salir()}>Volver a la ficha</button>
+              <button type="button" className="cu-btn" onClick={() => void salir()}>Cerrar</button>
               <button type="button" className="cu-btn cu-btn-oro" onClick={() => void copiar()}>Copiar mis apuntes</button>
             </div>
           </div>
@@ -235,6 +252,52 @@ export function CuadernoSesion({ inicial, programa: p, sesiones, compromisos, an
       )}
     </div>,
     document.body,
+  );
+}
+
+/** De quién es la sesión: alguien con ficha, alguien ya anotado o un nombre nuevo. */
+export function ElegirPersona({ dueno, personas, asignar }: { dueno: DuenoApunte; personas: Persona[]; asignar: (d: DuenoApunte) => void }) {
+  const [escribiendo, setEscribiendo] = useState(false);
+  const [nombre, setNombre] = useState("");
+  const porNombre = [...personas].sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+  const conFicha = porNombre.filter((x) => x.programa);
+  const sinFicha = porNombre.filter((x) => !x.programa).map((x) => x.nombre);
+  if (dueno.persona && !sinFicha.includes(dueno.persona)) sinFicha.push(dueno.persona);
+  // El programa del apunte puede no ser el vigente: su persona es la misma.
+  const actual = dueno.programa_id
+    ? conFicha.find((x) => x.programa!.id === dueno.programa_id || x.encuentros.some((e) => (e.apunte ?? e.sesion)?.programa_id === dueno.programa_id))?.clave ?? ""
+    : dueno.persona ? `s:${dueno.persona}` : "";
+
+  function elegir(v: string) {
+    if (v === "otra") { setEscribiendo(true); return; }
+    if (v.startsWith("s:")) asignar({ programa_id: null, persona: v.slice(2) });
+    else asignar({ programa_id: conFicha.find((x) => x.clave === v)?.programa!.id ?? null, persona: null });
+  }
+
+  if (escribiendo) {
+    return (
+      <form className="cu-quien" onSubmit={(e) => {
+        e.preventDefault();
+        const n = nombre.trim().replace(/\s+/g, " ");
+        if (!n) return;
+        // Si ya estaba, se usa la misma persona en vez de crear otra.
+        const ya = personas.find((x) => mismoNombre(x.nombre, n));
+        asignar(ya?.programa ? { programa_id: ya.programa.id, persona: null } : { programa_id: null, persona: ya?.nombre ?? n });
+        setEscribiendo(false); setNombre("");
+      }}>
+        <input autoFocus aria-label="Nombre de la persona" placeholder="Nombre y apellido" value={nombre} onChange={(e) => setNombre(e.target.value)} />
+        <button type="submit" className="cu-btn">Listo</button>
+        <button type="button" className="cu-btn" onClick={() => setEscribiendo(false)}>Cancelar</button>
+      </form>
+    );
+  }
+  return (
+    <select className={`cu-select${actual ? "" : " is-vacio"}`} aria-label="¿Con quién es la sesión?" value={actual} onChange={(e) => elegir(e.target.value)}>
+      <option value="">¿Con quién es?</option>
+      <option value="otra">+ Alguien nuevo</option>
+      {conFicha.length > 0 && <optgroup label="Mis clientes">{conFicha.map((x) => <option key={x.clave} value={x.clave}>{x.nombre}</option>)}</optgroup>}
+      {sinFicha.length > 0 && <optgroup label="Sin ficha todavía">{sinFicha.map((n) => <option key={n} value={`s:${n}`}>{n}</option>)}</optgroup>}
+    </select>
   );
 }
 

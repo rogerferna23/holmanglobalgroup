@@ -28,6 +28,8 @@ export const ADMIN = {
   ecos: `${ADMIN_BASE}/ecos`,
   /** Clientes con programa: su proceso (meta, sesiones, actas, compromisos, rueda). */
   clientes: `${ADMIN_BASE}/clientes`,
+  /** Cuaderno de sesiones: escribir, elegir la persona y ver su historial. Privado. */
+  sesiones: `${ADMIN_BASE}/sesiones`,
   /** Pendientes del equipo: tablero de tareas por cliente (Holman y Sol). */
   tareas: `${ADMIN_BASE}/tareas`,
   /** Email marketing con Resend: redactar, contactos, historial, bloqueados. */
