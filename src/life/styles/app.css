@@ -408,7 +408,8 @@
 /* Dentro del panel del club en computador (dic 2026): sin la barra propia de la
    app abajo, y aprovechando el ancho. Hoy va a dos columnas; lo demás, más ancho. */
 @scope (.life-root) {
-  .ui-screen { padding-bottom: 24px; }
+  /* La cabecera y la barra del panel ya respetan la cámara y el borde de abajo. */
+  .ui-screen { padding-top: 20px; padding-bottom: 24px; }
   @media (min-width: 1100px) {
     .ui-screen { max-width: 1040px; }
     .hoy-screen { display: block; columns: 2; column-gap: 20px; }

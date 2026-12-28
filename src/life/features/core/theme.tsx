@@ -46,7 +46,7 @@ function systemTheme(): TemaAplicado {
 
 /** Aplica el tema en <html data-theme>. 'sistema' sigue al sistema operativo en vivo. */
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [pref, setPref] = useState<Tema>('sistema');
+  const [pref, setPref] = useState<Tema>('oscuro');
   const [sistema, setSistema] = useState<TemaAplicado>(systemTheme);
   const [acento, setAcentoState] = useState<Acento>(acentoGuardado);
 

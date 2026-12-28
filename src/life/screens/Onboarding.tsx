@@ -60,7 +60,7 @@ export default function Onboarding() {
   const [planBiblico, setPlanBiblico] = useState<boolean>(profile?.planBiblico ?? false);
   const [planLectura, setPlanLectura] = useState<PlanLectura>(profile?.planLectura ?? 'anual');
   const [planInicio, setPlanInicio] = useState<number | null>(profile?.planInicio ?? null);
-  const [tema, setTema] = useState<Tema>(profile?.tema ?? 'sistema');
+  const [tema, setTema] = useState<Tema>('oscuro');
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

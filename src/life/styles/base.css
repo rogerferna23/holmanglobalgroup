@@ -20,6 +20,9 @@
   :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 6px; }
 
   /* Pantalla */
+  /* El sitio le pone 80 px arriba y abajo a cada <section>: aquí no van. */
+  section { padding: 0; }
+
   .ui-screen {
     max-width: 640px;
     margin: 0 auto;
