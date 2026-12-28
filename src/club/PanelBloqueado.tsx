@@ -49,8 +49,12 @@ export function PanelBloqueado({ member, base }: { member: EcosMember | null; ba
         <span className="club-lock-icono"><Candado /></span>
         <h1>{s.titulo}</h1>
         <p>{s.texto}</p>
+        {ECOS.enPausa && member?.status !== "pausado" ? (
+          <small>El club está en pausa. Te avisamos por correo cuando se abra de nuevo.</small>
+        ) : (<>
         <Link to={CLUB.activar} className="club-btn">{cta}</Link>
         <small>${ECOS.priceUsd} al mes o ${ECOS.priceAnualUsd} al año · cancelas cuando quieras</small>
+        </>)}
       </div>
     </div>
   );

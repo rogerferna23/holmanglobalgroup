@@ -36,7 +36,7 @@ type Puerta = {
 const ECOS: Puerta = {
   id: "ecos",
   titulo: "ECOS Business Club",
-  texto: "Clases en vivo de ventas, marketing y oratoria, en comunidad. Pruébalo gratis.",
+  texto: "Clases en vivo de ventas, marketing y oratoria, en comunidad. Entra gratis al plan Básico.",
   href: `${CLUB.landing}?${UTM}`,
   icono: <img src="/ecos-placa.png" alt="" width={44} height={44} />,
 };

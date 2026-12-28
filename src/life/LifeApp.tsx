@@ -94,8 +94,9 @@ function Shell({ soloHoy }: { soloHoy: boolean }) {
   const [retrying, setRetrying] = useState(false);
 
   useEffect(() => {
-    setPref(profile?.tema ?? 'sistema');
-  }, [profile?.tema, setPref]);
+    // Antes de elegir tema va oscuro, como el panel del club que lo rodea.
+    setPref(profile?.onboardingCompleto ? profile.tema : 'oscuro');
+  }, [profile?.onboardingCompleto, profile?.tema, setPref]);
 
   const retry = useCallback(async () => {
     setRetrying(true);

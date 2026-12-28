@@ -160,7 +160,7 @@ const FAQ = [
   ["¿Cuánto tiempo me toma y si no puedo ir a una clase?", "Los encuentros son semanales, en vivo, de hora y media aproximadamente. Si una semana no puedes, la clase queda grabada en tu panel el mismo día. Eso sí: lo que más te hace avanzar es la práctica, y esa se aprovecha en vivo."],
   ["¿Qué es eso del modo RPG?", "Cada habilidad tiene un nivel. Cada clase, práctica o reto que haces te da experiencia y sube tu nivel. Hay racha semanal e insignias. Es la forma de ver que estás mejorando aunque los temas cambien cada mes."],
   ["¿Es coaching individual?", "No. ECOS es grupal: formación y práctica. Si en algún momento quieres un proceso individual, eso es el Programa Sentido, y como miembro tendrás prioridad."],
-  ["¿Tengo que poner tarjeta para entrar?", `No. Creas tu cuenta y entras gratis al plan Básico: la masterclass de cada mes, una clase en vivo de regalo y el grupo de WhatsApp. Si quieres todo el club, empiezas el VIP con ${ECOS.pruebaDias} días gratis: registras tu tarjeta, hoy no pagas nada y el primer cobro es cuando terminan. Si cancelas antes, no se te cobra.`],
+  ["¿Tengo que poner tarjeta para entrar?", ECOS.enPausa ? "No. Creas tu cuenta y entras gratis al plan Básico. Las clases en vivo están en pausa; cuando vuelvan te avisamos por correo." : `No. Creas tu cuenta y entras gratis al plan Básico: la masterclass de cada mes, una clase en vivo de regalo y el grupo de WhatsApp. Si quieres todo el club, empiezas el VIP con ${ECOS.pruebaDias} días gratis: registras tu tarjeta, hoy no pagas nada y el primer cobro es cuando terminan. Si cancelas antes, no se te cobra.`],
   ["¿Puedo cancelar cuando quiera?", "Sí, desde tu cuenta, sin llamar a nadie. Tu acceso sigue hasta el final del período pagado."],
   ["¿Cómo funciona la comisión?", `Mientras seas miembro activo tienes tu enlace de embajador: si alguien entra por ahí y compra cualquier producto —el club incluido—, te corresponde el ${ECOS.comisionReferidoPct}% de esa compra, de por vida mientras sigas activo.`],
 ];
@@ -260,7 +260,7 @@ export default function Ecos() {
           {invita && (
             <p className="ecos-hero-invita">
               <span aria-hidden>✦</span>
-              <span>Te invitó <b>{invita}</b>. Te esperamos en la próxima clase.</span>
+              <span>Te invitó <b>{invita}</b>.{ECOS.enPausa ? "" : " Te esperamos en la próxima clase."}</span>
             </p>
           )}
           <div className="ecos-hero-cta">
@@ -268,11 +268,16 @@ export default function Ecos() {
               {probar} <ArrowRightIcon className="arrow" />
             </Link>
           </div>
+          {ECOS.enPausa && (
+            <p className="ecos-hero-pausa">
+              Las clases en vivo están en pausa y vuelven pronto. Entra gratis al plan Básico y te avisamos por correo.
+            </p>
+          )}
         </Reveal>
         <div className="ecos-hero-strip">
           <div className="shell ecos-hero-strip-row">
             <span><b>Ventas · Marketing · Oratoria</b>Las tres materias</span>
-            <span><b>Encuentros todas las semanas</b>En vivo, y todo queda grabado</span>
+            <span><b>{ECOS.enPausa ? "Las clases vuelven pronto" : "Encuentros todas las semanas"}</b>En vivo, y todo queda grabado</span>
             <span><b>20% teoría · 80% práctica</b>Aprendes haciendo</span>
           </div>
         </div>
@@ -368,6 +373,19 @@ export default function Ecos() {
             </Reveal>
 
             <div className="ecos-oferta-lado">
+              {ECOS.enPausa ? (
+              <Reveal className="ecos-price-card">
+                <span className="eyebrow">Clases en pausa</span>
+                <p className="ecos-price-note">
+                  <strong>Vuelven pronto.</strong> Mientras tanto, el plan Básico está abierto, es gratis y no pide tarjeta:
+                  ECOS Life para tus hábitos y tus metas, y el grupo de WhatsApp de la comunidad.
+                </p>
+                <Link to={`${CLUB.entrar}?plan=basico`} className="btn btn-primary ecos-price-cta">
+                  Avísame cuando vuelvan <ArrowRightIcon className="arrow" />
+                </Link>
+                <p className="ecos-price-anual">Creas tu cuenta gratis y te escribimos cuando abran las clases.</p>
+              </Reveal>
+              ) : (
               <Reveal className="ecos-price-card">
                 <span className="eyebrow">Membresía mensual</span>
                 <div className="ecos-price"><span>$</span>{ECOS.priceUsd}<small>/ mes</small></div>
@@ -390,6 +408,7 @@ export default function Ecos() {
                 </p>
                 <p className="ecos-price-foot">Pago seguro con Stripe · Clases por Zoom</p>
               </Reveal>
+              )}
 
               {/* Los dos beneficios de miembro, debajo del precio: llenan la columna
                   y quedan a la altura de la lista. */}

@@ -147,7 +147,16 @@ export function MembresiaInactiva({ member, volver }: { member: EcosMember | nul
         <p className="club-gate-brand">
           <span>{ECOS.brand}</span> {ECOS.category}
         </p>
-        {clientSecret ? (
+        {ECOS.enPausa && copy.action === "checkout" ? (
+        <>
+        <h1 className="club-gate-title">El club está en pausa</h1>
+        <p className="club-gate-body">
+          Estamos preparando el regreso de las clases en vivo y por ahora no se activan membresías nuevas.
+          Tu cuenta sigue abierta en el plan Básico y te avisamos por correo cuando vuelvan.
+        </p>
+        <Link to={CLUB.panel} className="club-btn">Ir a mi panel</Link>
+        </>
+        ) : clientSecret ? (
           <EcosPago
             clientSecret={clientSecret}
             onCerrar={() => setClientSecret(null)}

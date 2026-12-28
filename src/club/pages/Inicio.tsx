@@ -83,7 +83,7 @@ function InicioClub() {
     <div className="club-page panel-hoy">
       {welcome && (
         <div className="club-toast" role="status">
-          <strong>Bienvenido a la comunidad{firstName ? `, ${firstName}` : ""}.</strong> Ya estás dentro. Ven a la próxima clase: tu primera insignia te espera.
+          <strong>Bienvenido a la comunidad{firstName ? `, ${firstName}` : ""}.</strong> Ya estás dentro.{ECOS.enPausa ? "" : " Ven a la próxima clase: tu primera insignia te espera."}
           <button type="button" aria-label="Cerrar" onClick={() => setWelcome(false)}>×</button>
         </div>
       )}
@@ -110,7 +110,7 @@ function InicioClub() {
                   </div>
                 </>
               ) : (
-                <><p className="club-eyebrow">Esta semana</p><h1 className="club-hero-title">El calendario se publica pronto.</h1></>
+                <><p className="club-eyebrow">{ECOS.enPausa ? "Clases en vivo" : "Esta semana"}</p><h1 className="club-hero-title">{ECOS.enPausa ? "Las clases vuelven pronto. Te avisamos por correo." : "El calendario se publica pronto."}</h1></>
               )}
             </div>
           </div>

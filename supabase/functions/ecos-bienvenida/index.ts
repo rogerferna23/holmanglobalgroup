@@ -63,6 +63,9 @@ function marco(contenido: string): string {
 const boton = (href: string, texto: string) =>
   `<a href="${esc(href)}" style="display:inline-block;padding:13px 26px;background:#e8b923;color:#111111;text-decoration:none;border-radius:999px;font-weight:bold;">${esc(texto)}</a>`;
 
+/** Clases en vivo en pausa (dic 2026). Va junto con `ECOS.enPausa` de src/lib/ecos.ts. */
+const EN_PAUSA: boolean = true;
+
 Deno.serve(async (req: Request) => {
   const pre = preflight(req);
   if (pre) return pre;
@@ -110,12 +113,14 @@ Deno.serve(async (req: Request) => {
       ? `<p>Tu membresía está activa. Cancelas cuando quieras desde <strong>Mi cuenta</strong>, sin llamar a nadie.</p>`
       : enPrueba
       ? `<p><strong>Tu ${esMes ? "mes gratis" : "prueba gratis"} ya empezó.</strong> Usas todo el club, sin tarjeta, hasta el ${finTexto}. Si decides quedarte, activas tu membresía desde tu panel antes de esa fecha y sigues sin cortes.</p>`
+      : basico && EN_PAUSA
+      ? `<p><strong>Entraste gratis al plan Básico</strong>, sin tarjeta: ECOS Life para tus hábitos y tus metas, y el grupo de WhatsApp de la comunidad. Las clases en vivo están en pausa por ahora; cuando vuelvan te escribo a este correo.</p>`
       : basico
       ? `<p><strong>Entraste gratis al plan Básico</strong>, sin tarjeta: la masterclass de cada mes, una clase en vivo de regalo y el grupo de WhatsApp de la comunidad. Cuando quieras todo el club, empiezas el VIP desde tu panel con 7 días gratis: registras tu tarjeta y el primer cobro llega al terminar. Si cancelas antes, no se te cobra.</p>`
       : `<p>Activa tu membresía desde tu panel y entras hoy mismo.</p>`;
 
     const pasos = [
-      `<li style="margin-bottom:10px;"><strong>Entra a tu panel.</strong> Ahí están el calendario, las grabaciones y tu avance. Guarda esta dirección corta: <a href="${site}/panel" style="color:#b8860b;">holmanglobalgroup.com/panel</a>. Si olvidas tu contraseña, entra con «Entrar sin contraseña» y te llega un botón al correo.</li>`,
+      `<li style="margin-bottom:10px;"><strong>Entra a tu panel.</strong> ${EN_PAUSA ? "Ahí están tus hábitos, tus metas y tu avance." : "Ahí están el calendario, las grabaciones y tu avance."} Guarda esta dirección corta: <a href="${site}/panel" style="color:#b8860b;">holmanglobalgroup.com/panel</a>. Si olvidas tu contraseña, entra con «Entrar sin contraseña» y te llega un botón al correo.</li>`,
       whatsapp ? `<li style="margin-bottom:10px;"><strong>Sigue el canal de WhatsApp de ECOS</strong>: ahí avisamos las clases, la masterclass y las novedades del club. <a href="${esc(whatsapp)}" style="color:#b8860b;">Seguir el canal</a>.</li>` : "",
       proxima
         ? `<li style="margin-bottom:10px;"><strong>Aparta tu primera clase:</strong> ${esc(proxima.title)}, ${esc(fecha(proxima.starts_at))}${proxima.teacher ? `, con ${esc(proxima.teacher)}` : ""}. El enlace de Zoom está en tu panel.</li>`
@@ -124,13 +129,13 @@ Deno.serve(async (req: Request) => {
 
     const bienvenida = marco(`
       <h1 style="margin:0 0 18px;font-size:24px;line-height:1.3;color:#111111;font-weight:normal;">¡Felicitaciones${primer ? `, ${esc(primer)}` : ""}! Ya eres parte de ECOS Business Club</h1>
-      <p>Qué alegría tenerte aquí. Desde hoy aprendes ventas, marketing y oratoria en vivo, con una comunidad que practica contigo.</p>
+      <p>Qué alegría tenerte aquí.${EN_PAUSA ? "" : " Desde hoy aprendes ventas, marketing y oratoria en vivo, con una comunidad que practica contigo."}</p>
       ${estado}
       <p style="margin:22px 0 8px;"><strong>Para empezar hoy</strong> (ninguna toma más de cinco minutos):</p>
       <ol style="padding-left:20px;margin:0 0 24px;">${pasos}</ol>
       <p style="margin:0 0 26px;">${boton(`${site}/ecos/panel`, "Ir a mi panel")}</p>
-      <p>En ventas y oratoria, cada clase son unos quince minutos de teoría y el resto práctica. Ahí es donde más avanzas.</p>
-      <p>Nos vemos en clase,<br/>Holman</p>`);
+      ${EN_PAUSA ? "" : "<p>En ventas y oratoria, cada clase son unos quince minutos de teoría y el resto práctica. Ahí es donde más avanzas.</p>"}
+      <p>${EN_PAUSA ? "Un abrazo" : "Nos vemos en clase"},<br/>Holman</p>`);
 
     const err1 = await enviar(user.email, `${primer ? `${primer}, te` : "Te"} damos la bienvenida a ECOS Business Club`, bienvenida);
     if (err1) {

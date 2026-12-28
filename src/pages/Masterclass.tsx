@@ -6,6 +6,7 @@ import { trackEvent } from "@/lib/analytics";
 import { diaLargo, horaCorta, nombreZona, zonaDelNavegador } from "@/lib/agenda";
 import { APRENDES, MIENTRAS, TEMA, proximaMasterclass, registrarMasterclass, type Masterclass as Clase } from "@/lib/masterclass";
 import { guardarReferido } from "@/lib/referido";
+import { ECOS } from "@/lib/ecos";
 import { CLUB } from "@/lib/routes";
 
 /**
@@ -34,7 +35,7 @@ export default function Masterclass() {
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
-    document.title = "Masterclass gratuita: Música que sana · Holman Global Group";
+    document.title = "Masterclass gratuita · Holman Global Group";
     // Solo en `pnpm dev`: ?demo muestra una masterclass de ejemplo (en local la función no responde por CORS).
     if (import.meta.env.DEV && params.has("demo")) {
       setClase({ id: "demo", title: "Música que sana: cómo usarla para calmar la ansiedad, soltar el estrés y levantar el ánimo", starts_at: "2026-12-05T01:00:00Z", teacher: "Holman", description: null });
@@ -98,14 +99,16 @@ export default function Masterclass() {
           <p className="sr-eyebrow">Masterclass gratuita</p>
           <h1>La próxima masterclass viene pronto</h1>
           <p className="sr-lede">
-            Esta ya pasó o todavía no abrimos la siguiente. Síguenos en el canal de WhatsApp y te avisamos apenas
-            abramos los registros.
+            Todavía no abrimos la siguiente. Crea tu cuenta gratis en ECOS, sin tarjeta, y te escribimos al correo
+            apenas tenga fecha.
           </p>
           <div className="mc-acciones">
-            <a className="ag-btn" href="https://whatsapp.com/channel/0029Vb9Ec155fM5VTslkfk2y" target="_blank" rel="noopener noreferrer">
+            <Link className="ag-btn" to={`${CLUB.entrar}?plan=basico${by ? `&ref=${encodeURIComponent(by)}` : ""}`} onClick={() => trackEvent("masterclass_avisame")}>
+              Avísame de la próxima
+            </Link>
+            <a className="sr-wa" href="https://whatsapp.com/channel/0029Vb9Ec155fM5VTslkfk2y" target="_blank" rel="noopener noreferrer">
               Seguir el canal de WhatsApp
             </a>
-            <Link className="sr-wa" to={CLUB.landing}>Conocer ECOS Business Club</Link>
           </div>
         </section>
       ) : listo ? (
@@ -126,7 +129,7 @@ export default function Masterclass() {
             )}{" "}
             El día de la clase te llega tu enlace para entrar. Si no ves el correo, revisa promociones o spam.
           </p>
-          {cuentaNueva && (
+          {cuentaNueva && !ECOS.enPausa && (
             <div className="mc-planes">
               <div className="mc-plan">
                 <p className="mc-plan-etq">Tu plan · ya es tuyo</p>

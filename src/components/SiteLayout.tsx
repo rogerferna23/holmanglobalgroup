@@ -1,5 +1,4 @@
 import { Outlet } from "react-router-dom";
-import { AnalyticsTracker } from "./analytics-tracker";
 import { CookieBanner } from "./cookie-banner";
 import { Fab } from "./fab";
 import { Footer } from "./footer";
@@ -11,7 +10,6 @@ export default function SiteLayout() {
   return (
     <>
       <ScrollToTop />
-      <AnalyticsTracker />
       <Grain />
       <Nav />
       <main>

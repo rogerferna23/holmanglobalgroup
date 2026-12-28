@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from "react";
 import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { guardarReferido } from "@/lib/referido";
 import { guardarCampana } from "@/lib/campana";
+import { AnalyticsTracker } from "@/components/analytics-tracker";
 import SiteLayout from "@/components/SiteLayout";
 import { ADMIN, AGENDAR, CLUB, MASTERCLASS, ACADEMY, OFERTA, REUNION, SESION, SESION_RESERVADA } from "@/lib/routes";
 import { activarApp, appDe, desactivarApp } from "@/lib/app-instalable";
@@ -148,6 +149,7 @@ export default function App() {
     <Suspense fallback={<LoadingFallback />}>
       <CapturaReferido />
       <AppInstalable />
+      <AnalyticsTracker />
       <Routes>
         {/* Sitio público */}
         <Route element={<SiteLayout />}>

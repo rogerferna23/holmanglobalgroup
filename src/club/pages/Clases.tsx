@@ -35,12 +35,12 @@ export default function Clases() {
       <header className="club-page-head">
         <p className="club-eyebrow">Aprender</p>
         <h1>Clases en vivo</h1>
-        <p className="club-page-sub">Clase +{ECOS.xp.clase} XP · masterclass +{ECOS.xp.masterclass}. {settings.horario}</p>
+        <p className="club-page-sub">Clase +{ECOS.xp.clase} XP · masterclass +{ECOS.xp.masterclass}.{ECOS.enPausa ? "" : ` ${settings.horario}`}</p>
         <p className="club-page-sub club-tz">Las horas están en la tuya: <strong>{zonaHoraria()}</strong>. No tienes que convertir nada.</p>
         <BibliotecaTabs />
       </header>
 
-      {loading ? <p className="club-muted">Cargando…</p> : groups.length === 0 ? <p className="club-muted">El calendario del mes se publica pronto.</p> : groups.map(([month, list]) => (
+      {loading ? <p className="club-muted">Cargando…</p> : groups.length === 0 ? <p className="club-muted">{ECOS.enPausa ? "Las clases están en pausa y vuelven pronto. Te avisamos por correo." : "El calendario del mes se publica pronto."}</p> : groups.map(([month, list]) => (
         <section key={month} className="club-month">
           <h2 className="club-month-title">{month}</h2>
           <ul className="club-sessions">

@@ -7154,7 +7154,6 @@ body.viewport-mobile .vitrina { --vitrina-ancho: 78vw; --vitrina-gap: 18px; marg
 .club-card-body h3 { font-family: var(--f-display); font-size: 18px; line-height: 1.2; margin-bottom: 6px; }
 .club-card-body p { color: var(--muted); font-size: 13.5px; line-height: 1.55; }
 .club-card .club-btn { justify-self: start; }
-.club-lock { font-size: 16px; opacity: 0.6; }
 
 .club-shelf { display: flex; flex-direction: column; gap: 14px; }
 .club-shelf.locked .club-card { opacity: 0.55; }
@@ -8800,3 +8799,6 @@ strong.proc-sube { font-size: inherit; }
   .tpg-nombre { font-size: 16px; }
   .tpg-detalle { font-size: 13px; }
 }
+
+/* Aviso de clases en pausa, bajo el botón del hero de ECOS (ECOS.enPausa) */
+.ecos-hero-pausa { margin: 18px 0 0; max-width: 46ch; font-size: 14px; line-height: 1.6; color: rgba(255, 255, 255, 0.82); }

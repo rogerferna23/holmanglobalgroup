@@ -2084,14 +2084,14 @@ export function Tienda() {
                 Ventas, marketing y oratoria en vivo, cada semana, practicando sobre tu propio negocio.
               </p>
               <ul className="tienda-item-features">
-                <li><CheckIcon />Plan Básico gratis · VIP con {ECOS.pruebaDias} días de prueba</li>
+                <li><CheckIcon />{ECOS.enPausa ? "Plan Básico gratis · las clases en vivo vuelven pronto" : `Plan Básico gratis · VIP con ${ECOS.pruebaDias} días de prueba`}</li>
                 <li><CheckIcon />Comunidad y biblioteca de clases</li>
               </ul>
               <div className="tienda-item-bottom">
                 <div className="tienda-item-price-row">
                   <div className="tienda-item-price">
-                    <span className="amount">{formatMoney(ECOS.priceUsd)}</span>
-                    <span className="unit">{code} / mes</span>
+                    <span className="amount">{ECOS.enPausa ? "Gratis" : formatMoney(ECOS.priceUsd)}</span>
+                    <span className="unit">{ECOS.enPausa ? "plan Básico" : `${code} / mes`}</span>
                   </div>
                 </div>
                 <Link to={CLUB.landing} className="tienda-item-cta">
