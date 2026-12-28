@@ -11,6 +11,8 @@ import { RedesPanel } from "@/components/redes-panel";
 import { EntregablesPanel } from "@/components/entregables-panel";
 import { ResumenVisual } from "@/components/admin/cliente-ficha";
 import { useRedes, type MiembroEquipo } from "@/lib/redes-cliente";
+import { CuadernoSesion, ListaCuadernos } from "@/components/admin/cuaderno-sesion";
+import { useApuntes } from "@/lib/apuntes";
 
 const hoy = () => new Date().toISOString().slice(0, 10);
 const enDias = (iso: string, dias: number) => {
@@ -157,6 +159,22 @@ function Detalle({ programa: p, sesiones, compromisos, mediciones, escribir, sub
   escribir: Escribir; subirActa: ReturnType<typeof useProcesosAdmin>["subirActa"]; preview: boolean; volver: () => void;
 }) {
   const [tab, setTab] = useState<TabFicha>("resumen");
+  const cuaderno = useApuntes(p.id);
+  const [abiertoId, setAbiertoId] = useState<string | null>(null);
+  const [creando, setCreando] = useState(false);
+  const abierto = cuaderno.apuntes.find((a) => a.id === abiertoId) ?? null;
+  const sinTerminar = cuaderno.apuntes.find((a) => a.estado === "abierto") ?? null;
+
+  /** Retoma la que quedó abierta o empieza una nueva: nunca deja dos a medias. */
+  async function empezarSesion() {
+    if (sinTerminar) { setAbiertoId(sinTerminar.id); return; }
+    setCreando(true);
+    const a = await cuaderno.crear(`Sesión ${sesiones.length + 1}`, sesiones.length === 0 ? "primera" : "seguimiento");
+    setCreando(false);
+    if (a) setAbiertoId(a.id);
+    else setTab("sesiones"); // ahí se ve el error
+  }
+
   return (
     <div className="cf-ficha">
       <button type="button" className="cf-volver" onClick={volver}>← Todos tus clientes</button>
@@ -167,7 +185,20 @@ function Detalle({ programa: p, sesiones, compromisos, mediciones, escribir, sub
           <p>{p.titulo} · {p.email} · {p.user_id ? "con cuenta en el club" : "sin cuenta todavía"}</p>
         </div>
         <span className={`adm-pill ${p.estado === "activo" ? "ok" : "off"}`}>{ESTADO_LABEL[p.estado]}</span>
+        <button type="button" className="adm-add-btn" disabled={cuaderno.loading || creando} onClick={() => void empezarSesion()}>{creando ? "Abriendo…" : sinTerminar ? "Seguir con la sesión" : "Empezar sesión"}</button>
       </header>
+      {abierto && (
+        <CuadernoSesion
+          key={abierto.id}
+          inicial={abierto}
+          programa={p}
+          sesiones={sesiones}
+          compromisos={compromisos}
+          anterior={cuaderno.apuntes.find((a) => a.id !== abierto.id && a.estado === "terminado" && a.fecha <= abierto.fecha) ?? null}
+          guardar={cuaderno.guardar}
+          cerrar={() => setAbiertoId(null)}
+        />
+      )}
       <nav className="cf-tabs" aria-label={`Ficha de ${p.nombre}`}>
         {TABS_FICHA.map((t) => (
           <button key={t.id} type="button" className={`rp-chip${tab === t.id ? " is-on" : ""}`} onClick={() => setTab(t.id)}>{t.label}</button>
@@ -180,6 +211,10 @@ function Detalle({ programa: p, sesiones, compromisos, mediciones, escribir, sub
         )}
         {tab === "sesiones" && (
           <>
+            <ListaCuadernos
+              apuntes={cuaderno.apuntes} loading={cuaderno.loading} error={cuaderno.error}
+              empezar={() => void empezarSesion()} abrir={(a) => setAbiertoId(a.id)} borrar={(id) => void cuaderno.borrar(id)}
+            />
             <NuevaSesion programa={p} numero={sesiones.length + 1} escribir={escribir} subirActa={subirActa} />
             <ListaCompromisos compromisos={compromisos} escribir={escribir} />
             <ListaSesiones sesiones={sesiones} escribir={escribir} />
